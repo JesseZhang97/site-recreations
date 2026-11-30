@@ -1,8 +1,8 @@
 # Site Recreations
 
-Five learning-oriented recreations of recent sites, plus a restrained index.
+Ten learning-oriented recreations of recent sites, plus a restrained index.
 
-Each study follows the structure and interaction of its reference. Copy, brand, images, illustration, 3D assets, and fonts are all original. Nothing is scraped or reused from the source sites.
+Each study follows the structure and interaction of its reference. Copy, brand, images, illustration, 3D assets, audio, and fonts are all original. Nothing is scraped or reused from the source sites.
 
 These studies are not impersonations of the originals, and they are not submitted as wholly original work.
 
@@ -13,5 +13,10 @@ These studies are not impersonations of the originals, and they are not submitte
 3. A long-scroll food origin story, after [Agrumea Farm](https://www.agrumeafarm.it/en).
 4. An illustrated event site, after [Chande Bootcamp 2026](https://www.chandebootcamp.com/).
 5. An analog-signal / VHS portfolio language, after [Arc's Portfolio](https://www.arcmarumo.com/).
+6. A 1990s capsule brand study, after [Decathlon Yestalgia](https://decathlonyestalgia.com/en/).
+7. A day-and-night residential long scroll, after [ERA Residence](https://www.era-residence.com/).
+8. A branching-conversation study, after [L.I.S.A.](https://lisa.locomotive.ca/en).
+9. A stylized neighborhood map, after [Colonia Zacamil](https://coloniazacamil.com/).
+10. A playable sequencer record room, after [Ascension — Pegassi](https://ascension.pegassi.be/).
 
 Fonts are commercially usable (prefer OFL / SIL) and self-hosted.

@@ -1,12 +1,12 @@
 # Study briefs
 
-These are original directions for the five recreations. Structure and interaction follow the named references. Names, copy, brands, images, illustration, 3D, and fonts do not.
+These are original directions for the ten recreations. Structure and interaction follow the named references. Names, copy, brands, images, illustration, 3D, and fonts do not.
 
 Do not scrape or vendor files, photographs, models, posters, or type from the reference sites.
 
 ## Index
 
-A restrained typographic list. It states that these are learning studies, not impersonations and not original award entries. It does not compete visually with the five works.
+A restrained typographic list. It states that these are learning studies, not impersonations and not original award entries. It does not compete visually with the ten works.
 
 ## 1. Reglet
 
@@ -66,3 +66,63 @@ Intended information architecture (our names):
 - `/helical/profile` — the author
 - `/helical/bulletin` — short notes
 - `/helical/work/:slug` — one piece
+
+## 6. Cinder Club
+
+After the era colour, typography, and scroll of [Decathlon Yestalgia](https://decathlonyestalgia.com/en/). Use the English path; the root of the reference redirects to `/fr/`. The reference uses GSAP and no WebGL.
+
+Cinder Club is a fictional 1990s municipal-track capsule: warm-ups, court cotton, and weekend kit. Borrow the period colour, type, and scroll rhythm. Do not use the Decathlon trademark, product photographs, archive imagery, or copy.
+
+Intended information architecture (our names):
+
+- `/cinder-club` — home, with the season scroll
+- `/cinder-club/kit` — the capsule
+- `/cinder-club/season` — the look
+- `/cinder-club/about` — the club
+- `/cinder-club/letter` — a letter, not a shop
+
+## 7. Brae House
+
+After the photographic long scroll and day/night switch of [ERA Residence](https://www.era-residence.com/). Use the hyphenated host only. The reference is Webflow and GSAP, with no WebGL.
+
+Brae House is a fictional west-facing hillside house. Keep a long scroll and a By Day / By Night switch. Invent the rooms, pictures, and copy. Do not use ERA’s building names, plans, renders, photography, or text.
+
+Intended information architecture (our names):
+
+- `/brae-house` — the long scroll, with day and night
+- `/brae-house/rooms` — the rooms
+- `/brae-house/approach` — the path to the house
+- `/brae-house/letter` — a letter
+
+## 8. Wren
+
+After the branching conversation of [L.I.S.A.](https://lisa.locomotive.ca/en).
+
+Wren is a fictional studio desk attendant who answers in branching talk instead of a contact form. The character may be a simple original 3D figure or a flat drawing. Invent the voice and the lines. Do not reuse the television-head character, voices, dialogue, Locomotive visuals, or copy. Do not wire a real submission form.
+
+Intended information architecture (our names):
+
+- `/wren` — the conversation
+
+## 9. Clay Ward
+
+After the stylized community map of [Colonia Zacamil](https://coloniazacamil.com/). The reference is Vue and Three.js; this study may use an equivalent React path.
+
+Clay Ward is a fictional stepped hillside neighborhood. Keep drag, zoom, pin selection, then/now, and day/night. Invent the streets, pins, and stories. Do not reuse murals, artist credits, community footage, or the original project narrative.
+
+Intended information architecture (our names):
+
+- `/clay-ward` — the map
+- `/clay-ward/place/:slug` — one pin
+
+## 10. Count In
+
+After the playable sequencer record site of [Ascension — Pegassi](https://ascension.pegassi.be/), including the sequencer at `/sequencer`.
+
+Count In is a fictional record room with a playable seven-row, sixteen-step sequencer. Write original loops, covers, and copy. Do not use Pegassi’s titles, audio, stems, marks, or covers.
+
+Intended information architecture (our names):
+
+- `/count-in` — the room
+- `/count-in/sequencer` — the step grid
+- `/count-in/press` — the releases

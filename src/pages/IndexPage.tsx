@@ -37,13 +37,48 @@ const studies = [
     zh: "模拟信号作品集",
     to: "/helical",
   },
+  {
+    num: "06",
+    name: "Cinder Club",
+    en: "A 1990s municipal-track capsule.",
+    zh: "煤渣俱乐部",
+    to: "/cinder-club",
+  },
+  {
+    num: "07",
+    name: "Brae House",
+    en: "A hillside house, by day and by night.",
+    zh: "坡地住宅",
+    to: "/brae-house",
+  },
+  {
+    num: "08",
+    name: "Wren",
+    en: "A desk attendant who answers in branches.",
+    zh: "分支对话",
+    to: "/wren",
+  },
+  {
+    num: "09",
+    name: "Clay Ward",
+    en: "A stepped neighborhood on a stylized map.",
+    zh: "陶土街区",
+    to: "/clay-ward",
+  },
+  {
+    num: "10",
+    name: "Count In",
+    en: "A record room with a playable sequencer.",
+    zh: "预备拍",
+    to: "/count-in",
+  },
 ] as const
 
 export function IndexPage() {
   return (
     <main className="index">
       <p className="index-mark">Site Recreations</p>
-      <h1 className="index-title">Five studies after recent sites.</h1>
+      <h1 className="index-title">Ten studies after recent sites.</h1>
       <p className="index-lead">
         Each study follows the structure and interaction of its reference.
         Copy, brand, images, and type are our own. These are learning
