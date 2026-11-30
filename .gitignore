@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.out/
+.cache/
+.next/
+coverage/
+target/
+.DS_Store
+*.log
+.env
+.env.*
