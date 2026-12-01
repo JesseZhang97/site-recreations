@@ -1,6 +1,7 @@
 import { useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import "@fontsource/archivo-black/400.css"
+import { HillWorld } from "./ClayWardArt"
 import { places, type Place } from "./places"
 import "./ClayWardPage.css"
 
@@ -59,14 +60,14 @@ export function ClayWardPage() {
           <h1>
             <span>Climb to</span>
             <span className="cw-strip" aria-hidden="true">
-              <span className="cw-mini" />
+              <HillWorld variant="strip" />
             </span>
             <span>Clay Ward</span>
           </h1>
           <button type="button" className="cw-discover" onClick={() => setOpen(true)}>
             Discover
           </button>
-          <p>A stepped hillside of invented streets and courts. The map is ours to walk.</p>
+          <p>A stepped hillside of streets and courts. Walk the map.</p>
         </section>
       ) : (
         <section className="cw-map">
@@ -85,14 +86,7 @@ export function ClayWardPage() {
               className="cw-world"
               style={{ transform: `translate(${pos.x}px, ${pos.y}px) scale(${zoom})` }}
             >
-              <div className="cw-ground" />
-              <span className="cw-block is-a" />
-              <span className="cw-block is-b" />
-              <span className="cw-block is-c" />
-              <span className="cw-block is-d" />
-              <span className="cw-block is-e" />
-              <span className="cw-road is-h" />
-              <span className="cw-road is-v" />
+              <HillWorld variant="map" night={night} then={then} />
               {places.map((place) => (
                 <button
                   key={place.slug}
