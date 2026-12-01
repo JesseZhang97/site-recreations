@@ -108,6 +108,14 @@
   box-shadow: 0 0 0 1px #1c1c1c, 0 22px 48px rgba(0, 0, 0, 0.55);
   position: relative;
   overflow: hidden;
+  transition: transform 0.45s ease, box-shadow 0.45s ease, filter 0.45s ease;
+}
+
+.cin-cover:hover,
+.cin-cover:focus-visible {
+  transform: scale(1.045);
+  filter: brightness(1.08);
+  box-shadow: 0 0 0 1px #2a2a2a, 0 28px 60px rgba(0, 0, 0, 0.7);
 }
 
 .cin-cover-arc {
@@ -231,6 +239,12 @@
   border-right: 0;
 }
 
+.cin-controls button:hover:not(:disabled),
+.cin-share:hover,
+.cin-tracks button:hover {
+  color: #f2f2f2;
+}
+
 .cin-controls button.is-on {
   color: var(--cin-accent);
 }
@@ -278,11 +292,6 @@
   text-align: center;
 }
 
-.cin-head span.is-now,
-.cin-row button.is-now {
-  outline: 1px solid #5a5a5a;
-}
-
 .cin-voice-name {
   font-size: 0.78rem;
   color: var(--cin-text);
@@ -295,6 +304,12 @@
   background: #151515;
   cursor: pointer;
   min-height: 1.7rem;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cin-row button:hover {
+  border-color: #3f3f3f;
+  background: #1b1b1b;
 }
 
 .cin-row button.is-hit {
@@ -302,8 +317,24 @@
   border-color: #3a3a3a;
 }
 
+.cin-row button.is-hit:hover {
+  background: #7a7a7a;
+}
+
+.cin-head span.is-now {
+  color: var(--cin-text);
+}
+
+.cin-row button.is-now {
+  background: #1c1c1c;
+  border-color: #3a3a3a;
+  box-shadow: inset 0 0 0 1px #5a5a5a;
+}
+
 .cin-row button.is-hit.is-now {
   background: var(--cin-now);
+  border-color: #d0d0d0;
+  box-shadow: 0 0 0 1px #e8e8e8, 0 0 10px rgb(200 200 200 / 28%);
 }
 
 .cin-share {
@@ -419,4 +450,16 @@
 
 .cin-sleeve-type {
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cin-cover,
+  .cin-row button {
+    transition: none;
+  }
+
+  .cin-cover:hover,
+  .cin-cover:focus-visible {
+    transform: none;
+  }
 }

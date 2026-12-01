@@ -57,7 +57,7 @@
 .twill-hero {
   position: relative;
   min-height: calc(100vh - 5rem);
-  padding: 1rem 1.6rem 8rem;
+  padding: 1.85rem 1.6rem 4.2rem;
   background:
     repeating-linear-gradient(
       0deg,
@@ -99,10 +99,10 @@
 
 .twill-hero h1 {
   position: relative;
-  margin: 1.2rem 0 0;
-  font-size: clamp(2.4rem, 8vw, 6.4rem);
+  margin: 1.55rem 0 0;
+  font-size: clamp(2.6rem, 8.8vw, 7.2rem);
   line-height: 0.86;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.055em;
   font-weight: 800;
   text-align: center;
   display: flex;
@@ -131,7 +131,8 @@
 .twill-hero h1 strong {
   font-weight: 800;
   text-transform: uppercase;
-  max-width: 12ch;
+  max-width: none;
+  white-space: nowrap;
 }
 
 .twill-hero-roll {
@@ -139,13 +140,13 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  margin-top: 1.2rem;
-  height: min(46vw, 26rem);
+  margin-top: 0.35rem;
+  height: min(54vw, 30rem);
   perspective: 1100px;
 }
 
 .twill-roll {
-  --roll-size: min(52vw, 24rem);
+  --roll-size: min(58vw, 28rem);
   --roll-depth: 5.4rem;
   position: relative;
   width: var(--roll-size);
@@ -335,6 +336,12 @@
   clip-path: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%);
   cursor: pointer;
   z-index: 3;
+  transition: transform 0.28s ease;
+}
+
+.twill-tab:hover,
+.twill-tab:focus-visible {
+  transform: translateY(0.28rem);
 }
 
 .twill-strip {
@@ -374,9 +381,9 @@
 .twill-board {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 2rem;
-  padding: 4rem 1.6rem 6rem;
+  grid-template-columns: 0.85fr 1.35fr;
+  gap: 1.6rem 2.2rem;
+  padding: 3.2rem 1.6rem 4.4rem;
   color: #efe6d4;
 }
 
@@ -386,7 +393,7 @@
   background: #efe3c0;
   color: var(--twill-ink);
   padding: 1.4rem 1.2rem 1.6rem;
-  width: min(18rem, 100%);
+  width: min(20rem, 100%);
   box-shadow: 0 10px 20px rgb(0 0 0 / 18%);
   transform: rotate(-3deg);
 }
@@ -424,15 +431,18 @@
       #cbae80 2px 4px
     );
   color: #4a2e14;
-  padding: 2.4rem 1.8rem;
-  min-height: 22rem;
+  padding: 1.5rem 1.35rem 0.85rem 1.55rem;
+  min-height: 24rem;
+  overflow: hidden;
   box-shadow: 0 16px 30px rgb(0 0 0 / 22%);
 }
 
 .twill-kraft h2 {
-  font-size: clamp(2rem, 4.6vw, 3.4rem);
-  line-height: 0.95;
+  font-size: clamp(2.5rem, 5.8vw, 4.5rem);
+  line-height: 0.9;
   text-transform: uppercase;
+  margin: 0;
+  max-width: none;
 }
 
 .twill-hang {
@@ -456,14 +466,14 @@
 
 .twill-hang-length {
   width: 2.4rem;
-  height: 11rem;
+  height: 17rem;
   background: linear-gradient(90deg, rgb(232 217 192 / 35%), rgb(200 180 140 / 55%));
   border-bottom: 2px solid rgb(80 60 30 / 25%);
 }
 
 .twill-clip-card {
   transform: rotate(2deg);
-  margin-top: 2rem;
+  margin-top: 3.2rem;
 }
 
 .twill-clip {
@@ -628,5 +638,17 @@
   .twill-bar {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twill-tab,
+  .twill-strip {
+    transition: none;
+  }
+
+  .twill-tab:hover,
+  .twill-tab:focus-visible {
+    transform: none;
   }
 }

@@ -33,13 +33,15 @@ function Home() {
           </h2>
           <p className="bh-switch-line">
             <span>A slope</span>
-            <button type="button" className={!night ? "is-on" : ""} onClick={() => setNight(false)}>
-              By day
-            </button>
-            <span className="bh-rule" />
-            <button type="button" className={night ? "is-on" : ""} onClick={() => setNight(true)}>
-              By night
-            </button>
+            <span className="bh-switch-group">
+              <button type="button" className={!night ? "is-on" : ""} onClick={() => setNight(false)}>
+                By day
+              </button>
+              <span className="bh-rule" />
+              <button type="button" className={night ? "is-on" : ""} onClick={() => setNight(true)}>
+                By night
+              </button>
+            </span>
             <span>to face west</span>
           </p>
         </div>

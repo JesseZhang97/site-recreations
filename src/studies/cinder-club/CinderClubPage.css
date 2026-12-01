@@ -657,12 +657,25 @@
 .cc-menu nav {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  margin-top: 3rem;
+  gap: 0.35em;
+  margin-top: 3.1rem;
+  padding-left: clamp(1.6rem, 5.5vw, 4.2rem);
   font-family: var(--cc-display);
   font-size: clamp(2rem, 6vw, 3.6rem);
   text-transform: uppercase;
   letter-spacing: -0.04em;
+}
+
+.cc-menu nav a {
+  width: max-content;
+  max-width: 100%;
+  transition: opacity 0.2s ease;
+}
+
+.cc-menu nav a:hover,
+.cc-menu nav a:focus-visible {
+  text-decoration: none;
+  opacity: 0.62;
 }
 
 .cc-feet {
@@ -683,5 +696,9 @@
 @media (prefers-reduced-motion: reduce) {
   .cc-float {
     animation: none;
+  }
+
+  .cc-menu nav a {
+    transition: none;
   }
 }
