@@ -4,7 +4,20 @@ import "@fontsource/ibm-plex-mono/400.css"
 import "@fontsource/ibm-plex-mono/500.css"
 import "@fontsource/archivo-black"
 import { works, type Work } from "./works"
+import holdToneSrc from "./assets/hold-tone.jpg"
+import snowPackSrc from "./assets/snow-pack.jpg"
+import splicedSrc from "./assets/spliced.jpg"
+import syncPulseSrc from "./assets/sync-pulse.jpg"
+import afterHoursSrc from "./assets/after-hours.jpg"
 import "./HelicalPage.css"
+
+const sleeveStills: Record<Work["slug"], string> = {
+  "hold-tone": holdToneSrc,
+  "snow-pack": snowPackSrc,
+  spliced: splicedSrc,
+  "sync-pulse": syncPulseSrc,
+  "after-hours": afterHoursSrc,
+}
 
 function wrap(index: number, delta: number) {
   const count = works.length
@@ -22,32 +35,7 @@ function offsetOf(index: number, current: number) {
 function SleeveArt({ work }: { work: Work }) {
   return (
     <div className={`helical-art is-${work.variant}`} aria-hidden="true">
-      {work.variant === "hold" ? (
-        <div className="helical-art-window">
-          <span className="helical-art-room" />
-          <span className="helical-art-tone" />
-        </div>
-      ) : null}
-      {work.variant === "snow" ? <span className="helical-art-field" /> : null}
-      {work.variant === "splice" ? (
-        <>
-          <span className="helical-art-cut is-a" />
-          <span className="helical-art-cut is-b" />
-        </>
-      ) : null}
-      {work.variant === "sync" ? (
-        <span className="helical-art-grid">
-          {Array.from({ length: 29 }, (_, i) => (
-            <i key={i} />
-          ))}
-        </span>
-      ) : null}
-      {work.variant === "hours" ? (
-        <div className="helical-art-desk">
-          <span className="helical-art-tube" />
-          <span className="helical-art-chair" />
-        </div>
-      ) : null}
+      <img className="helical-art-photo" src={sleeveStills[work.slug]} alt="" />
     </div>
   )
 }

@@ -310,6 +310,16 @@
   border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
 }
 
+.helical-art-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 46%;
+  pointer-events: none;
+}
+
 .helical-art.is-hold {
   background: radial-gradient(ellipse at 50% 48%, #2a2218 0%, #0c0a08 72%);
 }
