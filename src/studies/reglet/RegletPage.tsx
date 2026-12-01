@@ -2,6 +2,7 @@ import { Link, NavLink, Route, Routes, useNavigate, useParams } from "react-rout
 import "@fontsource/archivo-black/400.css"
 import "@fontsource-variable/source-serif-4/wght.css"
 import "@fontsource-variable/source-sans-3/wght.css"
+import { MeasureRule, SheetFigure } from "./RegletArt"
 import { sheets } from "./sheets"
 import "./RegletPage.css"
 
@@ -98,6 +99,7 @@ function SheetPage() {
         Sheet {sheet.number}
       </p>
       <h1>{sheet.title}</h1>
+      <SheetFigure slug={sheet.slug} />
       <p className="rg-lead">{sheet.kicker}</p>
       <p className="rg-body">{sheet.body}</p>
       <nav className="rg-pager">
@@ -112,17 +114,7 @@ function MeasurePage() {
   return (
     <main className="rg-measure">
       <h1>Measure</h1>
-      <div className="rg-rule" aria-hidden="true">
-        <span>0</span>
-        <span>20</span>
-        <span>40</span>
-        <span>60</span>
-        <span>80</span>
-      </div>
-      <p>
-        The stage is a pale field. Type sits on a shared left rail. Vertical bars mark the opening,
-        the way a reglet marks a line of type.
-      </p>
+      <MeasureRule />
     </main>
   )
 }
