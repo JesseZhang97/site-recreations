@@ -29,7 +29,6 @@ export function SheetFigure({ slug }: { slug: string }): ReactElement {
             </span>
           ))}
         </div>
-        <p className="rg-set">A line that holds its width, and no further.</p>
       </figure>
     )
   }
@@ -95,6 +94,12 @@ export function MeasureRule(): ReactElement {
           line, then the next, without a stumble.
         </p>
       </div>
+      <p className="rg-sixty">
+        <span>60</span>
+        <span className="rg-sixty-line">
+          Measure holds sixty characters; the eye walks the next line.
+        </span>
+      </p>
     </figure>
   )
 }

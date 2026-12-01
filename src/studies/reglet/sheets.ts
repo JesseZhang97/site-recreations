@@ -11,7 +11,7 @@ export const sheets: Sheet[] = [
     slug: "width",
     number: "01",
     title: "Width",
-    kicker: "A line that holds the width.",
+    kicker: "A line that holds its width, and no further.",
     body: "A reglet is a thin strip used to keep type in place. This season treats measure as a visible tool: bars, margins, and the quiet space between them.",
   },
   {
