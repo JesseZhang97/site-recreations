@@ -21,3 +21,10 @@ These studies are not impersonations of the originals, and they are not submitte
 11. A drafting-table long take, after [illoca on unseen.co](https://illoca.unseen.co/).
 
 Fonts are commercially usable (prefer OFL / SIL) and self-hosted.
+
+## Also in this repository
+
+These stay as single HTML pages with plain CSS and native JavaScript. They are not rewritten into the React studies.
+
+- [Record Wall](/record-wall/) — a wall of records you can pull and play.
+- [KV](/kv-freight/) — a freight house told in type and film, with self-hosted Latin woff2 fonts.

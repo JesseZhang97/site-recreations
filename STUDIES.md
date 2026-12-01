@@ -137,3 +137,6 @@ Intended information architecture (our names):
 
 - `/vellum` — the long take
 
+## Also in this repository
+
+Record Wall and KV are kept as single HTML pages (plain CSS and native JavaScript) at `/record-wall/` and `/kv-freight/`. They are not rewritten as React studies. Media sources stay as they were.

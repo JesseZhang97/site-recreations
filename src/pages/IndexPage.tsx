@@ -81,6 +81,22 @@ const studies = [
   },
 ] as const
 
+const alsoHere = [
+  {
+    name: "Record Wall",
+    en: "A wall of records you can pull and play.",
+    zh: "唱片墙",
+    href: "/record-wall/",
+  },
+  {
+    name: "KV",
+    en: "A freight house told in type and film.",
+    zh: "货运所",
+    href: "/kv-freight/",
+  },
+] as const
+
+
 export function IndexPage() {
   return (
     <main className="index">
@@ -108,6 +124,22 @@ export function IndexPage() {
           </li>
         ))}
       </ol>
+      <h2 className="index-sub">Also in this repository</h2>
+      <ul className="index-list index-also">
+        {alsoHere.map((item) => (
+          <li key={item.href}>
+            <a className="index-row" href={item.href}>
+              <span className="index-num" aria-hidden="true" />
+              <span className="index-name">
+                {item.name}
+                <span className="index-zh">{item.zh}</span>
+              </span>
+              <span className="index-en">{item.en}</span>
+              <span className="index-enter">Enter</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </main>
   )
 }
