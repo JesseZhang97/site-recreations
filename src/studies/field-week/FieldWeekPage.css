@@ -1,0 +1,407 @@
+.fw {
+  --fw-display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --fw-ink: #141612;
+  --fw-paper: #f3efe6;
+  --fw-moss: #1c2620;
+  --fw-leaf: #7a9a58;
+  --fw-clay: #c4a06a;
+  min-height: 100vh;
+  background: var(--fw-moss);
+  color: var(--fw-paper);
+  font-family: var(--fw-display);
+}
+
+.fw a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.fw-bar {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: stretch;
+  background: #101612;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+
+.fw-bar-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+}
+
+.fw-wordmark {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.fw-place {
+  margin: 0;
+  text-align: right;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fw-place span {
+  display: block;
+}
+
+.fw-bar nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.fw-bar nav a {
+  padding: 0.85rem 1rem;
+  background: #24342c;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fw-bar nav a:last-child {
+  background: #2e4638;
+}
+
+.fw-split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: calc(100vh - 3.2rem);
+}
+
+.fw-mosaic,
+.fw-title-pane {
+  position: relative;
+  overflow: hidden;
+}
+
+.fw-title-pane {
+  background: var(--fw-paper);
+  color: var(--fw-ink);
+}
+
+.fw-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(40, 1fr);
+  grid-template-rows: repeat(28, 1fr);
+  pointer-events: none;
+}
+
+.fw-grid span {
+  background: var(--fw-leaf);
+}
+
+.fw-grid-soft {
+  top: auto;
+  height: 38%;
+  bottom: 0;
+}
+
+.fw-grid-soft span {
+  background: var(--fw-leaf);
+}
+
+.fw-mosaic {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+
+.fw-mosaic .fw-portrait:nth-of-type(1) {
+  grid-column: 1;
+  width: min(58%, 220px);
+  justify-self: end;
+  margin-top: 1.4rem;
+}
+
+.fw-mosaic .fw-portrait:nth-of-type(2) {
+  grid-column: 2;
+  width: min(80%, 200px);
+  margin-top: 6rem;
+}
+
+.fw-mosaic .fw-portrait:nth-of-type(3) {
+  grid-column: 2;
+  width: min(72%, 180px);
+  margin-top: 0.4rem;
+}
+
+.fw-lede {
+  grid-column: 1;
+  align-self: end;
+  max-width: 16rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #efe8d8;
+  position: relative;
+  z-index: 1;
+}
+
+.fw-lede p:first-child {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+
+.fw-title-pane h1 {
+  position: relative;
+  z-index: 1;
+  margin: 5rem 1.4rem 0;
+  font-size: clamp(3.2rem, 6.6vw, 5.6rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  max-width: 10ch;
+}
+
+.fw-title-pane h1 span {
+  display: block;
+}
+
+.fw-year {
+  position: absolute;
+  right: 1.4rem;
+  top: 46%;
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.fw-title-pane .fw-portrait {
+  position: absolute;
+  left: 8%;
+  bottom: 0;
+  width: min(42%, 240px);
+  z-index: 1;
+}
+
+.fw-portrait {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.fw-draw {
+  height: 11rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.fw-head {
+  position: absolute;
+  left: 50%;
+  top: 1.4rem;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--ground) 28%, #e8d2b0);
+}
+
+.fw-hair {
+  position: absolute;
+  left: 50%;
+  top: 1.05rem;
+  width: 4.4rem;
+  height: 2.1rem;
+  transform: translateX(-50%);
+  background: var(--ink);
+  border-radius: 2.2rem 2.2rem 0.4rem 0.4rem;
+}
+
+.is-nour .fw-hair {
+  height: 1.15rem;
+  border-radius: 2.2rem 2.2rem 0 0;
+}
+
+.is-remy-cho .fw-hair {
+  width: 3.2rem;
+  height: 0.9rem;
+  top: 1.2rem;
+}
+
+.is-sila-ortiz .fw-hair {
+  width: 5rem;
+  height: 2.6rem;
+  border-radius: 2.6rem 2.6rem 0.2rem 0.2rem;
+}
+
+.fw-body {
+  position: absolute;
+  left: 50%;
+  bottom: -1.2rem;
+  width: 7.2rem;
+  height: 7rem;
+  transform: translateX(-50%);
+  background: var(--shirt);
+  border-radius: 2.4rem 2.4rem 0 0;
+}
+
+.is-remy-cho .fw-body {
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--shirt) 0 0.55rem,
+    color-mix(in srgb, var(--ink) 35%, var(--shirt)) 0.55rem 0.7rem
+  );
+}
+
+.fw-portrait figcaption {
+  margin: 0;
+  padding: 0.3rem 0.5rem 0.4rem;
+  background: color-mix(in srgb, var(--fw-moss) 80%, black);
+  color: var(--fw-paper);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fw-share {
+  padding: 3.5rem 1.2rem 5rem;
+  background: #121814;
+}
+
+.fw-share h2 {
+  margin: 0 0 1.6rem;
+  font-size: clamp(2.4rem, 7vw, 5.2rem);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.fw-share h2 span {
+  display: block;
+}
+
+.fw-share-body {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.fw-valley {
+  position: relative;
+  min-height: 28rem;
+  background: linear-gradient(180deg, #9eb8c8 0 42%, #d8c49a 42% 70%, #6a8a58 70%);
+  overflow: hidden;
+}
+
+.fw-hill {
+  position: absolute;
+  left: -10%;
+  bottom: 28%;
+  width: 70%;
+  height: 48%;
+  background: #8a6a48;
+  clip-path: polygon(0 40%, 30% 10%, 70% 30%, 100% 8%, 100% 100%, 0 100%);
+}
+
+.fw-river {
+  position: absolute;
+  left: 30%;
+  bottom: 0;
+  width: 22%;
+  height: 36%;
+  background: #6a8aa0;
+  clip-path: polygon(40% 0, 80% 0, 100% 100%, 0 100%);
+}
+
+.fw-tree {
+  position: absolute;
+  right: 16%;
+  bottom: 22%;
+  width: 0;
+  height: 0;
+  border-left: 1.6rem solid transparent;
+  border-right: 1.6rem solid transparent;
+  border-bottom: 5.4rem solid #2a3a24;
+}
+
+.fw-tree.is-two {
+  right: 24%;
+  bottom: 26%;
+  border-left-width: 1.1rem;
+  border-right-width: 1.1rem;
+  border-bottom-width: 3.6rem;
+}
+
+.fw-share-copy {
+  padding-top: 0.4rem;
+}
+
+.fw-share-copy .fw-kicker {
+  margin: 0 0 1.1rem;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.fw-kicker {
+  margin: 0 0 0.8rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fw-share-copy p,
+.fw-page p {
+  max-width: 34rem;
+  line-height: 1.5;
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.fw-page {
+  background: var(--fw-paper);
+  color: var(--fw-ink);
+  min-height: calc(100vh - 5.4rem);
+  padding: 3.5rem 1.6rem 6rem;
+}
+
+.fw-page h1 {
+  margin: 0.4rem 0 1.2rem;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  max-width: 16ch;
+}
+
+.fw-list {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  max-width: 28rem;
+}
+
+.fw-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid rgb(20 22 18 / 16%);
+}
+
+.fw-feet {
+  padding: 0.9rem 1.2rem 1.4rem;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 900px) {
+  .fw-split,
+  .fw-share-body,
+  .fw-bar {
+    grid-template-columns: 1fr;
+  }
+}

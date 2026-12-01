@@ -18,7 +18,7 @@ export function App() {
       <Route path="/reglet" element={<RegletPage />} />
       <Route path="/twill/*" element={<TwillPage />} />
       <Route path="/bruma/*" element={<BrumaPage />} />
-      <Route path="/field-week" element={<FieldWeekPage />} />
+      <Route path="/field-week/*" element={<FieldWeekPage />} />
       <Route path="/helical/*" element={<HelicalPage />} />
       <Route path="/cinder-club/*" element={<CinderClubPage />} />
       <Route path="/brae-house/*" element={<BraeHousePage />} />
