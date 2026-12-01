@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, Route, Routes } from "react-router-dom"
 import "@fontsource/bricolage-grotesque/700.css"
 import "@fontsource/bricolage-grotesque/800.css"
+import { PortraitDrawing, ValleyDrawing } from "./drawings"
 import { people, type Person } from "./people"
 import "./FieldWeekPage.css"
 
@@ -30,14 +31,30 @@ function PixelField({ className = "" }: { className?: string }) {
   const cells = Array.from({ length: 40 * 28 }, (_, i) => {
     const col = i % 40
     const row = Math.floor(i / 40)
-    const n = (Math.sin(col * 1.7 + row * 0.9) + Math.cos(col * 0.4 - row * 1.3) + 2) / 4
-    return n
+    return (Math.sin(col * 1.7 + row * 0.9) + Math.cos(col * 0.4 - row * 1.3) + 2) / 4
   })
   return (
     <div className={`fw-grid ${className}`.trim()} aria-hidden="true">
-      {cells.map((n, i) => (
-        <span key={i} style={{ opacity: soft ? 0.04 + n * 0.2 : 0.08 + n * 0.72 }} />
-      ))}
+      {cells.map((n, i) => {
+        const color = soft
+          ? n < 0.4
+            ? "#e8ecdc"
+            : n < 0.7
+              ? "#c8d6b0"
+              : "#9cb878"
+          : n > 0.92
+            ? "#c4a06a"
+            : n < 0.26
+              ? "#101810"
+              : n < 0.48
+                ? "#243828"
+                : n < 0.7
+                  ? "#5a7a38"
+                  : n < 0.86
+                    ? "#8aaa50"
+                    : "#d4e06a"
+        return <span key={i} style={{ background: color, animationDelay: `${(i % 17) * 0.18}s` }} />
+      })}
     </div>
   )
 }
@@ -53,9 +70,7 @@ function Portrait({ person, index }: { person: Person; index: string }) {
       }}
     >
       <div className="fw-draw" aria-hidden="true">
-        <span className="fw-head" />
-        <span className="fw-hair" />
-        <span className="fw-body" />
+        <PortraitDrawing person={person} />
       </div>
       <figcaption>
         {index} {person.name}
@@ -75,7 +90,7 @@ function Home() {
           <Portrait person={people[2]} index="03" />
           <div className="fw-lede">
             <p>12–14 June · Westfen</p>
-            <p>A three-day gathering for observational drawing, in a river valley invented for this study.</p>
+            <p>A three-day gathering for observational drawing, in a river valley by the bend.</p>
           </div>
         </div>
         <div className="fw-title-pane">
@@ -96,18 +111,14 @@ function Home() {
         </h2>
         <div className="fw-share-body">
           <div className="fw-valley" aria-hidden="true">
-            <span className="fw-hill" />
-            <span className="fw-river" />
-            <span className="fw-tree" />
-            <span className="fw-tree is-two" />
+            <ValleyDrawing />
           </div>
           <div className="fw-share-copy">
             <p className="fw-kicker">Three days</p>
             <p>
               Field Week is a small gathering for people who draw what is in front
-              of them: a path, a tree, a neighbour on a break. The place, the
-              names, and the drawings are our own. There is no signup and no
-              payment on this site.
+              of them: a path, a tree, a neighbour on a break. The week is held
+              in Westfen. There is no signup and no payment on this site.
             </p>
           </div>
         </div>
@@ -120,7 +131,12 @@ function Gallery() {
   return (
     <article className="fw-page">
       <p className="fw-kicker">Drawings</p>
-      <h1>Work from the week, invented for the study.</h1>
+      <h1>Work from the week.</h1>
+      <div className="fw-gallery-row">
+        {people.map((person, index) => (
+          <Portrait key={person.slug} person={person} index={String(index + 1).padStart(2, "0")} />
+        ))}
+      </div>
       <ul className="fw-list">
         {people.map((person) => (
           <li key={person.slug}>
@@ -139,10 +155,9 @@ function About() {
       <p className="fw-kicker">About</p>
       <h1>A river valley, drawn from observation.</h1>
       <p>
-        Field Week is a three-day gathering in Westfen, a river valley we
-        invented for this study. People come to draw what is in front of them:
-        a path, a tree, a neighbour on a break. There is no signup and no
-        payment on this site.
+        Field Week is a three-day gathering in Westfen, a river valley by the
+        bend. People come to draw what is in front of them: a path, a tree, a
+        neighbour on a break. There is no signup and no payment on this site.
       </p>
     </article>
   )
@@ -154,6 +169,9 @@ export function FieldWeekPage() {
       <header className="fw-bar">
         <div className="fw-bar-left">
           <Link className="fw-wordmark" to="/field-week">
+            <span className="fw-mark" aria-hidden="true">
+              <i /><i /><i /><i />
+            </span>
             Field Week
           </Link>
           <p className="fw-place">

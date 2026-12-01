@@ -34,8 +34,23 @@
 }
 
 .fw-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-weight: 800;
   letter-spacing: -0.04em;
+}
+
+.fw-mark {
+  width: 1.05rem;
+  height: 1.05rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.fw-mark i {
+  background: currentColor;
 }
 
 .fw-place {
@@ -70,7 +85,9 @@
 .fw-split {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
-  min-height: calc(100vh - 3.2rem);
+  height: calc(100vh - 3.2rem);
+  min-height: 36rem;
+  overflow: hidden;
 }
 
 .fw-mosaic,
@@ -90,7 +107,9 @@
   display: grid;
   grid-template-columns: repeat(40, 1fr);
   grid-template-rows: repeat(28, 1fr);
+  gap: 2px;
   pointer-events: none;
+  background: #0c120e;
 }
 
 .fw-grid span {
@@ -99,12 +118,28 @@
 
 .fw-grid-soft {
   top: auto;
-  height: 38%;
+  height: 40%;
   bottom: 0;
+  background: var(--fw-paper);
 }
 
 .fw-grid-soft span {
-  background: var(--fw-leaf);
+  animation: none;
+}
+
+@keyframes fw-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.25); }
+}
+
+.fw-mosaic .fw-grid span {
+  animation: fw-pulse 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-mosaic .fw-grid span {
+    animation: none;
+  }
 }
 
 .fw-mosaic {
@@ -113,6 +148,7 @@
   grid-template-rows: auto auto 1fr;
   gap: 0.6rem;
   padding: 1rem;
+  background: #0c120e;
 }
 
 .fw-mosaic .fw-portrait:nth-of-type(1) {
@@ -193,67 +229,15 @@
 }
 
 .fw-draw {
-  height: 11rem;
+  height: 13.2rem;
   position: relative;
   overflow: hidden;
 }
 
-.fw-head {
-  position: absolute;
-  left: 50%;
-  top: 1.4rem;
-  width: 4.2rem;
-  height: 4.2rem;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  background: color-mix(in srgb, var(--ground) 28%, #e8d2b0);
-}
-
-.fw-hair {
-  position: absolute;
-  left: 50%;
-  top: 1.05rem;
-  width: 4.4rem;
-  height: 2.1rem;
-  transform: translateX(-50%);
-  background: var(--ink);
-  border-radius: 2.2rem 2.2rem 0.4rem 0.4rem;
-}
-
-.is-nour .fw-hair {
-  height: 1.15rem;
-  border-radius: 2.2rem 2.2rem 0 0;
-}
-
-.is-remy-cho .fw-hair {
-  width: 3.2rem;
-  height: 0.9rem;
-  top: 1.2rem;
-}
-
-.is-sila-ortiz .fw-hair {
-  width: 5rem;
-  height: 2.6rem;
-  border-radius: 2.6rem 2.6rem 0.2rem 0.2rem;
-}
-
-.fw-body {
-  position: absolute;
-  left: 50%;
-  bottom: -1.2rem;
-  width: 7.2rem;
-  height: 7rem;
-  transform: translateX(-50%);
-  background: var(--shirt);
-  border-radius: 2.4rem 2.4rem 0 0;
-}
-
-.is-remy-cho .fw-body {
-  background-image: repeating-linear-gradient(
-    180deg,
-    var(--shirt) 0 0.55rem,
-    color-mix(in srgb, var(--ink) 35%, var(--shirt)) 0.55rem 0.7rem
-  );
+.fw-draw svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .fw-portrait figcaption {
@@ -293,47 +277,16 @@
 .fw-valley {
   position: relative;
   min-height: 28rem;
-  background: linear-gradient(180deg, #9eb8c8 0 42%, #d8c49a 42% 70%, #6a8a58 70%);
   overflow: hidden;
+  background: #9eb8c8;
 }
 
-.fw-hill {
-  position: absolute;
-  left: -10%;
-  bottom: 28%;
-  width: 70%;
-  height: 48%;
-  background: #8a6a48;
-  clip-path: polygon(0 40%, 30% 10%, 70% 30%, 100% 8%, 100% 100%, 0 100%);
-}
-
-.fw-river {
-  position: absolute;
-  left: 30%;
-  bottom: 0;
-  width: 22%;
-  height: 36%;
-  background: #6a8aa0;
-  clip-path: polygon(40% 0, 80% 0, 100% 100%, 0 100%);
-}
-
-.fw-tree {
-  position: absolute;
-  right: 16%;
-  bottom: 22%;
-  width: 0;
-  height: 0;
-  border-left: 1.6rem solid transparent;
-  border-right: 1.6rem solid transparent;
-  border-bottom: 5.4rem solid #2a3a24;
-}
-
-.fw-tree.is-two {
-  right: 24%;
-  bottom: 26%;
-  border-left-width: 1.1rem;
-  border-right-width: 1.1rem;
-  border-bottom-width: 3.6rem;
+.fw-valley-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 28rem;
+  object-fit: cover;
 }
 
 .fw-share-copy {
@@ -378,6 +331,18 @@
   max-width: 16ch;
 }
 
+.fw-gallery-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+  max-width: 52rem;
+  margin: 2rem 0 1rem;
+}
+
+.fw-gallery-row .fw-portrait {
+  width: 100%;
+}
+
 .fw-list {
   list-style: none;
   margin: 2rem 0 0;
@@ -403,5 +368,13 @@
   .fw-share-body,
   .fw-bar {
     grid-template-columns: 1fr;
+  }
+
+  .fw-split {
+    height: auto;
+  }
+
+  .fw-gallery-row {
+    grid-template-columns: 1fr 1fr;
   }
 }
