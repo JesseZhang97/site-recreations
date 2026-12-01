@@ -1,0 +1,452 @@
+.cc {
+  --cc-display: "Archivo Black", "Arial Black", sans-serif;
+  --cc-sans: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --cc-paper: #f3f1ed;
+  --cc-ink: #111;
+  --cc-yellow: #efe44a;
+  --cc-pink: #f0b4d2;
+  --cc-field: #edcfe0;
+  --cc-cinder: #c45a3a;
+  --cc-mint: #7ec8a0;
+  --cc-blue: #6aa7d8;
+  min-height: 100vh;
+  background: var(--cc-paper);
+  color: var(--cc-ink);
+  font-family: var(--cc-sans);
+}
+
+.cc a:hover,
+.cc button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.cc-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 1rem 1.4rem;
+  pointer-events: none;
+}
+
+.cc-bar > * {
+  pointer-events: auto;
+}
+
+.cc-bar > .cc-chip {
+  justify-self: start;
+  width: max-content;
+}
+
+.cc-bar-right {
+  justify-self: end;
+  display: flex;
+  gap: 0.55rem;
+}
+
+.cc-chip {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #111;
+  border-radius: 999px;
+  background: var(--cc-yellow);
+  box-shadow: 3px 3px 0 #111;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cc-ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cc-mark {
+  font-family: var(--cc-display);
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  font-size: 1.15rem;
+  background: var(--cc-yellow);
+  padding: 0.2rem 0.55rem 0.05rem;
+  transform: rotate(-2deg);
+  box-shadow: 3px 3px 0 #111;
+}
+
+.cc-hero {
+  position: relative;
+  min-height: calc(100vh - 1rem);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.cc-poster {
+  position: relative;
+  width: min(28rem, 46vw);
+  aspect-ratio: 3 / 4;
+  background: #d8c8b8;
+  overflow: hidden;
+}
+
+.cc-hero-art {
+  position: absolute;
+  inset: 0;
+}
+
+.cc-sky {
+  position: absolute;
+  inset: 0 0 42% 0;
+  background: #8eb8d8;
+}
+
+.cc-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58%;
+  background: var(--cc-cinder);
+}
+
+.cc-lane,
+.cc-lane.is-two {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.45rem;
+  background: #f3e6c8;
+}
+
+.cc-lane {
+  bottom: 28%;
+}
+
+.cc-lane.is-two {
+  bottom: 16%;
+}
+
+.cc-block {
+  position: absolute;
+  left: 28%;
+  bottom: 30%;
+  width: 2.4rem;
+  height: 1.6rem;
+  background: #222;
+  box-shadow: 0.35rem 0 0 #efe44a;
+}
+
+.cc-block.is-two {
+  left: 52%;
+}
+
+.cc-watch {
+  position: absolute;
+  right: 12%;
+  top: 16%;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  background: #222;
+  box-shadow: inset 0 0 0 0.45rem #efe44a;
+}
+
+.cc-lockup {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  margin: 0;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  text-align: center;
+  line-height: 0.8;
+}
+
+.cc-lockup span {
+  display: block;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 2.2rem;
+  color: #fff;
+  text-shadow: 2px 2px 0 #111;
+}
+
+.cc-lockup strong {
+  display: block;
+  font-family: var(--cc-display);
+  font-size: 3.4rem;
+  letter-spacing: -0.05em;
+  color: #ff6a2a;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #111;
+}
+
+.cc-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cc-bolt {
+  position: absolute;
+  left: 6%;
+  bottom: 16%;
+  width: 5.2rem;
+  height: 7.2rem;
+  background: var(--cc-yellow);
+  clip-path: polygon(42% 0, 90% 0, 48% 42%, 86% 42%, 8% 100%, 32% 52%, 4% 52%);
+  filter: drop-shadow(4px 4px 0 #111);
+}
+
+.cc-arc {
+  position: absolute;
+  width: 6.4rem;
+  height: 6.4rem;
+  border: 1.1rem solid #111;
+  border-radius: 50%;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+.cc-arc.is-pink {
+  left: 8%;
+  top: 18%;
+  background:
+    repeating-linear-gradient(135deg, #f4a4c8 0 8px, #111 8px 10px) padding-box,
+    #111 border-box;
+  border: 4px solid #111;
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 55% 100%, 0 100%);
+  transform: rotate(-30deg);
+}
+
+.cc-arc.is-blue {
+  right: 7%;
+  bottom: 14%;
+  width: 7.2rem;
+  height: 7.2rem;
+  border: 1.3rem solid #111;
+  background: repeating-linear-gradient(135deg, var(--cc-blue) 0 9px, #111 9px 11px);
+  clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%, 0 40%);
+  transform: rotate(20deg);
+  filter: drop-shadow(4px 4px 0 #111);
+}
+
+.cc-dot {
+  position: absolute;
+  right: 14%;
+  top: 20%;
+  width: 5.2rem;
+  height: 5.2rem;
+  border-radius: 50%;
+  background: repeating-linear-gradient(135deg, #f08a3a 0 8px, #111 8px 10px);
+  box-shadow: 4px 4px 0 #111;
+}
+
+.cc-tri {
+  position: absolute;
+  right: 2%;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 3.4rem solid transparent;
+  border-right: 3.4rem solid transparent;
+  border-bottom: 5.6rem solid #1f6a5a;
+  filter: drop-shadow(3px 3px 0 #111);
+  transform: rotate(18deg);
+}
+
+.cc-bleed {
+  min-height: 70vh;
+  background: linear-gradient(180deg, #c8e0f0 0 58%, var(--cc-paper) 58%);
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+}
+
+.cc-runner {
+  position: relative;
+  width: min(42rem, 80vw);
+  height: 22rem;
+}
+
+.cc-torso {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 22rem;
+  height: 16rem;
+  transform: translateX(-50%);
+  background: #7a86d8;
+  border-radius: 2rem 2rem 0 0;
+}
+
+.cc-arm {
+  position: absolute;
+  left: 18%;
+  bottom: 4rem;
+  width: 10rem;
+  height: 3.2rem;
+  background: #c9a07a;
+  border-radius: 2rem;
+  transform: rotate(-18deg);
+}
+
+.cc-braid {
+  position: absolute;
+  left: 42%;
+  top: 1rem;
+  width: 1.4rem;
+  height: 11rem;
+  background: #e8d8b0;
+  border-radius: 999px;
+  transform: rotate(-8deg);
+}
+
+.cc-braid.is-two {
+  left: 52%;
+  transform: rotate(10deg);
+  height: 12rem;
+}
+
+.cc-grid-field {
+  position: relative;
+  min-height: 70vh;
+  background:
+    linear-gradient(rgb(0 0 0 / 6%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 0 0 / 6%) 1px, transparent 1px),
+    var(--cc-field);
+  background-size: 8rem 8rem, 8rem 8rem, auto;
+}
+
+.cc-dot.is-field {
+  left: 58%;
+  top: 42%;
+  right: auto;
+}
+
+.cc-star {
+  position: absolute;
+  left: 22%;
+  bottom: 22%;
+  width: 2.2rem;
+  height: 2.2rem;
+  background: #111;
+  clip-path: polygon(50% 0, 61% 35%, 100% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 0 35%, 39% 35%);
+}
+
+.cc-decade {
+  position: relative;
+  min-height: 100vh;
+  padding: 6rem 1.4rem 8rem;
+  background: var(--cc-pink);
+  overflow: hidden;
+}
+
+.cc-kicker {
+  margin: 0 0 0.8rem;
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.cc-decade h1,
+.cc-page h1 {
+  margin: 0 auto;
+  max-width: 16ch;
+  font-family: var(--cc-display);
+  font-size: clamp(3rem, 8vw, 6.2rem);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.cc-decade h1 span {
+  display: block;
+}
+
+.cc-board {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  width: 16rem;
+  height: 10rem;
+  transform: rotate(18deg);
+}
+
+.cc-deck {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #2a8a5a, #1c6a9a 55%, #c45a3a);
+  border: 4px solid #111;
+  border-radius: 1.2rem 2.4rem 2.4rem 1.2rem;
+  box-shadow: 6px 6px 0 #111;
+}
+
+.cc-bolt.is-board {
+  left: auto;
+  right: -10%;
+  top: -18%;
+  bottom: auto;
+  width: 4rem;
+  height: 5.2rem;
+}
+
+.cc-page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 4rem 1.4rem 7rem;
+}
+
+.cc-page h1 {
+  text-align: left;
+  margin: 0 0 1.2rem;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+}
+
+.cc-page p,
+.cc-page li {
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.cc-page ul {
+  padding-left: 1.1rem;
+}
+
+.cc-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: var(--cc-yellow);
+  padding: 1.2rem 1.4rem 3rem;
+}
+
+.cc-menu .cc-chip {
+  background: var(--cc-paper);
+}
+
+.cc-menu nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 3rem;
+  font-family: var(--cc-display);
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+}
+
+.cc-feet {
+  padding: 1rem 1.4rem 1.6rem;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 800px) {
+  .cc-poster {
+    width: min(22rem, 78vw);
+  }
+}
