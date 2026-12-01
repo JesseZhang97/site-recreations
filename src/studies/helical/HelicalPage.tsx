@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom"
 import "@fontsource/ibm-plex-mono/400.css"
 import "@fontsource/ibm-plex-mono/500.css"
@@ -9,6 +9,47 @@ import "./HelicalPage.css"
 function wrap(index: number, delta: number) {
   const count = works.length
   return (index + delta + count) % count
+}
+
+function offsetOf(index: number, current: number) {
+  const count = works.length
+  let offset = (index - current) % count
+  if (offset > count / 2) offset -= count
+  if (offset < -count / 2) offset += count
+  return offset
+}
+
+function SleeveArt({ work }: { work: Work }) {
+  return (
+    <div className={`helical-art is-${work.variant}`} aria-hidden="true">
+      {work.variant === "hold" ? (
+        <div className="helical-art-window">
+          <span className="helical-art-room" />
+          <span className="helical-art-tone" />
+        </div>
+      ) : null}
+      {work.variant === "snow" ? <span className="helical-art-field" /> : null}
+      {work.variant === "splice" ? (
+        <>
+          <span className="helical-art-cut is-a" />
+          <span className="helical-art-cut is-b" />
+        </>
+      ) : null}
+      {work.variant === "sync" ? (
+        <span className="helical-art-grid">
+          {Array.from({ length: 29 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </span>
+      ) : null}
+      {work.variant === "hours" ? (
+        <div className="helical-art-desk">
+          <span className="helical-art-tube" />
+          <span className="helical-art-chair" />
+        </div>
+      ) : null}
+    </div>
+  )
 }
 
 function Sleeve({ work, active }: { work: Work; active: boolean }) {
@@ -25,18 +66,18 @@ function Sleeve({ work, active }: { work: Work; active: boolean }) {
         ["--band" as string]: work.band,
       }}
     >
-      <span className="helical-spine" aria-hidden="true">
-        Helical
-      </span>
       <div className="helical-sleeve-face">
-        <p className="helical-sleeve-mark">Helical Signal</p>
-        <p className="helical-sleeve-cat">
-          {work.catalog} · {work.year}
-        </p>
+        <p className="helical-sleeve-mark">Helical Tape</p>
+        <SleeveArt work={work} />
         <h2>{work.title}</h2>
-        <p className="helical-sleeve-kind">{work.kind}</p>
         <span className="helical-sleeve-band" />
-        <p className="helical-sleeve-year">{work.runtime}</p>
+        <div className="helical-sleeve-meta">
+          <span className="helical-badge">Tape</span>
+          <span>{work.year}</span>
+          <span className="helical-stamp" aria-hidden="true">
+            H
+          </span>
+        </div>
       </div>
     </article>
   )
@@ -45,6 +86,7 @@ function Sleeve({ work, active }: { work: Work; active: boolean }) {
 function Frame({ work }: { work: Work }) {
   return (
     <div className={`helical-frame is-${work.variant}`} aria-hidden="true">
+      <SleeveArt work={work} />
       <span className="helical-frame-scan" />
     </div>
   )
@@ -54,14 +96,6 @@ function Reel() {
   const [index, setIndex] = useState(0)
   const navigate = useNavigate()
   const current = works[index]
-  const order = useMemo(
-    () => [
-      { work: works[wrap(index, -1)], place: "prev" as const },
-      { work: current, place: "current" as const },
-      { work: works[wrap(index, 1)], place: "next" as const },
-    ],
-    [index, current],
-  )
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -76,25 +110,27 @@ function Reel() {
   return (
     <section className="helical-reel" aria-label="Work reel">
       <div className="helical-row">
-        {order.map(({ work, place }) => (
-          <button
-            key={work.slug + place}
-            className={`helical-slot is-${place}`}
-            type="button"
-            onClick={() => {
-              if (place === "prev") setIndex((value) => wrap(value, -1))
-              if (place === "next") setIndex((value) => wrap(value, 1))
-              if (place === "current") navigate(`/helical/work/${work.slug}`)
-            }}
-            aria-label={
-              place === "current"
-                ? `Open ${work.title}`
-                : `Show ${work.title}`
-            }
-          >
-            <Sleeve work={work} active={place === "current"} />
-          </button>
-        ))}
+        {works.map((work, workIndex) => {
+          const offset = offsetOf(workIndex, index)
+          const place =
+            offset === 0 ? "current" : offset < 0 ? "prev" : "next"
+          return (
+            <button
+              key={work.slug}
+              className={`helical-slot is-offset-${offset}`}
+              type="button"
+              onClick={() => {
+                if (offset === 0) navigate(`/helical/work/${work.slug}`)
+                else setIndex(workIndex)
+              }}
+              aria-label={
+                offset === 0 ? `Open ${work.title}` : `Show ${work.title}`
+              }
+            >
+              <Sleeve work={work} active={place === "current"} />
+            </button>
+          )
+        })}
       </div>
       <div className="helical-caption">
         <p className="helical-caption-title">{current.title}</p>
@@ -103,7 +139,6 @@ function Reel() {
           {current.kind} · {current.year}
         </p>
       </div>
-      <p className="helical-hint">Use the left and right keys. Press Enter to open the centre work.</p>
     </section>
   )
 }
@@ -140,8 +175,8 @@ function ProfilePage() {
         short reels, and picture that is allowed to drift.
       </p>
       <p>
-        The work is invented for this study. It is not a substitute for another
-        designer’s reel.
+        The deck stays on after the room goes quiet. The work is cut from hold
+        tones, grain, and the interval between two clicks.
       </p>
     </article>
   )
@@ -165,8 +200,8 @@ function ContactPage() {
       <p className="helical-kicker">Contact</p>
       <h1>Leave a signal.</h1>
       <p>
-        This is a learning recreation. There is no inbox behind this page, and
-        no form to submit.
+        The desk keeps a paper pad for notes. This room does not take mail, and
+        nothing entered here is sent.
       </p>
     </article>
   )
@@ -201,11 +236,22 @@ export function HelicalPage() {
         <div className="helical-glass">
           <header className="helical-bar">
             <div className="helical-bar-left">
-              <Link to="/helical">Home</Link>
+              <Link to="/helical">
+                <span className="helical-home-dot" aria-hidden="true" />
+                Home
+              </Link>
               <Clock />
             </div>
             <Link className="helical-wordmark" to="/helical">
-              Helical
+              <span className="helical-ident" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="helical-word">
+                Helical
+                <em>Year 2026</em>
+              </span>
             </Link>
             <nav>
               <Link to="/helical/profile">Profile</Link>
