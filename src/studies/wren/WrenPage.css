@@ -9,7 +9,7 @@
 }
 
 .wren.is-talk {
-  background: #c8c4be;
+  background: radial-gradient(ellipse at 50% 38%, #d8d4ce 0%, #b7b3ad 55%, #9a9690 100%);
   color: #161412;
 }
 
@@ -58,6 +58,15 @@
 
 .wren-glitch .is-noise {
   opacity: 0.45;
+  animation: wren-noise 2.6s steps(1, end) infinite;
+}
+
+@keyframes wren-noise {
+  0%, 72% { opacity: 0.4; transform: none; letter-spacing: 0; }
+  76% { opacity: 0.85; transform: translateX(6px); letter-spacing: 0.08em; }
+  82% { opacity: 0.2; transform: translateX(-8px); }
+  88% { opacity: 0.7; transform: translateX(3px); }
+  100% { opacity: 0.45; transform: none; }
 }
 
 .wren-stage {
@@ -69,11 +78,38 @@
   overflow: hidden;
 }
 
-.wren-figure {
-  position: relative;
-  width: min(22rem, 64vw);
-  height: 20rem;
-  margin-bottom: 9rem;
+.wren-attendant {
+  display: block;
+  width: min(30rem, 58vw);
+  max-height: 62vh;
+  height: auto;
+  margin: 0 auto 8.6rem;
+  transform-origin: 50% 70%;
+  animation: wren-breathe 5s ease-in-out infinite;
+}
+
+.wren-bird-hop {
+  transform-origin: 48px 28px;
+  animation: wren-hop 3.6s ease-in-out infinite;
+}
+
+@keyframes wren-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes wren-hop {
+  0%, 70%, 100% { transform: translateY(0); }
+  78% { transform: translateY(-5px); }
+  86% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wren-attendant,
+  .wren-bird-hop,
+  .wren-glitch .is-noise {
+    animation: none;
+  }
 }
 
 .wren-desk {
@@ -148,7 +184,7 @@
   transform: translateX(-50%);
   text-align: center;
   background: rgb(200 196 190 / 94%);
-  padding: 0.7rem 1rem 0.2rem;
+  padding: 0.55rem 1rem 0.35rem;
 }
 
 .wren-hint {

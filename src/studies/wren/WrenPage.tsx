@@ -2,21 +2,9 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import "@fontsource/ibm-plex-mono/400.css"
 import "@fontsource/ibm-plex-mono/500.css"
+import { Attendant } from "./WrenArt"
 import { nodes } from "./talk"
 import "./WrenPage.css"
-
-function Attendant() {
-  return (
-    <div className="wren-figure" aria-hidden="true">
-      <span className="wren-lamp" />
-      <span className="wren-shade" />
-      <span className="wren-desk" />
-      <span className="wren-body" />
-      <span className="wren-head" />
-      <span className="wren-bird" />
-    </div>
-  )
-}
 
 export function WrenPage() {
   const [phase, setPhase] = useState<"intro" | "talk">("intro")
