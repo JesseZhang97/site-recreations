@@ -177,6 +177,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
+  overflow: hidden;
   background: var(--cloth, #e8d9c0);
   color: var(--ink, #2a2218);
   display: flex;
@@ -186,24 +187,27 @@
   backface-visibility: hidden;
 }
 
+.twill-roll-face-photo {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .twill-roll-front {
   z-index: 2;
   justify-content: flex-end;
   padding: 0 18% 18%;
   transform-style: preserve-3d;
   transform: translateZ(calc(var(--roll-depth) / 2));
-  background:
-    radial-gradient(circle at 50% 50%, transparent 17%, var(--cloth, #e8d9c0) 17.4%),
-    repeating-radial-gradient(
-      circle at 50% 50%,
-      color-mix(in srgb, var(--cloth, #e8d9c0) 88%, #3a2c18) 0 1px,
-      var(--cloth, #e8d9c0) 2px 7px
-    );
+  background: var(--cloth, #e8d9c0);
   box-shadow:
-    inset 0 0 0 0.85rem color-mix(in srgb, var(--cloth) 50%, #5a4020),
-    inset 0 0 0 1.05rem #ead9b4,
-    inset 10px 8px 28px rgb(255 255 255 / 22%),
-    inset -16px -14px 32px rgb(40 24 8 / 28%);
+    inset 10px 8px 24px rgb(255 255 255 / 14%),
+    inset -16px -14px 28px rgb(40 24 8 / 20%);
 }
 
 .twill-roll-front::before {
@@ -217,22 +221,22 @@
   mix-blend-mode: soft-light;
 }
 
-.twill-roll-front::after {
+.twill-roll-front::after,
+.twill-roll-back::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
   pointer-events: none;
-  opacity: 0.42;
+  background: var(--cloth, #e8d9c0);
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.28;
+  z-index: 1;
 }
 
 .twill-roll-back {
   transform: translateZ(calc(var(--roll-depth) / -2)) rotateY(180deg);
-  background:
-    radial-gradient(circle at 50% 50%, transparent 17%, #cbb892 17.4%),
-    repeating-conic-gradient(from 0deg, #cbb892 0 8deg, #b89d70 8deg 16deg);
+  background: #cbb892;
 }
 
 .twill-roll-hole {
@@ -254,9 +258,10 @@
 
 .twill-roll-front .twill-roll-mark {
   position: absolute;
-  top: 18%;
+  top: 16%;
   left: 0;
   right: 0;
+  z-index: 2;
 }
 
 .twill-roll-wall {
@@ -268,7 +273,7 @@
 
 .twill-roll-label {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -283,14 +288,13 @@
   height: calc(3.1416 * var(--roll-size) / var(--segs, 48) + 0.5px);
   margin-left: calc(var(--roll-depth) / -2);
   margin-top: calc(3.1416 * var(--roll-size) / var(--segs, 48) / -2);
-  background:
-    linear-gradient(0deg, rgb(0 0 0 / 32%), transparent 28%, rgb(255 255 255 / 22%) 50%, transparent 72%, rgb(0 0 0 / 28%)),
-    repeating-linear-gradient(
-      90deg,
-      var(--cloth, #e8d9c0) 0 2px,
-      color-mix(in srgb, var(--cloth, #e8d9c0) 70%, #3a2c18) 2px 4px,
-      color-mix(in srgb, var(--cloth, #e8d9c0) 88%, #fff) 4px 5px
-    );
+  background-image:
+    linear-gradient(0deg, rgb(0 0 0 / 34%), transparent 28%, rgb(255 255 255 / 16%) 50%, transparent 72%, rgb(0 0 0 / 30%)),
+    linear-gradient(var(--cloth, #e8d9c0), var(--cloth, #e8d9c0)),
+    var(--wall);
+  background-size: auto, auto, 100% auto;
+  background-position: 0 0, 0 0, center calc(var(--i) * -6%);
+  background-blend-mode: multiply, multiply, normal;
   transform: rotateZ(calc(var(--i) * 360deg / var(--segs, 48))) rotateY(90deg) translateZ(calc(var(--roll-size) / 2));
 }
 
@@ -337,13 +341,23 @@
   position: absolute;
   left: calc(50% + 8rem);
   top: 58%;
-  width: 3.4rem;
+  width: 4.2rem;
   height: 0;
-  background:
-    linear-gradient(90deg, #d8c49a, #efe3c4 40%, #c9b07a);
+  background: none;
   overflow: hidden;
   transition: height 0.6s ease;
   z-index: 2;
+}
+
+.twill-strip-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 14rem;
+  object-fit: contain;
+  object-position: top center;
+  pointer-events: none;
 }
 
 .twill-strip.is-out {

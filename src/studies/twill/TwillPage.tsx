@@ -4,6 +4,9 @@ import "@fontsource/bricolage-grotesque/400.css"
 import "@fontsource/bricolage-grotesque/700.css"
 import "@fontsource/bricolage-grotesque/800.css"
 import { weaves, type Weave } from "./weaves"
+import faceSrc from "./assets/roll-face.jpg"
+import wallSrc from "./assets/roll-wall.jpg"
+import tearSrc from "./assets/roll-tear.webp"
 import "./TwillPage.css"
 
 function PullTab({ onPull }: { onPull: () => void }) {
@@ -27,6 +30,7 @@ function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (de
         ["--cloth" as string]: weave.cloth,
         ["--ink" as string]: weave.ink,
         ["--segs" as string]: ROLL_SEGS,
+        ["--wall" as string]: `url(${wallSrc})`,
       }}
       onPointerDown={(event) => {
         lastX.current = event.clientX
@@ -49,7 +53,7 @@ function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (de
       <div className="twill-roll-shadow" aria-hidden="true" />
       <div className="twill-roll-body">
         <div className="twill-roll-face twill-roll-front">
-          <span className="twill-roll-hole" aria-hidden="true" />
+          <img className="twill-roll-face-photo" src={faceSrc} alt="" />
           <p className="twill-roll-mark">Twill</p>
           <div className="twill-roll-label">
             <h2>{weave.name}</h2>
@@ -60,7 +64,7 @@ function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (de
           </div>
         </div>
         <div className="twill-roll-face twill-roll-back" aria-hidden="true">
-          <span className="twill-roll-hole" />
+          <img className="twill-roll-face-photo" src={faceSrc} alt="" />
         </div>
         <div className="twill-roll-wall" aria-hidden="true">
           {Array.from({ length: ROLL_SEGS }, (_, index) => (
@@ -111,6 +115,7 @@ function Home() {
           />
         </div>
         <div className={torn ? "twill-strip is-out" : "twill-strip"}>
+          <img className="twill-strip-art" src={tearSrc} alt="" />
           <p>A torn cuff, a school-bag strap, a coat that still fits.</p>
         </div>
         <PullTab onPull={() => setTorn(true)} />
