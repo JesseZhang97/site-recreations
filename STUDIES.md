@@ -133,7 +133,7 @@ Intended information architecture (our names):
 
 After the drafting-table long take of [illoca on unseen.co](https://illoca.unseen.co/). Use that host only. Do not use the later illoca.com site.
 
-Vellum is a long look down an invented drafting table, from the room to the sheet to a low courtyard model. Invent the desk, the person, the objects, the drawings, and the copy. Do not reuse the original brand, desk objects, plans, buildings, or images.
+Vellum is a long look down an invented drafting table, from the room to the sheet to a low courtyard model, then into the rooms of the model, a mark on the sheet, and a return to the table. The close stays typographic on graph paper. Do not add a pricing table, a product letter, or a brand footer. Invent the desk, the person, the objects, the drawings, and the copy. Do not reuse the original brand, desk objects, plans, buildings, or images.
 
 Intended information architecture (our names):
 

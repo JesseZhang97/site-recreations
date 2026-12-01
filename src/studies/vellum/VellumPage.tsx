@@ -7,6 +7,9 @@ import deskSrc from "./assets/desk.jpg"
 import floorSrc from "./assets/floor.jpg"
 import planSrc from "./assets/plan.jpg"
 import massingSrc from "./assets/massing.jpg"
+import roomsSrc from "./assets/rooms.jpg"
+import markSrc from "./assets/mark.jpg"
+import tableSrc from "./assets/table.jpg"
 import { cards, frames } from "./beats"
 import "./VellumPage.css"
 
@@ -16,6 +19,9 @@ const sources: Record<string, string> = {
   floor: floorSrc,
   plan: planSrc,
   massing: massingSrc,
+  rooms: roomsSrc,
+  mark: markSrc,
+  table: tableSrc,
 }
 
 function clamp(value: number, min = 0, max = 1) {
@@ -57,7 +63,7 @@ export function VellumPage() {
   const p = reduced ? 0.14 : progress
   const intro = reduced ? 0 : clamp(1 - p / 0.08)
   const hero = rangeOpacity(p, 0.04, 0.12, 0.26)
-  const close = rangeOpacity(p, 0.88, 0.96, 1.15)
+  const close = rangeOpacity(p, 0.95, 0.98, 1.15)
   const leftGutter = Math.max(
     0,
     ...cards.filter((card) => card.side === "left").map((card) => cardOpacity(p, card.from, card.to)),
@@ -143,8 +149,10 @@ export function VellumPage() {
           <p className="vl-kicker">Notes</p>
           <h2>The table is the walk.</h2>
           <p>
-            This study follows a long look from the room to the sheet to a low model. The desk, the
-            garden, the court, and the words are our own.
+            The room, the sheet, the open court, and the low model are the whole sequence.
+          </p>
+          <p>
+            This study follows that look. The desk, the garden, and the words are our own.
           </p>
         </section>
         <p className="vl-xy" aria-hidden="true">
