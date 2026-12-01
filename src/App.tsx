@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom"
 import { IndexPage } from "./pages/IndexPage"
-import { RegletPage } from "./studies/reglet/RegletPage"
+import { QuadPage } from "./studies/quad/QuadPage"
+import { VellumPage } from "./studies/vellum/VellumPage"
 import { TwillPage } from "./studies/twill/TwillPage"
 import { BrumaPage } from "./studies/bruma/BrumaPage"
 import { FieldWeekPage } from "./studies/field-week/FieldWeekPage"
@@ -15,7 +16,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<IndexPage />} />
-      <Route path="/reglet/*" element={<RegletPage />} />
+      <Route path="/quad/*" element={<QuadPage />} />
       <Route path="/twill/*" element={<TwillPage />} />
       <Route path="/bruma/*" element={<BrumaPage />} />
       <Route path="/field-week/*" element={<FieldWeekPage />} />
@@ -25,6 +26,7 @@ export function App() {
       <Route path="/wren/*" element={<WrenPage />} />
       <Route path="/clay-ward/*" element={<ClayWardPage />} />
       <Route path="/count-in/*" element={<CountInPage />} />
+      <Route path="/vellum/*" element={<VellumPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

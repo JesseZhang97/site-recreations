@@ -1,20 +1,22 @@
 # Study briefs
 
-These are original directions for the ten recreations. Structure and interaction follow the named references. Names, copy, brands, images, illustration, 3D, and fonts do not.
+These are original directions for the eleven recreations. Structure and interaction follow the named references. Names, copy, brands, images, illustration, 3D, and fonts do not.
 
 Do not scrape or vendor files, photographs, models, posters, or type from the reference sites.
 
 ## Index
 
-A restrained typographic list. It states that these are learning studies, not impersonations and not original award entries. It does not compete visually with the ten works.
+A restrained typographic list. It states that these are learning studies, not impersonations and not original award entries. It does not compete visually with the eleven works.
 
-## 1. Reglet
+## 1. Quad
 
-After the composition of [Grids DES Season 03](https://grids03.obys.agency/). Not an Obys or DES course, and not the earlier grids.obys.agency edition.
+After the interactive typographic workbook of [FORMAT](https://format.obys.agency/). Not an Obys or DES course.
 
-Reglet is a typographic composition season: a journal of sheets, measures, and alignments. The site is a typographic stage, not a classroom catalog under someone else’s name.
+Quad is a workbook of shapes, ratios, and edges: four lessons (upright, wide, round, and point) on how a field changes what can be said inside it. Invent the name, the lesson copy, and the shapes. Do not use FORMAT’s brand, course language, or images.
 
-Primary type: to be chosen from OFL / SIL faces and self-hosted. The visual system is our own.
+If the live reference is blocked by a captcha, do not claim a match to its motion or interaction.
+
+Primary type: OFL / SIL faces, self-hosted. The visual system is our own.
 
 ## 2. Twill
 
@@ -126,3 +128,14 @@ Intended information architecture (our names):
 - `/count-in` — the room
 - `/count-in/sequencer` — the step grid
 - `/count-in/press` — the releases
+
+## 11. Vellum
+
+After the drafting-table long take of [illoca on unseen.co](https://illoca.unseen.co/). Use that host only. Do not use the later illoca.com site.
+
+Vellum is a long look down an invented drafting table, from the room to the sheet to a low courtyard model. Invent the desk, the person, the objects, the drawings, and the copy. Do not reuse the original brand, desk objects, plans, buildings, or images.
+
+Intended information architecture (our names):
+
+- `/vellum` — the long take
+

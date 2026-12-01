@@ -4,10 +4,10 @@ import "./IndexPage.css"
 const studies = [
   {
     num: "01",
-    name: "Reglet",
-    en: "A season of typographic composition.",
-    zh: "字体与构图",
-    to: "/reglet",
+    name: "Quad",
+    en: "A workbook of shapes, ratios, and edges.",
+    zh: "版式课",
+    to: "/quad",
   },
   {
     num: "02",
@@ -72,13 +72,20 @@ const studies = [
     zh: "预备拍",
     to: "/count-in",
   },
+  {
+    num: "11",
+    name: "Vellum",
+    en: "A long look down a drafting table.",
+    zh: "书桌长镜头",
+    to: "/vellum",
+  },
 ] as const
 
 export function IndexPage() {
   return (
     <main className="index">
       <p className="index-mark">Site Recreations</p>
-      <h1 className="index-title">Ten studies after recent sites.</h1>
+      <h1 className="index-title">Eleven studies after recent sites.</h1>
       <p className="index-lead">
         Each study follows the structure and interaction of its reference.
         Copy, brand, images, and type are our own.
