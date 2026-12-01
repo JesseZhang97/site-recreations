@@ -14,19 +14,39 @@ function wrap(index: number, delta: number) {
 function Sleeve({ work, active }: { work: Work; active: boolean }) {
   return (
     <article
-      className={active ? "helical-sleeve is-active" : "helical-sleeve"}
+      className={
+        active
+          ? `helical-sleeve is-active is-${work.variant}`
+          : `helical-sleeve is-${work.variant}`
+      }
       style={{
         background: work.sleeve,
         color: work.ink,
         ["--band" as string]: work.band,
       }}
     >
-      <p className="helical-sleeve-mark">Helical Signal</p>
-      <h2>{work.title}</h2>
-      <p className="helical-sleeve-kind">{work.kind}</p>
-      <span className="helical-sleeve-band" />
-      <p className="helical-sleeve-year">{work.year}</p>
+      <span className="helical-spine" aria-hidden="true">
+        Helical
+      </span>
+      <div className="helical-sleeve-face">
+        <p className="helical-sleeve-mark">Helical Signal</p>
+        <p className="helical-sleeve-cat">
+          {work.catalog} · {work.year}
+        </p>
+        <h2>{work.title}</h2>
+        <p className="helical-sleeve-kind">{work.kind}</p>
+        <span className="helical-sleeve-band" />
+        <p className="helical-sleeve-year">{work.runtime}</p>
+      </div>
     </article>
+  )
+}
+
+function Frame({ work }: { work: Work }) {
+  return (
+    <div className={`helical-frame is-${work.variant}`} aria-hidden="true">
+      <span className="helical-frame-scan" />
+    </div>
   )
 }
 
@@ -93,11 +113,17 @@ function WorkPage() {
   const work = works.find((item) => item.slug === slug) ?? works[0]
   return (
     <article className="helical-work">
-      <Sleeve work={work} active />
+      <div className="helical-work-media">
+        <Sleeve work={work} active />
+        <Frame work={work} />
+      </div>
       <div className="helical-work-copy">
-        <p className="helical-kicker">{work.kind} · {work.year}</p>
+        <p className="helical-kicker">
+          {work.catalog} · {work.kind} · {work.runtime}
+        </p>
         <h1>{work.title}</h1>
         <p>{work.body}</p>
+        <p>{work.note}</p>
         <Link to="/helical">Back to the reel</Link>
       </div>
     </article>
