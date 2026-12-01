@@ -140,3 +140,15 @@ Intended information architecture (our names):
 ## Also in this repository
 
 Record Wall and KV are kept as single HTML pages (plain CSS and native JavaScript) at `/record-wall/` and `/kv-freight/`. They are not rewritten as React studies. Media sources stay as they were.
+
+Seven official-prompt MotionSites studies are kept the same way, as static pages. They are not rewritten as React studies. Official images and video stay on their Higgs / CloudFront URLs. Theme names and copy stay as they were in those projects. They are not studio quality.
+
+- [Gloop Studio](/art-toys/) — Art Toys
+- [LITHO](/archviz-studio/) — Archviz Studio
+- [Qasr](/oasis-retreat/) — Oasis Retreat
+- [Savarra](/safari-lodge/) — Safari Lodge, including three self-hosted Latin woff2 fonts
+- [AERIS Sky Homes](/infinity-zoom/) — Infinity Zoom
+- [Fable — Five Rooms](/box-set/) — Box Set
+- [Halden](/ceramics-shop/) — Ceramics Shop
+
+A 23:50 Asia/Shanghai version-cut status and next-steps report is in `docs/2026-12-01-version-cut.md`.

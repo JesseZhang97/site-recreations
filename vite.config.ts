@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { defineConfig, type PreviewServer, type ViteDevServer } from 'vite'
 
-const STATIC_PAGES = ['record-wall', 'kv-freight']
+const STATIC_PAGES = ['record-wall', 'kv-freight', 'art-toys', 'archviz-studio', 'oasis-retreat', 'safari-lodge', 'infinity-zoom', 'box-set', 'ceramics-shop']
 
 function rewriteStaticPages() {
   const rewrite = (req: IncomingMessage, _res: ServerResponse, next: () => void) => {

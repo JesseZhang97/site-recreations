@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Litho - Build With Light</title>
+  <style>
+    @font-face {
+      font-family: "Oswald Variable";
+      src: url(https://cdn.jsdelivr.net/fontsource/fonts/oswald:vf@latest/latin-wght-normal.woff2) format("woff2-variations");
+      font-weight: 200 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Montserrat Variable";
+      src: url(https://cdn.jsdelivr.net/fontsource/fonts/montserrat:vf@latest/latin-wght-normal.woff2) format("woff2-variations");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #120f0b;
+      --head: #0c0a07;
+      --text: #f4ece2;
+      --muted: #b9a993;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration: none; cursor: none; }
+
+    html, body { background: var(--bg); }
+    html { background: #120f0b; }
+    body {
+      background: #120f0b;
+      color: #f4ece2;
+      font-family: "Montserrat Variable", sans-serif;
+      line-height: 1.5;
+      cursor: none;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      font-synthesis: none;
+      font-kerning: normal;
+      isolation: isolate;
+    }
+
+    canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+    .container {
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    @media (min-width: 640px) { .container { max-width: 640px; } }
+    @media (min-width: 768px) { .container { max-width: 768px; } }
+    @media (min-width: 1024px) { .container { max-width: 1024px; } }
+    @media (min-width: 1280px) { .container { max-width: 1280px; } }
+    @media (min-width: 1536px) { .container { max-width: 1536px; } }
+
+    .text-outline {
+      color: transparent;
+      -webkit-text-stroke: 1px #f4ece2;
+      text-stroke: 1px #f4ece2;
+    }
+    @media (min-width: 1024px) {
+      .text-outline {
+        -webkit-text-stroke: 2px #f4ece2;
+        text-stroke: 2px #f4ece2;
+      }
+    }
+
+    .title {
+      font-family: "Oswald Variable", sans-serif;
+      font-weight: 600;
+      line-height: 1em;
+      color: #f4ece2;
+      margin-bottom: 1rem;
+      font-size: 50px;
+    }
+    @media (min-width: 768px) { .title { font-size: 84px; } }
+    @media (min-width: 1280px) { .title { font-size: 104px; } }
+
+    .subtitle {
+      font-family: "Montserrat Variable", sans-serif;
+      font-weight: 200;
+      font-size: 1.25rem;
+      line-height: 1.3;
+      color: #d9ccb9;
+    }
+    @media (min-width: 1024px) { .subtitle { font-size: 1.5rem; } }
+    .subtitle strong { font-weight: 600; color: #f4ece2; }
+
+    /* Fixed header */
+    #main-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 40;
+      background: #0c0a07;
+      padding: 0.75rem 0;
+      opacity: 0;
+    }
+    #main-header nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+    }
+    .logo {
+      font-family: "Montserrat Variable", sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      gap: 0.08em;
+    }
+    .logo i {
+      display: block;
+      width: 0.82em;
+      height: 0.82em;
+      border-radius: 50%;
+      background: #f4ece2;
+      font-style: normal;
+    }
+    .nav-list {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 400;
+    }
+    .nav-list > li > a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+    }
+    .has-dropdown { position: relative; }
+    .burger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      min-height: 28px;
+    }
+    .dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      width: max-content;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      padding-top: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .dropdown li {
+      transition: padding-right 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .dropdown li:hover { padding-right: 1rem; }
+    .dropdown a {
+      display: block;
+      padding: 1rem 0;
+    }
+    .dropdown .close { display: none; }
+    @media (max-width: 1023px) {
+      .dropdown {
+        position: fixed;
+        top: 100%;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 100vh;
+        padding-right: 1rem;
+      }
+      .has-dropdown { position: static; }
+      #main-header { transform: translateZ(0); }
+      .dropdown .close {
+        display: block;
+        margin-top: 2.5rem;
+      }
+      .dropdown .close span { text-decoration: underline; }
+    }
+
+    /* Loader */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Montserrat Variable", sans-serif;
+      font-weight: 200;
+      font-size: 20px;
+      letter-spacing: 4px;
+      color: #f4ece2;
+    }
+    #loader h3 {
+      margin-right: 0.5rem;
+      font-weight: 200;
+      font-size: inherit;
+      letter-spacing: inherit;
+    }
+
+    /* Cursor */
+    #cursor {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      width: 16px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      left: -40px;
+      top: -40px;
+    }
+    @media (min-width: 1024px) { #cursor { display: block; } }
+
+    #smooth-wrapper { position: relative; z-index: 1; overflow-x: hidden; }
+    #content { opacity: 0; }
+
+    /* Hero */
+    #home {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 5rem 0 4rem;
+    }
+    @media (min-width: 1024px) {
+      #home { padding: 0 0 9vh; margin-bottom: 50vh; }
+    }
+    #home .container { max-width: none; padding: 0 1rem; }
+    #main-title {
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 0.9;
+      margin-bottom: 0.12em;
+      letter-spacing: 0.005em;
+      opacity: 0;
+      font-size: var(--fit, 100px);
+    }
+    #main-description {
+      max-width: 560px;
+      font-size: 1.25rem;
+      line-height: 1.35;
+      opacity: 0;
+    }
+    @media (min-width: 1024px) { #main-description { font-size: 1.5rem; } }
+    @media (min-width: 1920px) {
+      #main-description { font-size: 2rem; max-width: 760px; }
+    }
+
+    /* Craft */
+    #craft {
+      min-height: 100vh;
+      padding: 6rem 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @media (min-width: 1024px) {
+      #craft { padding: 7rem 0; margin-bottom: 50vh; }
+    }
+    .ov { overflow: hidden; width: 100%; }
+    .strip { display: flex; white-space: nowrap; width: max-content; }
+    .marquee {
+      font-family: "Oswald Variable", sans-serif;
+      font-weight: 600;
+      line-height: 1.05;
+      font-size: 60px;
+      margin-bottom: 16rem;
+    }
+    @media (min-width: 768px) { .marquee { font-size: 100px; } }
+    @media (min-width: 1280px) {
+      .marquee { font-size: 140px; margin-bottom: 22rem; }
+    }
+    .marquee span { margin-right: 2rem; }
+    @media (min-width: 768px) { .marquee span { margin-right: 2.5rem; } }
+    @media (min-width: 1024px) { .marquee span { margin-right: 5rem; } }
+
+    .cols { display: grid; gap: 2.5rem; }
+    @media (min-width: 768px) {
+      .cols { grid-template-columns: 1fr 1fr; gap: 3rem 5rem; }
+    }
+    @media (min-width: 1024px) {
+      .cols { grid-template-columns: 1fr 1fr 1fr 1fr; }
+    }
+    .cols h3 {
+      font-family: "Oswald Variable", sans-serif;
+      font-weight: 600;
+      font-size: 2rem;
+      line-height: 1.2;
+      border-bottom: 1px solid #f4ece2;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .cols li {
+      position: relative;
+      z-index: 10;
+      padding: 0.3rem 0;
+      font-family: "Montserrat Variable", sans-serif;
+      font-weight: 400;
+      font-size: 1.05rem;
+      color: #b9a993;
+    }
+    .cols li::before {
+      content: "";
+      position: absolute;
+      left: -0.5rem;
+      right: -0.5rem;
+      bottom: 0.3rem;
+      top: 100%;
+      background: #fff;
+      transition: all 0.7s cubic-bezier(0, 0, 0.2, 1);
+      pointer-events: none;
+    }
+    .cols li:hover::before { top: 0; }
+    .cols li > div {
+      position: relative;
+      mix-blend-mode: difference;
+    }
+
+    /* Guild */
+    #guild {
+      min-height: 100vh;
+      padding: 5rem 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @media (min-width: 1024px) { #guild { padding: 10rem 0; } }
+    .guild-copy {
+      max-width: 460px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .guild-copy .subtitle { font-size: 1.15rem; line-height: 1.3; }
+
+    .strip-row {
+      font-family: "Oswald Variable", sans-serif;
+      font-weight: 600;
+      line-height: 1em;
+      font-size: 48px;
+      margin-top: 2.25rem;
+    }
+    .strip-row.first { margin-top: 4rem; }
+    @media (min-width: 1024px) {
+      .strip-row { font-size: 80px; }
+      .strip-row.first { margin-top: 6rem; }
+    }
+    @media (min-width: 1536px) { .strip-row { font-size: 92px; } }
+
+    .member {
+      display: inline-flex;
+      align-items: flex-start;
+      margin-right: 2rem;
+    }
+    @media (min-width: 768px) { .member { margin-right: 2.5rem; } }
+    @media (min-width: 1024px) { .member { margin-right: 3rem; } }
+    .member::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: #f4ece2;
+      border-radius: 50%;
+      margin: 0.5em 0 0 2rem;
+      flex: none;
+    }
+    @media (min-width: 768px) { .member::after { margin-left: 2.5rem; } }
+    @media (min-width: 1024px) { .member::after { margin-left: 3rem; } }
+    .who { display: flex; flex-direction: column; align-items: center; }
+    .role {
+      font-family: "Montserrat Variable", sans-serif;
+      font-weight: 400;
+      font-size: 0.95rem;
+      margin-top: 0.6rem;
+      color: #b9a993;
+    }
+    @media (min-width: 1024px) { .role { font-size: 1rem; } }
+    a.in {
+      font-family: "Montserrat Variable", sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #f4ece2;
+      padding: 0.25rem 0.4rem;
+      margin-top: 0.15em;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+    }
+    @media (min-width: 1024px) { a.in { font-size: 1rem; } }
+
+    #end { height: 30vh; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #loader { display: none !important; }
+      #main-header, #content, #main-title, #main-description { opacity: 1 !important; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
+      "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/ScrollTrigger.js",
+      "gsap/ScrollSmoother": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/ScrollSmoother.js",
+      "gsap/SplitText": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/SplitText.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header id="main-header">
+    <nav>
+      <a href="#home" data-cursor="400" class="logo" aria-label="Litho home">LITH<i></i></a>
+      <ul class="nav-list">
+        <li><a href="#guild" data-cursor="100">Let's talk</a></li>
+        <li><a href="#home" data-cursor="100">En</a></li>
+        <li class="has-dropdown">
+          <span class="burger" data-cursor="100" aria-label="Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <ul class="dropdown">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#craft">Craft</a></li>
+            <li><a href="#guild">Guild</a></li>
+            <li class="close"><span>close</span></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <div id="loader">
+    <h3>LITHO</h3>
+    <span id="counter">0</span>
+    <span>%</span>
+  </div>
+
+  <div id="cursor"></div>
+
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
+      <main id="content">
+        <section id="home">
+          <div class="container">
+            <h1 id="main-title" class="title">BUILD <span class="text-outline">WITH</span> LIGHT</h1>
+            <p id="main-description" class="subtitle">We shape <strong>spatial stories</strong> where architecture meets <strong>digital craft</strong>, helping studios sell buildings <strong>before they exist.</strong></p>
+          </div>
+        </section>
+
+        <section id="craft">
+          <div class="ov">
+            <h3 class="marquee strip" data-duration="30"><span class="text-outline">Our craft</span><span>Our craft</span></h3>
+          </div>
+          <div class="container">
+            <div class="cols">
+              <div class="words-splitted" data-amount="1">
+                <h3>Concept</h3>
+                <ul>
+                  <li><div>Strategy &amp; Positioning</div></li>
+                  <li><div>Spatial Storytelling</div></li>
+                  <li><div>Creative Direction</div></li>
+                </ul>
+              </div>
+              <div class="words-splitted" data-amount="1">
+                <h3>Visuals</h3>
+                <ul>
+                  <li><div>3D Visualisation</div></li>
+                  <li><div>Archviz Rendering</div></li>
+                  <li><div>Post Production</div></li>
+                </ul>
+              </div>
+              <div class="words-splitted" data-amount="1">
+                <h3>Interactive</h3>
+                <ul>
+                  <li><div>WebGL Experiences</div></li>
+                  <li><div>Real-time 3D</div></li>
+                  <li><div>Experiential UI</div></li>
+                </ul>
+              </div>
+              <div class="words-splitted" data-amount="1">
+                <h3>Film</h3>
+                <ul>
+                  <li><div>Cinematic Renders</div></li>
+                  <li><div>Motion Design</div></li>
+                  <li><div>Brand Films</div></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="guild">
+          <div class="container">
+            <div class="guild-copy words-splitted" data-amount="3">
+              <h2 class="title">OUR<br><span class="text-outline">MAKERS</span><br>GUILD</h2>
+              <p class="subtitle">A multidisciplinary team of <strong>designers</strong>, <strong>artists</strong> and <strong>engineers</strong>, united by a shared passion for turning ideas into immersive spatial experiences.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="ov">
+          <h3 class="strip-row strip first" data-duration="32">
+            <span class="member"><span class="who"><span class="name">Aurelio</span><span class="role">3D Artist</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name text-outline">Dina</span><span class="role">Architect</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name">Hugo</span><span class="role">Developer</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name text-outline">Selma</span><span class="role">Creative Director</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+          </h3>
+          <h3 class="strip-row strip" data-duration="35" data-direction="reverse">
+            <span class="member"><span class="who"><span class="name">Piero</span><span class="role">CG Supervisor</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name text-outline">Vera</span><span class="role">Motion Designer</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name">Anselm</span><span class="role">Technical Artist</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name text-outline">Lia</span><span class="role">Product Designer</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+          </h3>
+          <h3 class="strip-row strip" data-duration="30">
+            <span class="member"><span class="who"><span class="name">Ottavio</span><span class="role">Lighting Artist</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name text-outline">Mara</span><span class="role">Interior Designer</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name">Ezio</span><span class="role">WebGL Developer</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+            <span class="member"><span class="who"><span class="name text-outline">Nives</span><span class="role">Film Producer</span><a class="in" href="#guild" data-cursor="60">in</a></span></span>
+          </h3>
+        </div>
+        <div id="end"></div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+    import gsap from "gsap";
+    import ScrollTrigger from "gsap/ScrollTrigger";
+    import ScrollSmoother from "gsap/ScrollSmoother";
+    import SplitText from "gsap/SplitText";
+
+    gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
+
+    const IMG_PAVILION = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_083329_68b0ca3f-6258-4754-9fba-bd40cf713b1a.png&w=1200&q=90";
+    const IMG_DOME = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_083327_11ed27de-4ed3-4b0e-84f7-b730a41b8777.png&w=1200&q=90";
+    const IMG_COLUMN = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_083329_f17edee0-14be-4e87-9f31-f75cf8a6157b.png&w=1200&q=90";
+
+    const PALETTE = [0xd9b892, 0xc47a52, 0xe8cfae, 0xa86848, 0xf4ece2, 0xc99a6e];
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isNarrow = () => window.innerWidth <= 768;
+    const isDesktop = () => window.innerWidth >= 1024;
+    const layoutCount = () => (isNarrow() ? 25000 : 60000);
+    const layoutOpacity = () => (isNarrow() ? 0.5 : 1);
+    const layoutStopScale = () => (isNarrow() ? 0.5 : 1);
+
+    const Ra = new THREE.Vector2(-0.85, -0.45);
+    const hit = new THREE.Vector3();
+    let Oh = 16;
+    let Nh = 1;
+    let cameraZ = 60;
+    let smoother = null;
+    let built = false;
+    let introStarted = false;
+    let sceneReady = false;
+
+    window.__LITHO__ = {
+      ready: false,
+      introStarted: false,
+      reduced,
+      count: layoutCount(),
+      webgl: false,
+      images: {},
+      progress: 0,
+      error: null,
+    };
+
+    function fitTitle() {
+      const h1 = document.getElementById("main-title");
+      if (!h1) return;
+      const container = h1.parentElement;
+      const cs = getComputedStyle(container);
+      const available = container.clientWidth - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight));
+      const prev = h1.style.fontSize;
+      const prevDisplay = h1.style.display;
+      h1.style.fontSize = "100px";
+      h1.style.display = "inline-block";
+      const measured = Math.max(h1.scrollWidth, 1);
+      const fit = Math.min((100 * available) / measured, window.innerHeight * 0.26);
+      h1.style.setProperty("--fit", fit + "px");
+      h1.style.fontSize = prev;
+      h1.style.display = prevDisplay;
+    }
+
+    function grainSize() {
+      const w = window.innerWidth;
+      if (w < 540) return 40;
+      if (w < 768) return 80;
+      if (w < 1020) return 120;
+      if (w < 1400) return 200;
+      return 300;
+    }
+
+    function loadImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          if (!img.naturalWidth) {
+            reject(new Error("Image decoded with zero size: " + url));
+            return;
+          }
+          resolve(img);
+        };
+        img.onerror = () => reject(new Error("Failed to load official image: " + url));
+        img.src = url;
+      });
+    }
+
+    function boxBlurSep(src, W, H, R) {
+      const tmp = new Float32Array(W * H);
+      const out = new Float32Array(W * H);
+      const k = 2 * R + 1;
+      for (let y = 0; y < H; y++) {
+        let sum = 0;
+        for (let x = -R; x <= R; x++) {
+          sum += src[y * W + Math.max(0, Math.min(W - 1, x))];
+        }
+        for (let x = 0; x < W; x++) {
+          tmp[y * W + x] = sum / k;
+          sum -= src[y * W + Math.max(0, Math.min(W - 1, x - R))];
+          sum += src[y * W + Math.max(0, Math.min(W - 1, x + R + 1))];
+        }
+      }
+      for (let x = 0; x < W; x++) {
+        let sum = 0;
+        for (let y = -R; y <= R; y++) {
+          sum += tmp[Math.max(0, Math.min(H - 1, y)) * W + x];
+        }
+        for (let y = 0; y < H; y++) {
+          out[y * W + x] = sum / k;
+          sum -= tmp[Math.max(0, Math.min(H - 1, y - R)) * W + x];
+          sum += tmp[Math.max(0, Math.min(H - 1, y + R + 1)) * W + x];
+        }
+      }
+      return out;
+    }
+
+    function imagePositions(img, count, size, opts) {
+      const W = img.naturalWidth || img.width;
+      const H = img.naturalHeight || img.height;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const { data } = ctx.getImageData(0, 0, W, H);
+
+      const lum = new Float32Array(W * H);
+      const isObj = new Uint8Array(W * H);
+      let minX = W, minY = H, maxX = 0, maxY = 0;
+      let found = 0;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x;
+          const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+          lum[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          if (r - b > 20 && r > 80) {
+            isObj[i] = 1;
+            found++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (!found) throw new Error("No object pixels sampled from image");
+
+      const R = Math.max(2, Math.round(W / 400));
+      const bl = boxBlurSep(lum, W, H, R);
+      const wantDetail = !!(opts && opts.detail);
+      const fineBl = wantDetail ? boxBlurSep(lum, W, H, 1) : null;
+
+      const xs = [], ys = [], lums = [];
+      const cdf = [];
+      let acc = 0;
+      const x0 = R, x1 = W - R, y0 = R, y1 = H - R;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = y * W + x;
+          if (!isObj[i]) continue;
+          const edge = Math.abs(bl[i - R] - bl[i + R]) + Math.abs(bl[i - R * W] - bl[i + R * W]);
+          const rim = (!isObj[i - 1] || !isObj[i + 1] || !isObj[i - W] || !isObj[i + W]) ? 1 : 0;
+          const L = lum[i];
+          let w = 0.06 + L * L * L * 0.5 + Math.min(edge * 30, 4) + rim * 3.5;
+          if (fineBl) {
+            const fineX = Math.abs(fineBl[i - 1] - fineBl[i + 1]);
+            const fineY = Math.abs(fineBl[i - W] - fineBl[i + W]);
+            const fine = fineX + fineY;
+            const neigh = (fineBl[i - 1] + fineBl[i + 1] + fineBl[i - W] + fineBl[i + W]) * 0.25;
+            const groove = Math.max(0, neigh - fineBl[i]);
+            // Extra fine-edge + carved-groove on the official column still,
+            // so flutes, volutes and egg-and-dart keep their share of points.
+            w += Math.min(fine * 36, 5.5) + Math.min(groove * 24, 4.0);
+            const ty = (y - minY) / Math.max(1, maxY - minY);
+            const cx = (minX + maxX) * 0.5;
+            const lateral = Math.abs(x - cx) / Math.max(1, (maxX - minX) * 0.5);
+            // Official image: square abacus ~0–0.045, volutes widest ~0.075,
+            // egg-and-dart / neck ~0.10–0.15, shaft to ~0.86, two-torus + plinth after.
+            if (ty < 0.155) {
+              if (ty < 0.048) {
+                // Flat square abacus: top rim and corners, not a rounded cap.
+                w *= 1.7 + rim * 2.8 + Math.min(fine * 10, 1.2);
+                if (lateral > 0.62) w *= 1.45;
+              }
+              if (ty >= 0.028 && ty < 0.135) {
+                // Two volute scrolls: flare the outer silhouette and keep spiral grooves.
+                const volute = Math.max(0, 1 - Math.abs(ty - 0.078) / 0.055);
+                const flare = Math.max(0, lateral - 0.42);
+                w *= 1 + volute * (0.9 + flare * 3.2 + rim * 2.4);
+                w += volute * (Math.min(groove * 48, 7) + Math.min(fine * 28, 3.5));
+              }
+              if (ty >= 0.07 && ty < 0.155 && lateral < 0.55) {
+                // Egg-and-dart band between the volutes (horizontal carving).
+                w *= 1 + Math.min(fineY * 48, 2.6) + Math.min(groove * 22, 2.8) + rim * 0.5;
+              }
+            } else if (ty > 0.855) {
+              const base = (ty - 0.855) / 0.145;
+              w *= 1 + base * (0.75 + rim * 2.1 + Math.min(fine * 10, 1.2) + Math.min(groove * 12, 1.4));
+              if (ty > 0.93 && (rim || lateral > 0.62)) w *= 1.4;
+            } else {
+              // Shaft: vertical flutes over stone fill.
+              w += Math.min(fineX * 40, 3.6) + Math.min(groove * 18, 2.2);
+            }
+          }
+          xs.push(x);
+          ys.push(y);
+          lums.push(L);
+          acc += w;
+          cdf.push(acc);
+        }
+      }
+      if (!cdf.length || acc <= 0) throw new Error("Empty weight map for image");
+
+      function pick(r) {
+        let lo = 0, hi = cdf.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (cdf[mid] < r) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      }
+
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const boxW = Math.max(1, maxX - minX);
+      const boxH = Math.max(1, maxY - minY);
+      const s = size.width != null ? size.width / boxW : size.height / boxH;
+      const out = new Float32Array(count * 3);
+      for (let p = 0; p < count; p++) {
+        const idx = pick(Math.random() * acc);
+        const px = xs[idx] + Math.random();
+        const py = ys[idx] + Math.random();
+        const L = lums[idx];
+        out[p * 3] = (px - cx) * s;
+        out[p * 3 + 1] = -(py - cy) * s;
+        out[p * 3 + 2] = (L - 0.55) * 0.5 + (Math.random() - 0.5) * 0.18;
+      }
+      return { positions: out, sampled: cdf.length, bbox: [minX, minY, maxX, maxY], size: [W, H] };
+    }
+
+    function shufflePositions(arr, count) {
+      for (let n = count - 1; n >= 1; n--) {
+        const i = Math.floor(Math.random() * (n - 1));
+        for (let k = 0; k < 3; k++) {
+          const t = arr[n * 3 + k];
+          arr[n * 3 + k] = arr[i * 3 + k];
+          arr[i * 3 + k] = t;
+        }
+      }
+    }
+
+    function randomUnit(out, i) {
+      const z = Math.random() * 2 - 1;
+      const t = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.max(0, 1 - z * z));
+      out[i] = r * Math.cos(t);
+      out[i + 1] = r * Math.sin(t);
+      out[i + 2] = z;
+    }
+
+    const vertexShader = /* glsl */ `
+      attribute vec3 position2;
+      attribute vec3 position3;
+      attribute float opacity;
+      attribute float scale;
+
+      uniform float uProgress;
+      uniform float uIntro;
+      uniform float uTime;
+      uniform vec2 uCursor;
+
+      varying float vOpacity;
+      varying float vScale;
+      varying vec3 vPos;
+      varying vec3 vColor;
+      varying float vVawe;
+
+      void main() {
+        float progress = uProgress * 1.999;
+        float f = fract(progress);
+        vec3 posA = mix(position, position2, step(1.0, progress));
+        vec3 posB = mix(position2, position3, step(1.0, progress));
+        vec3 mixed = mix(posA, posB, smoothstep(0.01, 0.99, f));
+
+        float vawe = sin(smoothstep(0.1, 0.95, f) * 3.14);
+        vawe = vawe * vawe * vawe;
+        vec3 pos = mixed * (1.0 + vawe * 5.0);
+        vec4 world = modelMatrix * vec4(pos, 1.0);
+        world.xyz += normalize(normal) * vawe * 6.0 * scale;
+
+        float sf = scale * 2.0 - 1.0;
+        float off = scale * 10.0;
+        float intensity = (0.05 + vawe * 0.2) * sf;
+        world.x += sin(uTime * scale + off) * intensity;
+        world.y += cos(uTime * scale + off) * intensity;
+
+        vec2 diff = world.xy - uCursor;
+        float near = 1.0 - smoothstep(0.0, 4.0, length(diff));
+        world.xyz += normalize(vec3(diff, 1.0)) * near * (0.5 + vawe);
+
+        float size = clamp(6.0 * scale, 2.0, 6.0);
+        gl_PointSize = 1.45 * (size + (sin(uTime * 5.0 + off) * 0.5 + 0.5) * 1.9 * sf - 1.5 * vawe * sf) + near * 12.0;
+        gl_Position = projectionMatrix * viewMatrix * world;
+
+        vOpacity = opacity;
+        vScale = scale;
+        vPos = world.xyz;
+        vColor = color;
+        vVawe = vawe;
+      }
+    `;
+
+    const fragmentShader = /* glsl */ `
+      uniform float uOpacity;
+      uniform float uIntro;
+      uniform float uTime;
+      uniform vec3 uColorA;
+      uniform vec3 uColorD;
+
+      varying float vOpacity;
+      varying float vScale;
+      varying vec3 vPos;
+      varying vec3 vColor;
+      varying float vVawe;
+
+      vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
+      vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+      float noise3D(vec3 v) {
+        const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+        const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+        vec3 i  = floor(v + dot(v, C.yyy));
+        vec3 x0 = v - i + dot(i, C.xxx);
+        vec3 g = step(x0.yzx, x0.xyz);
+        vec3 l = 1.0 - g;
+        vec3 i1 = min(g.xyz, l.zxy);
+        vec3 i2 = max(g.xyz, l.zxy);
+        vec3 x1 = x0 - i1 + C.xxx;
+        vec3 x2 = x0 - i2 + C.yyy;
+        vec3 x3 = x0 - D.yyy;
+        i = mod289(i);
+        vec4 p = permute(permute(permute(
+             i.z + vec4(0.0, i1.z, i2.z, 1.0))
+           + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+           + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+        float n_ = 0.142857142857;
+        vec3 ns = n_ * D.wyz - D.xzx;
+        vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+        vec4 x_ = floor(j * ns.z);
+        vec4 y_ = floor(j - 7.0 * x_);
+        vec4 x = x_ * ns.x + ns.yyyy;
+        vec4 y = y_ * ns.x + ns.yyyy;
+        vec4 h = 1.0 - abs(x) - abs(y);
+        vec4 b0 = vec4(x.xy, y.xy);
+        vec4 b1 = vec4(x.zw, y.zw);
+        vec4 s0 = floor(b0) * 2.0 + 1.0;
+        vec4 s1 = floor(b1) * 2.0 + 1.0;
+        vec4 sh = -step(h, vec4(0.0));
+        vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+        vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+        vec3 p0 = vec3(a0.xy, h.x);
+        vec3 p1 = vec3(a0.zw, h.y);
+        vec3 p2 = vec3(a1.xy, h.z);
+        vec3 p3 = vec3(a1.zw, h.w);
+        vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+        p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+        vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+        m = m * m;
+        return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+      }
+
+      void main() {
+        float strength = smoothstep(0.7, 0.8, 1.0 - 2.0 * distance(gl_PointCoord, vec2(0.5)));
+        float pct = noise3D((vPos + uTime * 0.5) * 0.5) * 2.0 - 0.5;
+        vec3 color = mix(uColorD, uColorA, pct);
+        vec3 rgb = strength * color;
+        float a = vScale * vOpacity * uIntro;
+        a *= (1.0 - smoothstep(1.0, -3.0, vPos.z) * 0.8) * (1.0 - vVawe * 0.3);
+        a *= uOpacity;
+        gl_FragColor = vec4(rgb, a);
+      }
+    `;
+
+    const grainFragment = /* glsl */ `
+      uniform sampler2D tDiffuse;
+      uniform vec2 uResolution;
+      uniform float uSize;
+      uniform float dpr;
+      uniform float uIntro;
+      uniform float uTime;
+      uniform vec3 uBg;
+      varying vec2 vUv;
+
+      float random(vec2 st) {
+        return fract(sin(dot(st, vec2(12.9898, 78.233))) * 43758.5453123);
+      }
+
+      void main() {
+        vec4 scene = texture2D(tDiffuse, vUv);
+        vec2 st = gl_FragCoord.xy / uResolution;
+        st.y *= uResolution.y / uResolution.x;
+        vec2 ipos = floor(st * uSize);
+        float dotg = 1.0 - smoothstep(0.1, 0.3, length(ipos + 0.5 - st * uSize));
+        dotg /= (dpr * dpr);
+        dotg *= random(ipos * uTime);
+        float tcp = max(scene.r, scene.g);
+        float aspect = uResolution.y / uResolution.x;
+        vec2 center = vec2(0.5, 0.5 * aspect) * dpr;
+        vec3 grainCol = uBg + dotg * 0.15 * (dpr * dpr - length(center - st)) * uIntro;
+        vec3 outc = mix(uBg + scene.rgb, grainCol, 1.0 - smoothstep(0.0, 0.2, tcp));
+        gl_FragColor = vec4(outc, 1.0);
+      }
+    `;
+
+    const grainVertex = /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    function makeDiscTexture() {
+      const c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const g = c.getContext("2d");
+      // Soft light, not a filled plate: bright core, wide mid halo, true zero at the rim.
+      // SpriteMaterial opacity stays at the official 0.15.
+      const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      grd.addColorStop(0, "rgba(255,255,255,1)");
+      grd.addColorStop(0.1, "rgba(255,255,255,0.9)");
+      grd.addColorStop(0.28, "rgba(255,255,255,0.55)");
+      grd.addColorStop(0.5, "rgba(255,255,255,0.22)");
+      grd.addColorStop(0.75, "rgba(255,255,255,0.06)");
+      grd.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function fillPointAttribs(count, scaleMax) {
+      const normals = new Float32Array(count * 3);
+      const opacity = new Float32Array(count);
+      const colors = new Float32Array(count * 3);
+      const scales = new Float32Array(count);
+      const col = new THREE.Color();
+      for (let i = 0; i < count; i++) {
+        randomUnit(normals, i * 3);
+        opacity[i] = 1;
+        col.setHex(PALETTE[i % PALETTE.length]);
+        colors[i * 3] = col.r;
+        colors[i * 3 + 1] = col.g;
+        colors[i * 3 + 2] = col.b;
+        scales[i] = Math.random() * scaleMax;
+      }
+      return { normals, opacity, colors, scales };
+    }
+
+    async function buildScene(images) {
+      const renderer = new THREE.WebGLRenderer({
+        antialias: window.devicePixelRatio < 2,
+        preserveDrawingBuffer: true,
+      });
+      renderer.debug.checkShaderErrors = true;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x120f0b, 1);
+      renderer.domElement.style.position = "fixed";
+      renderer.domElement.style.top = "0";
+      renderer.domElement.style.left = "0";
+      renderer.domElement.style.zIndex = "-1";
+      document.body.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1);
+      camera.position.set(0, 0, 60);
+
+      const sampleCache = new Map();
+      function sampleShapes(count) {
+        if (sampleCache.has(count)) return sampleCache.get(count);
+        const p1 = imagePositions(images.pavilion, count, { width: 13 });
+        const p2 = imagePositions(images.dome, count, { width: 12 });
+        const p3 = imagePositions(images.column, count, { height: 10.5 }, { detail: "column" });
+        shufflePositions(p1.positions, count);
+        const pack = { p1, p2, p3 };
+        sampleCache.set(count, pack);
+        return pack;
+      }
+
+      function makeCloudGeometry(count) {
+        const { p1, p2, p3 } = sampleShapes(count);
+        const attribs = fillPointAttribs(count, 1);
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(p1.positions, 3));
+        geometry.setAttribute("position2", new THREE.BufferAttribute(p2.positions, 3));
+        geometry.setAttribute("position3", new THREE.BufferAttribute(p3.positions, 3));
+        geometry.setAttribute("normal", new THREE.BufferAttribute(attribs.normals, 3));
+        geometry.setAttribute("opacity", new THREE.BufferAttribute(attribs.opacity, 1));
+        geometry.setAttribute("color", new THREE.BufferAttribute(attribs.colors, 3));
+        geometry.setAttribute("scale", new THREE.BufferAttribute(attribs.scales, 1));
+        geometry.computeBoundingSphere();
+        geometry.computeBoundingBox();
+        return geometry;
+      }
+
+      let currentCount = layoutCount();
+      const first = sampleShapes(currentCount);
+
+      window.__LITHO__.images = {
+        pavilion: { ok: true, naturalWidth: images.pavilion.naturalWidth, naturalHeight: images.pavilion.naturalHeight, sampled: first.p1.sampled, bbox: first.p1.bbox },
+        dome: { ok: true, naturalWidth: images.dome.naturalWidth, naturalHeight: images.dome.naturalHeight, sampled: first.p2.sampled, bbox: first.p2.bbox },
+        column: { ok: true, naturalWidth: images.column.naturalWidth, naturalHeight: images.column.naturalHeight, sampled: first.p3.sampled, bbox: first.p3.bbox },
+      };
+
+      const geometry = makeCloudGeometry(currentCount);
+
+      const sharedUniforms = {
+        uOpacity: { value: layoutOpacity() },
+        uProgress: { value: 0 },
+        uIntro: { value: reduced ? 1 : 0 },
+        uTime: { value: 0 },
+        uCursor: { value: new THREE.Vector2() },
+        uColorA: { value: new THREE.Color("#d9b892") },
+        uColorD: { value: new THREE.Color("#c47a52") },
+      };
+
+      const material = new THREE.ShaderMaterial({
+        uniforms: sharedUniforms,
+        vertexShader,
+        fragmentShader,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        depthTest: true,
+        transparent: true,
+      });
+
+      const cloud = new THREE.Points(geometry, material);
+      cloud.frustumCulled = false;
+      let stopScale = layoutStopScale();
+      cloud.position.set(0, 2.45 * stopScale, 0);
+      scene.add(cloud);
+
+      // Background dust: 700 points in a 20-unit cube, same shader, own uniforms copy
+      const DUST = 700;
+      const dustPos = new Float32Array(DUST * 3);
+      for (let i = 0; i < DUST; i++) {
+        dustPos[i * 3] = (Math.random() - 0.5) * 20;
+        dustPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+        dustPos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+      }
+      const dustAttribs = fillPointAttribs(DUST, 2);
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+      dustGeo.setAttribute("position2", new THREE.BufferAttribute(dustPos, 3));
+      dustGeo.setAttribute("position3", new THREE.BufferAttribute(dustPos, 3));
+      dustGeo.setAttribute("normal", new THREE.BufferAttribute(dustAttribs.normals, 3));
+      dustGeo.setAttribute("opacity", new THREE.BufferAttribute(dustAttribs.opacity, 1));
+      dustGeo.setAttribute("color", new THREE.BufferAttribute(dustAttribs.colors, 3));
+      dustGeo.setAttribute("scale", new THREE.BufferAttribute(dustAttribs.scales, 1));
+
+      const dustUniforms = {
+        uOpacity: sharedUniforms.uOpacity,
+        uProgress: { value: 0 },
+        uIntro: sharedUniforms.uIntro,
+        uTime: sharedUniforms.uTime,
+        uCursor: sharedUniforms.uCursor,
+        uColorA: sharedUniforms.uColorA,
+        uColorD: sharedUniforms.uColorD,
+      };
+      const dustMat = new THREE.ShaderMaterial({
+        uniforms: dustUniforms,
+        vertexShader,
+        fragmentShader,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        depthTest: true,
+        transparent: true,
+      });
+      dustGeo.computeBoundingSphere();
+      const dust = new THREE.Points(dustGeo, dustMat);
+      dust.frustumCulled = false;
+      scene.add(dust);
+
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(200, 200),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      plane.position.z = 1;
+      scene.add(plane);
+
+      let sprite = null;
+      function ensureSprite() {
+        if (isDesktop()) {
+          if (sprite) return;
+          sprite = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: makeDiscTexture(),
+              color: 0xffffff,
+              opacity: 0.15,
+              transparent: true,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false,
+              depthTest: false,
+            })
+          );
+          sprite.scale.set(1, 1, 1);
+          sprite.position.set(0, 0, 1);
+          scene.add(sprite);
+        } else if (sprite) {
+          scene.remove(sprite);
+          if (sprite.material.map) sprite.material.map.dispose();
+          sprite.material.dispose();
+          sprite = null;
+        }
+      }
+      ensureSprite();
+
+      const composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const grainUniforms = {
+        tDiffuse: { value: null },
+        uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+        uSize: { value: grainSize() },
+        dpr: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uIntro: { value: reduced ? 1 : 0 },
+        uTime: { value: 0 },
+        uBg: { value: new THREE.Color("#120f0b") },
+      };
+      const grainPass = new ShaderPass({
+        uniforms: grainUniforms,
+        vertexShader: grainVertex,
+        fragmentShader: grainFragment,
+      });
+      composer.addPass(grainPass);
+
+      const raycaster = new THREE.Raycaster();
+
+      function fitCloud() {
+        const aspect = window.innerWidth / window.innerHeight;
+        const s = Math.min(1, aspect / 1.25, window.innerHeight / 720);
+        cloud.scale.setScalar(s);
+      }
+      fitCloud();
+
+      const clock = new THREE.Clock();
+      const cursorEl = document.getElementById("cursor");
+
+      window.__LITHO__.debug = {
+        frames: 0,
+        tickErrors: [],
+        uIntro: () => sharedUniforms.uIntro.value,
+        grainIntro: () => grainUniforms.uIntro.value,
+        uProgress: () => sharedUniforms.uProgress.value,
+        cam: () => [camera.position.x, camera.position.y, camera.position.z],
+        cameraZ: () => cameraZ,
+        visible: () => cloud.visible && material.visible,
+        counts: () => ({ cloud: cloud.geometry.attributes.position.count, dust: dustGeo.attributes.position.count }),
+        bbox: () => cloud.geometry.boundingBox ? cloud.geometry.boundingBox.min.toArray().concat(cloud.geometry.boundingBox.max.toArray()) : null,
+        sphere: () => cloud.geometry.boundingSphere ? { r: cloud.geometry.boundingSphere.radius, c: cloud.geometry.boundingSphere.center.toArray() } : null,
+      };
+
+      function tick() {
+        try {
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+        sharedUniforms.uTime.value = t;
+        grainUniforms.uTime.value = t;
+
+        cloud.rotation.y = Math.sin(t * 0.5) * 0.15;
+        cloud.rotation.z = Math.sin(-t * 0.5) * 0.15;
+
+        const k = Math.min(1, dt * 4);
+        camera.position.x += (Ra.x * 4 - camera.position.x) * k;
+        camera.position.y += (Ra.y * 4 - camera.position.y) * k;
+        camera.position.z += (cameraZ - camera.position.z) * k;
+        camera.lookAt(0, 0, 0);
+        composer.render();
+        window.__LITHO__.debug.frames++;
+
+        raycaster.setFromCamera(Ra, camera);
+        const hits = raycaster.intersectObject(plane);
+        if (hits.length) hit.copy(hits[0].point);
+        sharedUniforms.uCursor.value.x += (hit.x - sharedUniforms.uCursor.value.x) * k;
+        sharedUniforms.uCursor.value.y += (hit.y - sharedUniforms.uCursor.value.y) * k;
+
+        if (sprite) {
+          const sk = Math.min(1, dt * 10);
+          const pk = Math.min(1, dt * 6);
+          const sc = sprite.scale.x + (Nh - sprite.scale.x) * sk;
+          sprite.scale.set(sc, sc, 1);
+          sprite.position.x += (hit.x - sprite.position.x) * pk;
+          sprite.position.y += (hit.y - sprite.position.y) * pk;
+          sprite.position.z = 1;
+        }
+
+        if (cursorEl && isDesktop()) {
+          const w = parseFloat(cursorEl.style.width) || 16;
+          const nw = w + (Oh - w) * Math.min(1, dt * 10);
+          cursorEl.style.width = nw + "px";
+        }
+        } catch (err) {
+          if (window.__LITHO__.debug.tickErrors.length < 8) {
+            window.__LITHO__.debug.tickErrors.push(String(err && err.message ? err.message : err));
+            console.error(err);
+          }
+        }
+      }
+      gsap.ticker.add(tick);
+
+      const world = {
+        renderer, scene, camera, composer, cloud, dust,
+        sharedUniforms, grainUniforms,
+        get sprite() { return sprite; },
+        get stopScale() { return stopScale; },
+        refreshScroll: null,
+      };
+
+      function applyCloudCount(count) {
+        if (count === currentCount && cloud.geometry) return;
+        const next = makeCloudGeometry(count);
+        const prev = cloud.geometry;
+        cloud.geometry = next;
+        if (prev && prev !== next) prev.dispose();
+        currentCount = count;
+        sharedUniforms.uOpacity.value = layoutOpacity();
+        window.__LITHO__.count = count;
+      }
+
+      function syncLayout() {
+        const count = layoutCount();
+        const nextStop = layoutStopScale();
+        let pathDirty = false;
+        if (count !== currentCount) {
+          applyCloudCount(count);
+          pathDirty = true;
+        }
+        if (nextStop !== stopScale) {
+          stopScale = nextStop;
+          pathDirty = true;
+        }
+        ensureSprite();
+        if (pathDirty && typeof world.refreshScroll === "function") world.refreshScroll();
+      }
+
+      let layoutTimer = 0;
+      function onResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h);
+        composer.setSize(w, h);
+        grainUniforms.uResolution.value.set(w, h);
+        grainUniforms.dpr.value = Math.min(window.devicePixelRatio || 1, 2);
+        grainUniforms.uSize.value = grainSize();
+        fitCloud();
+        fitTitle();
+        ensureSprite();
+        const needsRebuild = layoutCount() !== currentCount || layoutStopScale() !== stopScale;
+        if (needsRebuild) {
+          clearTimeout(layoutTimer);
+          layoutTimer = setTimeout(() => {
+            syncLayout();
+            ScrollTrigger.refresh();
+          }, 180);
+        } else {
+          ScrollTrigger.refresh();
+        }
+      }
+      window.addEventListener("resize", onResize);
+
+      window.__LITHO__.webgl = true;
+      window.__LITHO__.count = currentCount;
+      window.__LITHO__.syncLayout = syncLayout;
+      sceneReady = true;
+
+      return world;
+    }
+
+    function setupMarquees() {
+      const tweens = [];
+      document.querySelectorAll(".strip").forEach((strip) => {
+        strip.innerHTML = strip.innerHTML.repeat(4);
+        const duration = parseFloat(strip.dataset.duration || "30");
+        const reverse = strip.dataset.direction === "reverse";
+        const tw = gsap.to(strip, {
+          keyframes: { xPercent: reverse ? [-25, 0] : [0, -25] },
+          duration,
+          repeat: -1,
+          ease: "none",
+        });
+        if (reduced) tw.pause();
+        tweens.push(tw);
+        if (!reduced) {
+          const helper = { ts: 1 };
+          const tsTween = gsap.to(helper, {
+            ts: 0.15,
+            duration: 0.5,
+            ease: "power3.out",
+            paused: true,
+            onUpdate: () => tw.timeScale(helper.ts),
+          });
+          strip.addEventListener("mouseenter", () => tsTween.play());
+          strip.addEventListener("mouseleave", () => tsTween.reverse());
+        }
+      });
+      return tweens;
+    }
+
+    function setupMenu() {
+      const dropdown = document.querySelector(".dropdown");
+      const items = dropdown.querySelectorAll("li");
+      const burger = document.querySelector(".burger");
+      const wrap = document.querySelector(".has-dropdown");
+      const menuTl = gsap.timeline({
+        paused: true,
+        onStart: () => gsap.set(dropdown, { autoAlpha: 1 }),
+        onReverseComplete: () => gsap.set(dropdown, { autoAlpha: 0 }),
+      });
+      menuTl.from(items, {
+        duration: 0.5,
+        ease: "back",
+        autoAlpha: 0,
+        y: -50,
+        stagger: { amount: 0.2 },
+      });
+      const fullPanel = window.innerWidth < 1024;
+      const officialClick = window.innerWidth <= 768;
+      const touchLike = window.matchMedia("(hover: none)").matches
+        || window.matchMedia("(pointer: coarse)").matches;
+      const useClick = officialClick || (fullPanel && touchLike);
+      const useHover = !officialClick && !touchLike;
+
+      if (fullPanel) {
+        menuTl.fromTo(
+          dropdown,
+          { backgroundColor: "rgba(12,10,7,0)" },
+          { backgroundColor: "rgba(12,10,7,0.9)", duration: 0.4 },
+          0
+        );
+      }
+
+      if (useHover) {
+        wrap.addEventListener("mouseenter", () => menuTl.play());
+        wrap.addEventListener("mouseleave", () => menuTl.reverse());
+      }
+      if (useClick) {
+        const toggle = () => {
+          if (menuTl.reversed() || menuTl.progress() === 0) menuTl.play();
+          else menuTl.reverse();
+        };
+        burger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggle();
+        });
+        dropdown.querySelector(".close")?.addEventListener("click", () => menuTl.reverse());
+      }
+
+      dropdown.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          const hash = a.getAttribute("href");
+          if (!hash || hash === "#") return;
+          e.preventDefault();
+          menuTl.reverse();
+          if (smoother) smoother.scrollTo(hash, true);
+          else document.querySelector(hash)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        });
+      });
+    }
+
+    function setupAnchors() {
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        if (a.closest(".dropdown")) return;
+        a.addEventListener("click", (e) => {
+          const hash = a.getAttribute("href");
+          if (!hash || hash === "#") return;
+          const target = document.querySelector(hash);
+          if (!target) return;
+          e.preventDefault();
+          if (smoother) smoother.scrollTo(hash, true);
+          else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        });
+      });
+    }
+
+    function setupCursor() {
+      const cursorEl = document.getElementById("cursor");
+      window.addEventListener("mousemove", (e) => {
+        Ra.set((2 * e.clientX) / window.innerWidth - 1, (-2 * e.clientY) / window.innerHeight + 1);
+        if (cursorEl) {
+          cursorEl.style.left = e.clientX + "px";
+          cursorEl.style.top = e.clientY + "px";
+        }
+      });
+      document.querySelectorAll("[data-cursor]").forEach((el) => {
+        el.addEventListener("mouseenter", () => {
+          Oh = parseFloat(el.getAttribute("data-cursor")) || 16;
+          Nh = 0;
+        });
+        el.addEventListener("mouseleave", () => {
+          Oh = 16;
+          Nh = 1;
+        });
+      });
+    }
+
+    function setupScroll(world) {
+      const scrubMorph = reduced ? true : 1;
+      const scrubPath = reduced ? true : 1;
+
+      if (!reduced) {
+        smoother = ScrollSmoother.create({
+          wrapper: "#smooth-wrapper",
+          content: "#smooth-content",
+          smooth: 1.5,
+          speed: 1,
+          smoothTouch: 0.2,
+          effects: true,
+        });
+        smoother.scrollTo(0, false);
+      }
+
+      let morphTl = null;
+      let Ql = null;
+      function refreshScroll() {
+        const hadPath = !!Ql;
+        if (morphTl) {
+          if (morphTl.scrollTrigger) morphTl.scrollTrigger.kill();
+          morphTl.kill();
+        }
+        if (Ql) {
+          if (Ql.scrollTrigger) Ql.scrollTrigger.kill();
+          Ql.kill();
+        }
+        const yCraft = Math.max(1, document.querySelector("#craft").offsetTop);
+        const yGuild = Math.max(yCraft + 1, document.querySelector("#guild").offsetTop);
+        const morphEnd = yGuild;
+        const pathEnd = yGuild * (7 / 6);
+        const s = world.stopScale;
+        const stops = [
+          { x: 0, y: 2.45 * s, z: 0 },
+          { x: 0, y: -1.1 * s, z: 0 },
+          { x: 5.3 * s, y: -0.4 * s, z: 0 },
+        ];
+        morphTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#content",
+            scrub: scrubMorph,
+            start: "top top",
+            end: "+=" + morphEnd,
+          },
+        });
+        morphTl.to(world.sharedUniforms.uProgress, { value: 0.5, duration: yCraft, ease: "linear" });
+        morphTl.to(world.sharedUniforms.uProgress, { value: 1, duration: yGuild - yCraft, ease: "linear" });
+
+        Ql = gsap.timeline({
+          scrollTrigger: {
+            trigger: "#content",
+            scrub: scrubPath,
+            start: "top top",
+            end: "+=" + pathEnd,
+          },
+        });
+        if (!hadPath) world.cloud.position.set(stops[0].x, stops[0].y, stops[0].z);
+        Ql.to(world.cloud.position, { x: stops[1].x, y: stops[1].y, z: stops[1].z, duration: yCraft, ease: "power3.inOut" });
+        Ql.to(world.cloud.position, { x: stops[2].x, y: stops[2].y, z: stops[2].z, duration: pathEnd - yCraft, ease: "power3.inOut" });
+      }
+      refreshScroll();
+      world.refreshScroll = refreshScroll;
+
+      gsap.to(world.dust.rotation, {
+        x: Math.PI * 2,
+        y: Math.PI * 2,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: reduced ? true : 1,
+        },
+      });
+
+      const revealStart = isNarrow() ? "top 60%" : "top 90%";
+      document.querySelectorAll(".words-splitted").forEach((el) => {
+        const amount = parseFloat(el.dataset.amount || "1");
+        const split = new SplitText(el, { type: "chars,words" });
+        gsap.set(split.words, { overflow: "hidden", display: "inline-block", whiteSpace: "nowrap" });
+        gsap.set(split.chars, { display: "inline-block", autoAlpha: 0, y: 100 });
+        if (reduced) {
+          gsap.set(split.chars, { autoAlpha: 1, y: 0, rotate: 0 });
+          return;
+        }
+        gsap.to(split.chars, {
+          y: 0,
+          rotate: 0,
+          autoAlpha: 1,
+          ease: "power3.out",
+          stagger: { amount: amount / 2 },
+          scrollTrigger: { trigger: el, start: revealStart, once: true },
+        });
+      });
+
+      window.__LITHO__.getProgress = () => world.sharedUniforms.uProgress.value;
+      window.__LITHO__.smoother = smoother;
+      window.__LITHO__.scrollTo = (hash, immediate) => {
+        if (smoother) smoother.scrollTo(hash, !immediate);
+        else document.querySelector(hash)?.scrollIntoView();
+      };
+      window.__LITHO__.setProgress = (v) => { world.sharedUniforms.uProgress.value = v; };
+      window.__LITHO__.cloudPos = () => ({
+        x: world.cloud.position.x,
+        y: world.cloud.position.y,
+        z: world.cloud.position.z,
+      });
+      window.__LITHO__.setPointer = (clientX, clientY) => {
+        const W = window.innerWidth, H = window.innerHeight;
+        Ra.set((2 * clientX) / W - 1, (-2 * clientY) / H + 1);
+        const cursorEl = document.getElementById("cursor");
+        if (cursorEl) {
+          cursorEl.style.left = clientX + "px";
+          cursorEl.style.top = clientY + "px";
+        }
+      };
+    }
+
+    function playIntro(world) {
+      introStarted = true;
+      window.__LITHO__.introStarted = true;
+      if (reduced) {
+        cameraZ = 12;
+        world.camera.position.z = 12;
+        world.sharedUniforms.uIntro.value = 1;
+        world.grainUniforms.uIntro.value = 1;
+        gsap.set("#main-header", { opacity: 1, y: 0 });
+        gsap.set("#content", { autoAlpha: 1 });
+        gsap.set("#main-title", { opacity: 1 });
+        gsap.set("#main-description", { opacity: 1 });
+        gsap.set("#loader", { autoAlpha: 0 });
+        window.__LITHO__.ready = true;
+        return;
+      }
+
+      const loaderSplit = new SplitText("#loader", { type: "chars" });
+      const titleSplit = new SplitText("#main-title", { type: "words,lines" });
+      gsap.set(titleSplit.lines, { overflow: "hidden" });
+      gsap.set(titleSplit.words, { display: "inline-block" });
+      const descSplit = new SplitText("#main-description", { type: "words,chars" });
+      gsap.set(descSplit.words, { display: "inline-block", whiteSpace: "nowrap" });
+      gsap.set(descSplit.chars, { display: "inline-block" });
+
+      const tl = gsap.timeline();
+      tl.to(loaderSplit.chars, {
+        y: 200,
+        autoAlpha: 0,
+        duration: 0.8,
+        ease: "back.in",
+        stagger: { amount: 0.5 },
+        onComplete: () => gsap.set("#loader", { autoAlpha: 0 }),
+      }, 0);
+      tl.to("#content", { autoAlpha: 1, duration: 0.5 }, 0.5);
+      tl.to({ z: 60 }, {
+        z: 12,
+        duration: 3,
+        ease: "power4.out",
+        onUpdate: function () { cameraZ = this.targets()[0].z; },
+        onComplete: () => { cameraZ = 12; },
+      }, 0.5);
+      tl.to([world.sharedUniforms.uIntro, world.grainUniforms.uIntro], {
+        value: 1,
+        duration: 3,
+        ease: "power4.out",
+      }, 1.3);
+      tl.fromTo(titleSplit.words, { y: 200, rotate: 15 }, {
+        y: 0,
+        rotate: 0,
+        duration: 1,
+        stagger: 0.1,
+        ease: "power4.out",
+        onStart: () => gsap.set("#main-title", { opacity: 1 }),
+      }, 1.75);
+      tl.fromTo(descSplit.chars, { y: 50, rotate: 15, opacity: 0 }, {
+        y: 0,
+        rotate: 0,
+        opacity: 1,
+        duration: 0.5,
+        stagger: { amount: 0.5 },
+        ease: "power4.out",
+        onStart: () => gsap.set("#main-description", { opacity: 1 }),
+      }, 2.0);
+      tl.fromTo("#main-header", { opacity: 0, y: -50 }, {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        ease: "power4.out",
+      }, 2.0);
+      tl.add(() => { window.__LITHO__.ready = true; });
+    }
+
+    function queueCounter(n) {
+      return new Promise((resolve) => {
+        gsap.to("#counter", {
+          duration: reduced ? 0.01 : 1,
+          innerText: n,
+          snap: "innerText",
+          onComplete: resolve,
+        });
+      });
+    }
+
+    setTimeout(() => {
+      if (built && !introStarted) {
+        gsap.set(["#main-header", "#content", "#main-title", "#main-description"], {
+          opacity: 1, autoAlpha: 1, y: 0,
+        });
+        cameraZ = 12;
+      }
+    }, 9000);
+
+    setupCursor();
+    setupMenu();
+    setupAnchors();
+    setupMarquees();
+    fitTitle();
+    window.addEventListener("resize", fitTitle);
+
+    (async function start() {
+      try {
+        await document.fonts.ready;
+        fitTitle();
+        await queueCounter(25);
+
+        const images = {};
+        images.pavilion = await loadImage(IMG_PAVILION);
+        const worldPromise = (async () => {
+          // sample as we go: load remaining while first is ready
+          return images;
+        })();
+        void worldPromise;
+        const step50 = queueCounter(50);
+        images.dome = await loadImage(IMG_DOME);
+        await step50;
+        const step75 = queueCounter(75);
+        images.column = await loadImage(IMG_COLUMN);
+        await step75;
+
+        const world = await buildScene(images);
+        built = true;
+        setupScroll(world);
+        await queueCounter(100);
+        playIntro(world);
+      } catch (err) {
+        console.error(err);
+        window.__LITHO__.error = String(err && err.message ? err.message : err);
+        const loader = document.getElementById("loader");
+        if (loader) loader.textContent = "Failed to load official assets";
+      }
+    })();
+  </script>
+</body>
+</html>

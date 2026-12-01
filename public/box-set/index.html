@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fable — Five Rooms</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/bricolagegrotesque/v9/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl6AYRj_x9PpZBM1GIInHWVyNJ.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.mjs"
+    }
+  }
+  </script>
+  <style>
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("https://fonts.gstatic.com/s/bricolagegrotesque/v9/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl6AYRj_x9PpZBM1GIInHWVyNJ.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+      font-stretch: 75% 100%;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    :root {
+      --ink: #0d0d0d;
+      --chalk: #f1f1ee;
+      --stone: #d8d5cd;
+      --neon: #00ff1f;
+      --ease: cubic-bezier(.2, .7, .1, 1);
+      --pad: clamp(1rem, 2.2vw, 2rem);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--ink);
+      color: var(--chalk);
+      font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      font-optical-sizing: auto;
+      font-stretch: 100%;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    b, strong, h1, h2, h3, button { font-weight: 400; }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    :focus { outline: none; }
+    :focus-visible {
+      outline: 3px solid var(--neon);
+      outline-offset: 4px;
+    }
+    .spec :focus-visible { outline-color: var(--ink); }
+
+    .mono-caps,
+    .strip,
+    .nav-link,
+    .tab,
+    .btn,
+    .spec-table,
+    .spec-table button,
+    .disc-cell .label,
+    .stat-cap,
+    .liner-label,
+    .copy-msg {
+      font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 400;
+      font-size: 0.85rem;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .bullet {
+      display: inline-block;
+      width: 0.7em;
+      height: 0.7em;
+      background: currentColor;
+      margin-right: 0.45em;
+      vertical-align: 0.05em;
+      flex: none;
+    }
+
+    #progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 100%;
+      background: var(--neon);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    #webgl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+      display: block;
+    }
+
+    .section-pad { padding-left: var(--pad); padding-right: var(--pad); }
+
+    .strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      width: 100%;
+    }
+    .strip-left, .strip-right, .strip-cluster {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .nav-link {
+      position: relative;
+      display: inline-block;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -0.12em;
+      width: 100%;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s var(--ease);
+    }
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after { transform: scaleX(1); }
+
+    /* —— Hero —— */
+    #hero {
+      position: relative;
+      height: 260svh;
+      min-height: 640px;
+      display: flex;
+      flex-direction: column;
+      color: var(--chalk);
+      overflow: hidden;
+    }
+    .hero-front {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .wordmark {
+      font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(5rem, 23vw, 22rem);
+      line-height: 0.8;
+      letter-spacing: -0.055em;
+      color: var(--chalk);
+      text-align: left;
+      margin-left: -0.03em;
+      padding-top: 3rem;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: wordmarkIn 1.1s var(--ease) forwards;
+    }
+    @keyframes wordmarkIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cta {
+      --dock-w: 0px;
+      --dock-cx: 50%;
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4em;
+      width: 100%;
+      margin-top: auto;
+      background: transparent;
+      color: var(--ink);
+      font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.2rem, 2.6vw, 2.2rem);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      padding: clamp(1.2rem, 2.4vw, 2rem);
+      text-align: center;
+      transition: color 0.4s var(--ease);
+    }
+    /* Neon is painted in two slabs so a centre well can stay transparent
+       and the WebGL case can sit visually inside the bar. */
+    .cta::before,
+    .cta::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: var(--neon);
+      transition: background-color 0.4s var(--ease);
+    }
+    .cta::before { left: 0; width: calc(50% - var(--dock-w) / 2); }
+    .cta::after { right: 0; width: calc(50% - var(--dock-w) / 2); }
+    .cta .cta-copy,
+    .cta .arrow {
+      position: relative;
+      z-index: 1;
+    }
+    .cta-dock {
+      position: relative;
+      z-index: 1;
+      display: block;
+      flex: 0 0 var(--dock-w);
+      width: var(--dock-w);
+      align-self: stretch;
+      pointer-events: none;
+    }
+    .cta .arrow {
+      display: inline-block;
+      margin: 0 1.5rem;
+      transition: transform 0.4s var(--ease);
+    }
+    .cta:hover,
+    .cta:focus-visible {
+      color: var(--neon);
+    }
+    .cta:hover::before,
+    .cta:hover::after,
+    .cta:focus-visible::before,
+    .cta:focus-visible::after {
+      background: var(--ink);
+    }
+    .cta:hover .arrow,
+    .cta:focus-visible .arrow {
+      transform: translate(4px, -4px);
+    }
+
+    /* —— Text field —— */
+    .text-field {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding-left: var(--pad);
+      padding-right: var(--pad);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .text-field canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .text-field .tf-html {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      height: 100%;
+      font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 400;
+      font-size: 0.78rem;
+      line-height: 1.75;
+      color: var(--chalk);
+      opacity: 0.17;
+      white-space: pre;
+      overflow: hidden;
+    }
+    .text-field .tf-col { overflow: hidden; }
+    @media (max-width: 759px) {
+      .text-field .tf-html { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (pointer: fine) {
+      .text-field.is-canvas .tf-html { visibility: hidden; }
+    }
+
+    /* —— About (light) —— */
+    #about {
+      position: relative;
+      z-index: 2;
+      background: var(--chalk);
+      color: var(--ink);
+      padding: 2.5rem var(--pad) 5rem;
+    }
+    #about .rule { background: var(--ink); }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    }
+    .reveal.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal.d1 { transition-delay: 0.1s; }
+    .reveal.d2 { transition-delay: 0.2s; }
+    .reveal.d3 { transition-delay: 0.3s; }
+
+    .lede {
+      margin: 2.5rem 0 4rem;
+      font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(2.1rem, 6.6vw, 6.6rem);
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+    }
+    .lede .word {
+      display: inline;
+      opacity: 0.14;
+      transition: opacity 0.4s var(--ease);
+    }
+    .lede .word.on { opacity: 1; }
+    .lede .note {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: super;
+      font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      max-width: 10ch;
+      opacity: 1;
+      margin: 0 0.15em 0 0.35em;
+      position: relative;
+      top: -0.15em;
+    }
+    .lede .dash {
+      display: inline-block;
+      width: 11vw;
+      height: 1px;
+      background: currentColor;
+      vertical-align: 0.28em;
+      margin: 0 0.15em;
+      position: relative;
+    }
+    .lede .dash.has-arrow::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      width: 0;
+      height: 0;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 7px solid currentColor;
+      transform: translateY(-50%);
+    }
+
+    .disc-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid currentColor;
+      margin-bottom: 1px;
+    }
+    .disc-cell {
+      position: relative;
+      padding: 0.9rem 0.75rem 2.4rem;
+      min-height: 6.5rem;
+      border-right: 1px solid currentColor;
+      overflow: hidden;
+    }
+    .disc-cell:last-child { border-right: 0; }
+    .disc-cell .label { position: relative; z-index: 1; display: block; }
+    .disc-cell .disc-slot {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      width: 56px;
+      height: 56px;
+      transform: translateY(-40%);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .disc-cell.is-attic .wipe {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      z-index: 0;
+    }
+    .disc-cell.is-attic.is-wiped .wipe {
+      transform: scaleX(1);
+      transition: transform 0.9s var(--ease) 0.5s;
+    }
+    .disc-cell.is-attic.is-wiped .label { color: var(--chalk); transition: color 0.6s var(--ease) 0.7s; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--ink);
+      margin-top: 1px;
+    }
+    .stat-card {
+      background: var(--ink);
+      color: var(--chalk);
+      min-height: clamp(15rem, 32vw, 30rem);
+      padding: 1.1rem 1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stat-num {
+      font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(6rem, 19vw, 19rem);
+      line-height: 0.8;
+      letter-spacing: -0.04em;
+    }
+    .stat-cap {
+      font-size: clamp(0.8rem, 1.5vw, 1.3rem);
+      white-space: pre-line;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #about {
+        background: var(--ink);
+        color: var(--chalk);
+      }
+      #about .rule { background: var(--chalk); }
+      .stat-card {
+        background: #1d1d1b;
+      }
+      .stats { background: var(--chalk); }
+      .disc-cell.is-attic .wipe { background: var(--chalk); }
+      .disc-cell.is-attic.is-wiped .label { color: var(--ink); }
+    }
+
+    /* —— Booklet —— */
+    .pin-wrap { position: relative; }
+    #booklet-pin { height: 340vh; }
+    #spec-pin { height: 550vh; }
+    .sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #booklet {
+      background: var(--ink);
+      color: var(--chalk);
+      display: flex;
+      flex-direction: column;
+    }
+    .booklet-front {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 0 var(--pad);
+    }
+    .tabs {
+      position: relative;
+      display: flex;
+      border: 1px solid color-mix(in srgb, var(--chalk) 40%, transparent);
+      padding: 0.3rem;
+      flex: none;
+    }
+    .tab-slider {
+      position: absolute;
+      top: 0.3rem;
+      bottom: 0.3rem;
+      left: 0.3rem;
+      background: var(--chalk);
+      z-index: 0;
+      transition: left 0.3s var(--ease), width 0.3s var(--ease);
+      pointer-events: none;
+    }
+    .tab {
+      position: relative;
+      z-index: 1;
+      padding: 0.45rem 1rem;
+      color: var(--chalk);
+      background: transparent;
+    }
+    .tab.is-active { color: var(--ink); }
+
+    .btn-neon {
+      background: var(--neon);
+      color: var(--ink);
+      padding: 0.55rem 0.9rem;
+      transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+      flex: none;
+    }
+    .btn-neon:hover,
+    .btn-neon:focus-visible {
+      background: var(--chalk);
+      color: var(--ink);
+    }
+
+    .booklet-title {
+      font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(4.5rem, 15vw, 14rem);
+      line-height: 0.8;
+      letter-spacing: -0.05em;
+      margin-top: 1.2rem;
+      position: relative;
+      z-index: 2;
+    }
+    .booklet-title .line-for { display: block; }
+    .booklet-title .line-ears {
+      display: block;
+      margin-left: 30%;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .liner {
+      position: absolute;
+      right: var(--pad);
+      bottom: 3.2rem;
+      max-width: 40rem;
+      width: min(40rem, calc(100% - 2 * var(--pad)));
+      z-index: 3;
+    }
+    .liner-label { margin-bottom: 0.45rem; display: flex; align-items: center; }
+    #liner-text {
+      display: block;
+      width: 100%;
+      border: 1px solid color-mix(in srgb, var(--chalk) 40%, transparent);
+      background: transparent;
+      color: var(--chalk);
+      font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: 1.2rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      height: calc(1.2rem * 1.35 * 2 + 1.1rem);
+      padding: 0.5rem 0.65rem;
+      resize: none;
+      overflow: auto;
+    }
+
+    /* —— Spec (green, stays green in dark mode) —— */
+    #spec {
+      background: var(--neon);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      padding: 0 var(--pad);
+    }
+    .spec-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2vw;
+      min-height: 0;
+      padding-bottom: 1.5rem;
+    }
+    .spec-tables {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .spec-table tr { border-bottom: 1px solid var(--ink); }
+    .spec-table th,
+    .spec-table td {
+      padding: 0.7rem 0;
+      font-weight: 400;
+      text-align: left;
+      vertical-align: baseline;
+    }
+    .spec-table th { width: calc(100% * 1 / 2.4); padding-right: 1rem; }
+    .spec-table td { width: calc(100% * 1.4 / 2.4); }
+    .btn-copy-id {
+      display: inline-block;
+      margin-left: 0.65rem;
+      background: var(--ink);
+      color: var(--neon);
+      padding: 0.15rem 0.45rem;
+      vertical-align: 0.1em;
+    }
+
+    .f-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50vh;
+    }
+    .crop {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+    .crop::before,
+    .crop::after {
+      content: "";
+      position: absolute;
+      background: var(--ink);
+    }
+    .crop::before { width: 14px; height: 1px; }
+    .crop::after { width: 1px; height: 14px; }
+    .crop-tl { top: 10px; left: 10px; }
+    .crop-tl::before { top: 0; left: 0; }
+    .crop-tl::after { top: 0; left: 0; }
+    .crop-tr { top: 10px; right: 10px; }
+    .crop-tr::before { top: 0; right: 0; }
+    .crop-tr::after { top: 0; right: 0; }
+    .crop-bl { bottom: 10px; left: 10px; }
+    .crop-bl::before { bottom: 0; left: 0; }
+    .crop-bl::after { bottom: 0; left: 0; }
+    .crop-br { bottom: 10px; right: 10px; }
+    .crop-br::before { bottom: 0; right: 0; }
+    .crop-br::after { bottom: 0; right: 0; }
+
+    .letter-f {
+      font-family: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(16rem, 38vw, 38rem);
+      line-height: 0.8;
+      letter-spacing: -0.05em;
+      color: var(--ink);
+      user-select: none;
+    }
+    .letter-f.is-hidden { visibility: hidden; }
+    #f-slot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 30%;
+      pointer-events: none;
+    }
+
+    /* —— Footer —— */
+    #footer {
+      position: relative;
+      z-index: 2;
+      background: var(--ink);
+      color: var(--chalk);
+      padding: 0 var(--pad);
+    }
+
+    @media (max-width: 759px) {
+      .lede .dash { width: 14vw; }
+      .stats { grid-template-columns: 1fr; }
+      .spec-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .f-box { order: -1; }
+      .letter-f { font-size: 62vw; }
+      .tabs { width: 100%; }
+      .tab { flex: 1; text-align: center; padding: 0.45rem 0.45rem; }
+      .strip { flex-wrap: wrap; row-gap: 0.55rem; }
+      #hero .strip {
+        align-items: center;
+        padding-top: 0.7rem;
+        padding-bottom: 0.25rem;
+        row-gap: 0.4rem;
+      }
+      #hero .strip-cluster { gap: 0.85rem; }
+      #hero nav.strip-cluster {
+        flex: 1 0 100%;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-top: 0.05rem;
+      }
+      #booklet .strip { row-gap: 0.7rem; }
+      #booklet .tabs { order: 3; flex-basis: 100%; }
+      #booklet-pin,
+      #spec-pin { height: auto; }
+      .sticky {
+        position: relative;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .booklet-front { padding-bottom: 2rem; }
+      .liner { position: relative; right: auto; bottom: auto; margin: 3rem 0 1.5rem auto; }
+      .cta { gap: 0.3em; }
+      .cta .arrow { margin: 0 0.7rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wordmark { animation: none; opacity: 1; transform: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .lede .word { opacity: 1; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress" aria-hidden="true"></div>
+  <canvas id="webgl" aria-hidden="true"></canvas>
+
+  <section id="hero">
+    <div class="text-field" id="hero-field" data-seed="3" aria-hidden="true"></div>
+    <div class="hero-front section-pad">
+      <header class="strip">
+        <span class="strip-cluster"><span class="bullet"></span>Fable / 5CD Set</span>
+        <span class="strip-cluster"><span class="bullet"></span>5CD edition</span>
+        <nav class="strip-cluster" aria-label="Sections">
+          <a class="nav-link" href="#about">About</a>
+          <a class="nav-link" href="#booklet">Booklet</a>
+          <a class="nav-link" href="#spec">Spec</a>
+        </nav>
+      </header>
+      <h1 class="wordmark">Fable</h1>
+    </div>
+    <a class="cta" id="cta" href="#about"><span class="cta-copy cta-copy-l"><span class="arrow">↗</span>Explore</span><span class="cta-dock" id="cta-dock" aria-hidden="true"></span><span class="cta-copy cta-copy-r">the set<span class="arrow">↗</span></span></a>
+  </section>
+
+  <section id="about">
+    <div class="strip reveal">
+      <span class="strip-cluster"><span class="bullet"></span>About this album</span>
+    </div>
+    <p class="lede" id="lede"></p>
+    <div class="disc-row reveal d1" id="disc-row">
+      <div class="disc-cell" data-room="Foyer"><span class="label">Foyer</span><span class="disc-slot" data-slot="0"></span></div>
+      <div class="disc-cell" data-room="Chamber"><span class="label">Chamber</span><span class="disc-slot" data-slot="1"></span></div>
+      <div class="disc-cell" data-room="Hall"><span class="label">Hall</span><span class="disc-slot" data-slot="2"></span></div>
+      <div class="disc-cell" data-room="Cellar"><span class="label">Cellar</span><span class="disc-slot" data-slot="3"></span></div>
+      <div class="disc-cell is-attic" data-room="Attic">
+        <span class="wipe" aria-hidden="true"></span>
+        <span class="label">Attic</span>
+        <span class="disc-slot" data-slot="4"></span>
+      </div>
+    </div>
+    <div class="stats">
+      <article class="stat-card reveal">
+        <div class="stat-num" data-target="5" data-pad="2">00</div>
+        <p class="stat-cap">Compact discs in /
+the complete edition</p>
+      </article>
+      <article class="stat-card reveal d1">
+        <div class="stat-num" data-target="1" data-pad="0">1</div>
+        <p class="stat-cap">Electronic artist /
+behind all five rooms</p>
+      </article>
+      <article class="stat-card reveal d2">
+        <div class="stat-num" data-target="2" data-pad="0">2</div>
+        <p class="stat-cap">Unreleased live sets: /
+home studio, club room</p>
+      </article>
+    </div>
+  </section>
+
+  <div id="booklet-pin" class="pin-wrap">
+    <section id="booklet" class="sticky">
+      <div class="text-field" id="booklet-field" data-seed="7" aria-hidden="true"></div>
+      <div class="booklet-front">
+        <div class="strip">
+          <span class="strip-cluster"><span class="bullet"></span>FIVE / CD EDITION</span>
+          <div class="tabs" role="tablist" aria-label="Booklet">
+            <span class="tab-slider" id="tab-slider"></span>
+            <button class="tab is-active" role="tab" aria-selected="true" data-tab="tracks">Tracks</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="notes">Notes</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="credits">Credits</button>
+          </div>
+          <button type="button" class="btn-neon" id="copy-booklet">Copy booklet</button>
+        </div>
+        <h2 class="booklet-title">
+          <span class="line-for">For</span>
+          <span class="line-ears" id="line-ears">the ears.</span>
+        </h2>
+        <div class="liner">
+          <div class="liner-label"><span class="bullet"></span>Liner notes</div>
+          <textarea id="liner-text" readonly rows="2"></textarea>
+        </div>
+        <div class="strip" style="margin-top:auto;">
+          <span class="strip-cluster"><span class="bullet"></span>FABLE / FIVE ROOMS</span>
+          <span class="strip-cluster"><span class="bullet"></span>COMPACT DISC 05</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="spec-pin" class="pin-wrap">
+    <section id="spec" class="sticky">
+      <div class="strip">
+        <span class="strip-cluster"><span class="bullet"></span>Fable Five Rooms specification</span>
+      </div>
+      <div class="spec-grid">
+        <div class="spec-tables">
+          <table class="spec-table">
+            <tbody>
+              <tr>
+                <th>Edition ID</th>
+                <td>fable-five-rooms <button type="button" class="btn-copy-id" id="copy-id">Copy</button></td>
+              </tr>
+              <tr><th>Format</th><td>5CD</td></tr>
+              <tr><th>Type</th><td>Collector edition</td></tr>
+            </tbody>
+          </table>
+          <table class="spec-table">
+            <tbody>
+              <tr><th>Contents</th><td>Home recordings, club sessions and studio works</td></tr>
+              <tr><th>Bonus sets</th><td>Two unreleased electronic sessions</td></tr>
+              <tr><th>Presented in</th><td>Five CDs in one transparent case</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="f-box" id="f-box">
+          <span class="crop crop-tl"></span>
+          <span class="crop crop-tr"></span>
+          <span class="crop crop-bl"></span>
+          <span class="crop crop-br"></span>
+          <div class="letter-f" id="letter-f">F</div>
+          <div id="f-slot"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer id="footer">
+    <div class="strip">
+      <span class="strip-cluster"><span class="bullet"></span>Fable / 5CD Set</span>
+      <a class="nav-link strip-cluster" href="#booklet"><span class="bullet"></span>Back to booklet</a>
+    </div>
+  </footer>
+
+  <script type="module">
+import * as THREE from "three";
+import Lenis from "lenis";
+
+const TEX_URLS = [
+  "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/52662a02-cd65-46d8-b5f9-ae00184f2b1b.png",
+  "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/554b4715-6e43-4729-a4ca-0a59aeab6726.png",
+  "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/46f28bf3-edb0-41b7-b411-2a91fcfba791.png",
+  "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b836774d-2f32-4bd5-8e04-315742f844d6.png"
+];
+// disc index 0–4 label artworks: 1, 3, 2, 1, 2  (1-based in the prompt)
+const DISC_ART = [0, 2, 1, 0, 1];
+
+const HERO_TEXT = "Fable opens five rooms. A collected edition of bedroom recordings, club sessions and unheard pieces, pressed on five compact discs. Foyer, Chamber, Hall, Cellar, Attic. The final two rooms preserve complete, previously unreleased sets. Play in order.";
+const BOOKLET = {
+  tracks: "01 FOYER — Home recordings / 02 CHAMBER — Studio pieces / 03 HALL — Club sessions / 04 CELLAR — Unreleased club set / 05 ATTIC — Unreleased home set",
+  notes: "Five Rooms follows Fable from home recordings into the club. Each disc holds a different room; the final two preserve complete, previously unreleased sets.",
+  credits: "Music and production / Fable, Collection / Five Rooms, Format / Five compact discs, Bonus material / Two unreleased sets"
+};
+
+const DEG = Math.PI / 180;
+const FOV = 35;
+const CASE_W = 2.36;
+const CASE_H = 2.1;
+const CASE_D = 0.42;
+const DISC_STACK = 0.026;
+const EASE_CSS = "cubic-bezier(.2, .7, .1, 1)";
+
+const el = {
+  progress: document.getElementById("progress"),
+  canvas: document.getElementById("webgl"),
+  hero: document.getElementById("hero"),
+  cta: document.getElementById("cta"),
+  about: document.getElementById("about"),
+  lede: document.getElementById("lede"),
+  discRow: document.getElementById("disc-row"),
+  bookletPin: document.getElementById("booklet-pin"),
+  booklet: document.getElementById("booklet"),
+  specPin: document.getElementById("spec-pin"),
+  spec: document.getElementById("spec"),
+  letterF: document.getElementById("letter-f"),
+  fBox: document.getElementById("f-box"),
+  fSlot: document.getElementById("f-slot"),
+  liner: document.getElementById("liner-text"),
+  tabs: [...document.querySelectorAll(".tab")],
+  slider: document.getElementById("tab-slider"),
+  copyBooklet: document.getElementById("copy-booklet"),
+  copyId: document.getElementById("copy-id"),
+  lineEars: document.getElementById("line-ears"),
+  heroField: document.getElementById("hero-field"),
+  bookletField: document.getElementById("booklet-field")
+};
+
+const mqNarrow = window.matchMedia("(max-width: 759px)");
+const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+const mqFine = window.matchMedia("(pointer: fine)");
+
+function isFallback() {
+  return mqNarrow.matches || mqReduce.matches;
+}
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function smootherstep(t) {
+  t = clamp(t, 0, 1);
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+function rangeT(t, a, b) { return smootherstep((t - a) / Math.max(1e-6, b - a)); }
+function quarticOut(t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 4); }
+function mulberry32(a) {
+  return function () {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function bezier3(p0, p1, p2, p3, t) {
+  const u = 1 - t, uu = u * u, tt = t * t;
+  return uu * u * p0 + 3 * uu * t * p1 + 3 * u * tt * p2 + tt * t * p3;
+}
+function bezierV3(a, b, c, d, t, out) {
+  out.set(
+    bezier3(a.x, b.x, c.x, d.x, t),
+    bezier3(a.y, b.y, c.y, d.y, t),
+    bezier3(a.z, b.z, c.z, d.z, t)
+  );
+  return out;
+}
+
+/* ---------- Page UI (non-WebGL) ---------- */
+function buildLede() {
+  const parts = [
+    { type: "words", text: "Fable opens five rooms" },
+    { type: "note", lines: ["SET", "(5 CDS)"] },
+    { type: "dash", arrow: true },
+    { type: "words", text: "a collected edition of bedroom recordings, club sessions and unheard pieces, pressed on five compact discs" },
+    { type: "note", lines: ["EDITION", "(FULL)"] },
+    { type: "dash", arrow: false },
+    { type: "words", text: "play in order." }
+  ];
+  el.lede.innerHTML = "";
+  for (const p of parts) {
+    if (p.type === "words") {
+      p.text.split(/\s+/).forEach((w, i, arr) => {
+        const s = document.createElement("span");
+        s.className = "word";
+        s.textContent = w + (i < arr.length - 1 ? " " : "");
+        el.lede.appendChild(s);
+      });
+    } else if (p.type === "note") {
+      const n = document.createElement("span");
+      n.className = "note";
+      n.innerHTML = p.lines.join("<br>");
+      el.lede.appendChild(n);
+    } else {
+      const d = document.createElement("span");
+      d.className = "dash" + (p.arrow ? " has-arrow" : "");
+      d.setAttribute("aria-hidden", "true");
+      el.lede.appendChild(d);
+    }
+  }
+}
+
+function updateLedeWords() {
+  const words = el.lede.querySelectorAll(".word");
+  const r = el.lede.getBoundingClientRect();
+  const start = window.innerHeight * 0.92;
+  const end = window.innerHeight * 0.28;
+  const p = clamp((start - r.top) / Math.max(1, start - end), 0, 1);
+  const n = words.length;
+  words.forEach((w, i) => w.classList.toggle("on", i <= p * n));
+}
+
+function setupReveals() {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        e.target.classList.add("is-in");
+        io.unobserve(e.target);
+      }
+    }
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".reveal").forEach((n) => io.observe(n));
+
+  const attic = document.querySelector(".disc-cell.is-attic");
+  const atticIo = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      attic.classList.add("is-wiped");
+      atticIo.disconnect();
+    }
+  }, { threshold: 0.15 });
+  if (attic) atticIo.observe(attic);
+
+  const numEl = document.querySelector(".stat-num[data-target='5']");
+  let counted = false;
+  const countIo = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting || counted) return;
+    counted = true;
+    const t0 = performance.now();
+    const dur = 1500;
+    const tick = (now) => {
+      const t = quarticOut((now - t0) / dur);
+      numEl.textContent = String(Math.round(t * 5)).padStart(2, "0");
+      if (t < 1) requestAnimationFrame(tick);
+      else numEl.textContent = "05";
+    };
+    requestAnimationFrame(tick);
+  }, { threshold: 0.15 });
+  if (numEl) countIo.observe(numEl.closest(".stat-card") || numEl);
+}
+
+let activeTab = "tracks";
+function bookletText() { return BOOKLET[activeTab]; }
+function setTab(name) {
+  activeTab = name;
+  el.tabs.forEach((t) => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle("is-active", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  el.liner.value = bookletText();
+  positionSlider();
+  if (bookletField) bookletField.rebuild(bookletText());
+}
+function positionSlider() {
+  const on = el.tabs.find((t) => t.classList.contains("is-active"));
+  if (!on || !el.slider) return;
+  const pr = on.parentElement.getBoundingClientRect();
+  const r = on.getBoundingClientRect();
+  el.slider.style.left = (r.left - pr.left) + "px";
+  el.slider.style.width = r.width + "px";
+}
+el.tabs.forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
+el.copyBooklet.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(bookletText()); } catch (_) {}
+  const prev = el.copyBooklet.textContent;
+  el.copyBooklet.textContent = "Copied";
+  setTimeout(() => { el.copyBooklet.textContent = prev; }, 1600);
+});
+el.copyId.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText("fable-five-rooms"); } catch (_) {}
+  const prev = el.copyId.textContent;
+  el.copyId.textContent = "Copied";
+  setTimeout(() => { el.copyId.textContent = prev; }, 1600);
+});
+
+function updateEars(pinned) {
+  const line = el.lineEars;
+  if (!line) return;
+  if (isFallback()) {
+    line.style.transform = "";
+    return;
+  }
+  const parent = line.parentElement.getBoundingClientRect();
+  const w = line.getBoundingClientRect().width;
+  const currentLeft = line.getBoundingClientRect().left;
+  const naturalLeft = currentLeft - (parseFloat(line.dataset.tx || "0"));
+  const targetLeft = parent.right - 32 - w;
+  const tx = Math.max(0, targetLeft - naturalLeft);
+  const t = pinned ? 1 : 0;
+  const x = lerp(0, tx, smootherstep(t));
+  line.dataset.tx = x;
+  line.style.transform = `translateX(${x}px)`;
+}
+
+/* ---------- Scattered text field ---------- */
+function buildDamagedText(source, seed, colWidthPx, fontPx, colHeightPx) {
+  const rand = mulberry32(seed >>> 0);
+  const charW = fontPx * 0.6;
+  const cols = Math.max(8, Math.floor(colWidthPx / charW));
+  const lh = fontPx * 1.75;
+  const rows = Math.ceil(colHeightPx / lh) + 2;
+  const src = (source + " ").repeat(40);
+  let i = 0;
+  const lines = [];
+  while (lines.length < rows) {
+    if (rand() < 0.07) { lines.push(""); continue; }
+    const frac = 0.55 + rand() * 0.45;
+    let budget = Math.max(4, Math.floor(cols * frac));
+    let indent = rand() < 0.45 ? " ".repeat(1 + Math.floor(rand() * Math.min(8, budget / 3))) : "";
+    budget -= indent.length;
+    let line = indent;
+    let used = 0;
+    while (used < budget) {
+      let ch = src[i % src.length];
+      i++;
+      if (rand() < 0.035) continue; // dropped
+      if (rand() < 0.045 && used > 3 && used < budget - 6) {
+        const gap = 6 + Math.floor(rand() * 13);
+        line += " ".repeat(gap);
+        used += gap;
+        continue;
+      }
+      line += ch;
+      used++;
+    }
+    if (rand() < 0.12) line = line.slice(0, Math.max(indent.length + 2, line.length - Math.floor(rand() * 10)));
+    lines.push(line);
+  }
+  return lines;
+}
+
+function createTextField(container, seed, sourceFn) {
+  const html = document.createElement("div");
+  html.className = "tf-html";
+  const canv = document.createElement("canvas");
+  container.append(html, canv);
+  const cols = [];
+  const nCols = () => (window.innerWidth < 760 ? 2 : 4);
+  let particles = [];
+  let running = false;
+  let rafId = 0;
+  let pointer = { x: -9999, y: -9999, down: 0 };
+  let shock = { x: 0, y: 0, life: 0, r: 0 };
+
+  function layoutHTML() {
+    const n = nCols();
+    html.innerHTML = "";
+    const h = container.offsetHeight || container.getBoundingClientRect().height;
+    const w = (container.clientWidth - (n - 1) * parseFloat(getComputedStyle(container).paddingLeft) * 0) ;
+    const pad = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const gap = 2 * pad; // 2rem
+    const inner = container.clientWidth;
+    const colW = (inner - gap * (n - 1)) / n;
+    const fontPx = 0.78 * pad;
+    const text = sourceFn();
+    for (let c = 0; c < n; c++) {
+      const col = document.createElement("div");
+      col.className = "tf-col";
+      const lines = buildDamagedText(text, seed + c * 997, colW, fontPx, h);
+      col.textContent = lines.join("\n");
+      html.appendChild(col);
+      cols[c] = { el: col, lines, colW, fontPx };
+    }
+    html.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    buildParticles();
+  }
+
+  function buildParticles() {
+    particles = [];
+    const fontPx = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) * 0.78;
+    const cr = container.getBoundingClientRect();
+    const colEls = html.querySelectorAll(".tf-col");
+    colEls.forEach((col) => {
+      const r = col.getBoundingClientRect();
+      const cs = getComputedStyle(col);
+      const lh = fontPx * 1.75;
+      const chW = fontPx * 0.6;
+      const lines = col.textContent.split("\n");
+      lines.forEach((line, li) => {
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === " ") continue;
+          const x = r.left - cr.left + i * chW;
+          const y = r.top - cr.top + li * lh + fontPx;
+          particles.push({
+            ch, homeX: x, homeY: y, x, y, vx: 0, vy: 0, fontPx
+          });
+        }
+      });
+    });
+  }
+
+  function draw(ctx, w, h, scrollOff) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = `400 ${particles[0] ? particles[0].fontPx : 12.5}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textBaseline = "alphabetic";
+    const chalk = "241,241,238";
+    const neon = "0,255,31";
+    for (const p of particles) {
+      const sy = p.y - scrollOff;
+      if (sy < -30 || sy > h + 30) continue;
+      const d = Math.hypot(p.x - p.homeX, p.y - p.homeY);
+      let fill;
+      if (d < 0.6) fill = `rgba(${chalk},0.17)`;
+      else if (d < 8) fill = `rgba(${chalk},0.45)`;
+      else if (d < 28) fill = `rgba(${neon},0.65)`;
+      else fill = `rgb(${neon})`;
+      ctx.fillStyle = fill;
+      ctx.fillText(p.ch, p.x, sy);
+    }
+  }
+
+  function step() {
+    const { cr, off } = syncCanvasPos();
+    const vis = cr.bottom > 0 && cr.top < window.innerHeight;
+    if (!vis) { running = false; rafId = 0; return; }
+
+    const canvasW = canv.width / (window.devicePixelRatio || 1);
+    const canvasH = canv.height / (window.devicePixelRatio || 1);
+    let moving = shock.life > 0;
+    const px = pointer.x - cr.left;
+    const py = pointer.y - cr.top;
+    const radius = 150;
+    const r2 = radius * radius;
+    if (shock.life > 0) shock.life *= 0.88;
+    if (shock.life < 0.02) shock.life = 0;
+
+    for (const p of particles) {
+      const sy = p.y - off;
+      if (sy < -80 || sy > canvasH + 80) {
+        p.x = p.homeX; p.y = p.homeY; p.vx = 0; p.vy = 0;
+        continue;
+      }
+      const dx = p.x - px;
+      const dy = (p.y) - (py + off);
+      const distSq = dx * dx + dy * dy;
+      if (distSq < r2 && distSq > 0.25) {
+        const dist = Math.sqrt(distSq);
+        const prox = 1 - dist / radius;
+        const f = 2.8 * prox * prox;
+        p.vx += (dx / dist) * f;
+        p.vy += (dy / dist) * f;
+        moving = true;
+      }
+      if (shock.life > 0) {
+        const sdx = p.x - (shock.x - cr.left);
+        const sdy = p.y - (shock.y - cr.top + 0);
+        const sd2 = sdx * sdx + sdy * sdy;
+        const sR = shock.r;
+        if (sd2 < sR * sR && sd2 > 0.25) {
+          const dist = Math.sqrt(sd2);
+          const prox = 1 - dist / sR;
+          const f = 2.8 * 5 * shock.life * prox * prox;
+          p.vx += (sdx / dist) * f;
+          p.vy += (sdy / dist) * f;
+          moving = true;
+        }
+      }
+      p.vx += (p.homeX - p.x) * 0.05;
+      p.vy += (p.homeY - p.y) * 0.05;
+      p.vx *= 0.84;
+      p.vy *= 0.84;
+      p.x += p.vx;
+      p.y += p.vy;
+      if (Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.x - p.homeX) + Math.abs(p.y - p.homeY) > 0.04) moving = true;
+    }
+
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const ctx = canv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw(ctx, canvasW, canvasH, off);
+
+    if (moving || pointer.x > 0) {
+      rafId = requestAnimationFrame(step);
+    } else {
+      running = false;
+      rafId = 0;
+    }
+  }
+
+  function wake() {
+    if (running || !mqFine.matches) return;
+    running = true;
+    rafId = requestAnimationFrame(step);
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const w = container.clientWidth;
+    const h = window.innerHeight;
+    canv.width = Math.max(1, Math.floor(w * dpr));
+    canv.height = Math.max(1, Math.floor(h * dpr));
+    canv.style.width = w + "px";
+    canv.style.height = h + "px";
+  }
+
+  function onMove(e) {
+    if (!mqFine.matches) return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    wake();
+  }
+  function onLeave() { pointer.x = -9999; pointer.y = -9999; }
+  function onClick(e) {
+    if (!mqFine.matches) return;
+    shock.x = e.clientX;
+    shock.y = e.clientY;
+    shock.life = 1;
+    shock.r = 260;
+    wake();
+  }
+
+  function enableCanvas() {
+    if (mqFine.matches) {
+      container.classList.add("is-canvas");
+      canv.style.display = "block";
+    } else {
+      container.classList.remove("is-canvas");
+      canv.style.display = "none";
+    }
+  }
+
+  function syncCanvasPos() {
+    const cr = container.getBoundingClientRect();
+    const off = Math.max(0, -cr.top);
+    canv.style.top = off + "px";
+    return { cr, off };
+  }
+
+  function paintStatic() {
+    const { off } = syncCanvasPos();
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const ctx = canv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const canvasW = canv.width / dpr;
+    const canvasH = canv.height / dpr;
+    if (particles.length) draw(ctx, canvasW, canvasH, off);
+  }
+
+  function rebuild(srcOverride) {
+    if (srcOverride) sourceFn = () => srcOverride;
+    layoutHTML();
+    resizeCanvas();
+    enableCanvas();
+    paintStatic();
+    wake();
+  }
+
+  window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("pointerleave", onLeave);
+  container.parentElement?.addEventListener("click", onClick);
+  // also listen on window clicks over the field
+  window.addEventListener("click", (e) => {
+    const r = container.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) onClick(e);
+  });
+
+  return { rebuild, wake, resize: () => { resizeCanvas(); enableCanvas(); }, layoutHTML };
+}
+
+let heroField, bookletField;
+
+/* ---------- Scroll / Lenis ---------- */
+let lenis = null;
+let need3D = true;
+let lastProgress = { h: 0, b: 0, s: 0, page: 0 };
+
+function pinProgress(wrap) {
+  const r = wrap.getBoundingClientRect();
+  const total = wrap.offsetHeight - window.innerHeight;
+  if (total <= 0) return 0;
+  return clamp(-r.top / total, 0, 1);
+}
+
+function heroProgress() {
+  const h = el.hero.offsetHeight;
+  const range = Math.max(1, h - window.innerHeight);
+  return clamp(window.scrollY / range, 0, 1);
+}
+
+function pageProgress() {
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  return clamp(window.scrollY / max, 0, 1);
+}
+
+function currentScrollY() {
+  return lenis ? lenis.scroll : window.scrollY;
+}
+
+function onScrollUpdate() {
+  const p = pageProgress();
+  el.progress.style.transform = `scaleX(${p})`;
+  lastProgress.page = p;
+  lastProgress.h = heroProgress();
+  lastProgress.b = isFallback() ? 0 : pinProgress(el.bookletPin);
+  lastProgress.s = isFallback() ? 0 : pinProgress(el.specPin);
+  updateLedeWords();
+  const bookletTop = el.booklet.getBoundingClientRect().top;
+  updateEars(!isFallback() && bookletTop <= 1);
+  if (heroField) heroField.wake();
+  if (bookletField) bookletField.wake();
+  need3D = true;
+}
+
+function setupLenis() {
+  if (lenis) {
+    lenis.destroy();
+    lenis = null;
+  }
+  if (isFallback()) {
+    document.documentElement.classList.remove("lenis");
+    onScrollUpdate();
+    need3D = true;
+    return;
+  }
+  lenis = new Lenis({
+    lerp: 0.12,
+    smoothWheel: true,
+    syncTouch: false,
+    wheelMultiplier: 1
+  });
+  lenis.on("scroll", onScrollUpdate);
+  window.__lenis = lenis;
+}
+
+function raf(time) {
+  if (lenis) lenis.raf(time);
+  const smoothing = !!(lenis && (lenis.isScrolling || Math.abs(lenis.velocity) > 0.01));
+  if (need3D || smoothing) {
+    updateChoreography();
+    render3D();
+    need3D = false;
+  }
+  requestAnimationFrame(raf);
+}
+
+document.querySelectorAll('a[href^="#"]').forEach((a) => {
+  a.addEventListener("click", (e) => {
+    const id = a.getAttribute("href").slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    const top = Math.round(window.scrollY + target.getBoundingClientRect().top);
+    // For pinned ranges, scroll to the start of the pin wrap
+    let dest = top;
+    if (id === "booklet") dest = Math.round(window.scrollY + el.bookletPin.getBoundingClientRect().top);
+    if (id === "spec") dest = Math.round(window.scrollY + el.specPin.getBoundingClientRect().top);
+    if (lenis && !isFallback()) lenis.scrollTo(dest, { duration: 1.2 });
+    else window.scrollTo({ top: dest, behavior: "smooth" });
+  });
+});
+
+/* ---------- 3D ---------- */
+let renderer, scene, camera, envMap;
+let discs = [];      // 5 main
+let minis = [];      // 5 copies
+let caseGroup, lidGroup, hubAnchor, letterF3D, fSlotWorld;
+let textures = [];
+let webglOk = false;
+let texturesReady = false;
+let loadError = null;
+const _tmp = new THREE.Vector3();
+const _tmp2 = new THREE.Vector3();
+const _tmp3 = new THREE.Vector3();
+const _tmp4 = new THREE.Vector3();
+const _quat = new THREE.Quaternion();
+const _euler = new THREE.Euler();
+
+function camZ() {
+  return (window.innerHeight / 2) / Math.tan((FOV * DEG) / 2);
+}
+
+function screenToWorld(sx, sy, z = 0) {
+  const cz = camera.position.z;
+  const scale = (cz - z) / cz;
+  return new THREE.Vector3(
+    (sx - window.innerWidth / 2) * scale,
+    (window.innerHeight / 2 - sy) * scale,
+    z
+  );
+}
+
+function setWorldAtScreen(obj, sx, sy, z, worldScalePxPerUnit) {
+  const p = screenToWorld(sx, sy, z);
+  obj.position.copy(p);
+  if (worldScalePxPerUnit != null) {
+    // apparent px size of 1 world unit:
+    const apparent = worldScalePxPerUnit; // we want `worldScalePxPerUnit` px per unit at this z
+    const cz = camera.position.z;
+    const meshScale = apparent * (cz - z) / cz;
+    obj.scale.setScalar(meshScale);
+  }
+}
+
+function roundedRectShape(w, h, r, ox = 0, oy = 0) {
+  const sh = new THREE.Shape();
+  const x = -w / 2 + ox, y = -h / 2 + oy;
+  const rr = Math.min(r, w / 2, h / 2);
+  sh.moveTo(x + rr, y);
+  sh.lineTo(x + w - rr, y);
+  sh.quadraticCurveTo(x + w, y, x + w, y + rr);
+  sh.lineTo(x + w, y + h - rr);
+  sh.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  sh.lineTo(x + rr, y + h);
+  sh.quadraticCurveTo(x, y + h, x, y + h - rr);
+  sh.lineTo(x, y + rr);
+  sh.quadraticCurveTo(x, y, x + rr, y);
+  return sh;
+}
+
+function makePlastic(opts = {}) {
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: opts.color ?? 0xffffff,
+    transmission: opts.transmission ?? 1,
+    ior: opts.ior ?? 1.49,
+    roughness: opts.roughness ?? 0.12,
+    metalness: 0,
+    clearcoat: opts.clearcoat ?? 0.9,
+    clearcoatRoughness: opts.clearcoatRoughness ?? 0.12,
+    thickness: opts.thickness ?? 0.35,
+    transparent: true,
+    opacity: opts.opacity ?? 1,
+    envMapIntensity: opts.envMapIntensity ?? 1.15,
+    side: opts.side ?? THREE.FrontSide
+  });
+  if (opts.attenuationColor != null) mat.attenuationColor = new THREE.Color(opts.attenuationColor);
+  if (opts.attenuationDistance != null) mat.attenuationDistance = opts.attenuationDistance;
+  return mat;
+}
+
+function makePrintMaps(labelTex) {
+  const img = labelTex.image;
+  if (!img || !img.width) {
+    const metalMap = labelTex.clone();
+    metalMap.colorSpace = THREE.NoColorSpace;
+    metalMap.needsUpdate = true;
+    return { metalMap, roughMap: null };
+  }
+  const w = img.width, h = img.height;
+  const src = document.createElement("canvas");
+  src.width = w; src.height = h;
+  const sctx = src.getContext("2d", { willReadFrequently: true });
+  sctx.drawImage(img, 0, 0);
+  const id = sctx.getImageData(0, 0, w, h);
+  const metalC = document.createElement("canvas");
+  metalC.width = w; metalC.height = h;
+  const roughC = document.createElement("canvas");
+  roughC.width = w; roughC.height = h;
+  const mid = metalC.getContext("2d").createImageData(w, h);
+  const rid = roughC.getContext("2d").createImageData(w, h);
+  for (let i = 0; i < id.data.length; i += 4) {
+    const l = (id.data[i] * 0.3 + id.data[i + 1] * 0.59 + id.data[i + 2] * 0.11) / 255;
+    const metal = Math.pow(Math.max(0, Math.min(1, (l - 0.04) / 0.96)), 1.05);
+    const mv = Math.round(metal * 255);
+    mid.data[i] = mid.data[i + 1] = mid.data[i + 2] = mv;
+    mid.data[i + 3] = 255;
+    const rough = 0.28 + (1 - l) * 0.62;
+    const rv = Math.round(rough * 255);
+    rid.data[i] = rid.data[i + 1] = rid.data[i + 2] = rv;
+    rid.data[i + 3] = 255;
+  }
+  metalC.getContext("2d").putImageData(mid, 0, 0);
+  roughC.getContext("2d").putImageData(rid, 0, 0);
+  const metalMap = new THREE.CanvasTexture(metalC);
+  const roughMap = new THREE.CanvasTexture(roughC);
+  metalMap.colorSpace = THREE.NoColorSpace;
+  roughMap.colorSpace = THREE.NoColorSpace;
+  metalMap.anisotropy = labelTex.anisotropy || 1;
+  roughMap.anisotropy = labelTex.anisotropy || 1;
+  metalMap.needsUpdate = true;
+  roughMap.needsUpdate = true;
+  return { metalMap, roughMap };
+}
+
+function makeDisc(labelTex, { neonRing = false } = {}) {
+  const g = new THREE.Group();
+  g.userData.kind = "disc";
+
+  // beveled metallic body — lathe of a thin annulus with a chamfered outer rim
+  // and a short vertical wall around the 0.125 spindle hole
+  const pts = [
+    new THREE.Vector2(0.125, -0.007),
+    new THREE.Vector2(0.125, 0.007),
+    new THREE.Vector2(0.148, 0.009),
+    new THREE.Vector2(0.21, 0.010),
+    new THREE.Vector2(0.96, 0.010),
+    new THREE.Vector2(0.982, 0.007),
+    new THREE.Vector2(0.996, 0.003),
+    new THREE.Vector2(1.0, 0.0),
+    new THREE.Vector2(0.996, -0.003),
+    new THREE.Vector2(0.982, -0.007),
+    new THREE.Vector2(0.96, -0.010),
+    new THREE.Vector2(0.21, -0.010),
+    new THREE.Vector2(0.148, -0.009),
+    new THREE.Vector2(0.125, -0.007)
+  ];
+  const bodyGeo = new THREE.LatheGeometry(pts, 128);
+  const bodyMat = new THREE.MeshPhysicalMaterial({
+    color: 0xb7bec6,
+    metalness: 1,
+    roughness: 0.18,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 1.3
+  });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.rotation.x = Math.PI / 2;
+  g.add(body);
+
+  const labelGeo = new THREE.RingGeometry(0.22, 0.955, 128);
+  const { metalMap, roughMap } = makePrintMaps(labelTex);
+  const labelMat = new THREE.MeshPhysicalMaterial({
+    map: labelTex,
+    metalnessMap: metalMap,
+    roughnessMap: roughMap,
+    metalness: 0.85,
+    roughness: 0.42,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.48,
+    envMapIntensity: 0.8
+  });
+  const label = new THREE.Mesh(labelGeo, labelMat);
+  label.position.z = 0.0112;
+  g.add(label);
+
+  const dataMat = new THREE.MeshPhysicalMaterial({
+    color: 0x6e7a8c,
+    metalness: 1,
+    roughness: 0.08,
+    iridescence: 0.32,
+    iridescenceIOR: 1.35,
+    iridescenceThicknessMinimum: 120,
+    iridescenceThicknessMaximum: 480,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.4,
+    side: THREE.DoubleSide
+  });
+  const data = new THREE.Mesh(new THREE.RingGeometry(0.21, 0.992, 128), dataMat);
+  data.position.z = -0.0112;
+  data.rotation.y = Math.PI;
+  g.add(data);
+
+  // clear polycarbonate hub around the hole
+  const hubMat = makePlastic({ roughness: 0.05, thickness: 0.12, clearcoat: 0.75, transmission: 1 });
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.018, 64), hubMat);
+  hub.rotation.x = Math.PI / 2;
+  g.add(hub);
+
+  // thin clear stacking rings near the hub
+  const ringMat = makePlastic({ roughness: 0.07, thickness: 0.06, opacity: 0.9, transmission: 0.92 });
+  for (const [rad, z] of [[0.28, 0.011], [0.36, 0.0115], [0.28, -0.011], [0.36, -0.0115]]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.007, 8, 80), ringMat);
+    ring.position.z = z;
+    g.add(ring);
+  }
+
+  // slightly darker polycarbonate rim so an edge-on disc reads as a CD, not a pale coin
+  const rimMat = new THREE.MeshPhysicalMaterial({
+    color: 0x5c6168,
+    metalness: 0.85,
+    roughness: 0.28,
+    clearcoat: 0.35,
+    envMapIntensity: 1.1
+  });
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.993, 0.008, 10, 96), rimMat);
+  g.add(rim);
+
+  if (neonRing) {
+    const nm = new THREE.MeshBasicMaterial({ color: 0x00ff1f, toneMapped: false });
+    const nr = new THREE.Mesh(new THREE.TorusGeometry(0.998, 0.0045, 8, 96), nm);
+    g.add(nr);
+  }
+
+  return g;
+}
+
+function extrudeShape(shape, depth, bevel = 0) {
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: bevel > 0,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: bevel > 0 ? 2 : 0,
+    curveSegments: 16
+  });
+  geo.translate(0, 0, -depth / 2);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function frameShape(outerW, outerH, innerW, innerH, rOut, rIn, innerOx = 0, innerOy = 0) {
+  const s = roundedRectShape(outerW, outerH, rOut);
+  s.holes.push(roundedRectShape(innerW, innerH, rIn, innerOx, innerOy));
+  return s;
+}
+
+function makeCase(coverTex, innerTex) {
+  const g = new THREE.Group();
+  const clear = makePlastic({
+    roughness: 0.12,
+    thickness: 0.16,
+    transmission: 1,
+    clearcoat: 0.9,
+    opacity: 1,
+    attenuationColor: 0xe6eef2,
+    attenuationDistance: 2.2
+  });
+  const clearLid = makePlastic({
+    roughness: 0.1,
+    thickness: 0.12,
+    transmission: 1,
+    clearcoat: 0.92,
+    attenuationColor: 0xe6eef2,
+    attenuationDistance: 2.6
+  });
+  const smoky = makePlastic({
+    color: 0x1c1c1e,
+    transmission: 0.42,
+    roughness: 0.16,
+    thickness: 0.18,
+    opacity: 0.94,
+    clearcoat: 0.55,
+    attenuationColor: 0x141416,
+    attenuationDistance: 0.75
+  });
+
+  const rBody = 0.08;
+  const wallT = 0.034;
+  const spineW = 0.17;
+  // Tray shell meets the closed lid rim so the side walls read as one box,
+  // not a lid floating in front of a shorter tray (a ~0.06 unit gap before).
+  const trayDepth = CASE_D * 0.86;
+  const innerOx = (spineW - wallT) * 0.5;
+
+  // clear back plate, slightly inset so the frame reads as a rim
+  const back = new THREE.Mesh(
+    extrudeShape(roundedRectShape(CASE_W - 0.008, CASE_H - 0.008, rBody), 0.02, 0.004),
+    clear
+  );
+  back.position.z = -CASE_D / 2 + 0.01;
+  g.add(back);
+
+  // tray frame: continuous rounded shell with a thicker spine on the left
+  const innerW = CASE_W - spineW - wallT;
+  const innerH = CASE_H - wallT * 2;
+  const frame = new THREE.Mesh(
+    extrudeShape(frameShape(CASE_W, CASE_H, innerW, innerH, rBody, 0.05, innerOx, 0), trayDepth, 0.004),
+    clear
+  );
+  frame.position.z = -CASE_D / 2 + trayDepth / 2;
+  g.add(frame);
+
+  // spine block — full-depth left wall, still clear polycarbonate
+  const spine = new THREE.Mesh(
+    extrudeShape(roundedRectShape(spineW * 0.78, CASE_H - 0.04, 0.03), CASE_D * 0.98, 0.003),
+    clear
+  );
+  spine.position.set(-CASE_W / 2 + spineW * 0.42, 0, 0);
+  g.add(spine);
+
+  // smoky inner tray well, offset toward the spine-free side
+  const trayZ = -CASE_D / 2 + 0.038;
+  const wellW = innerW - 0.028, wellH = innerH - 0.028;
+  const inner = new THREE.Mesh(
+    extrudeShape(roundedRectShape(wellW, wellH, 0.048), 0.034, 0.003),
+    smoky
+  );
+  inner.position.set(innerOx, 0, trayZ);
+  g.add(inner);
+
+  // shallow well step around the disc nest
+  const wellRim = new THREE.Mesh(
+    extrudeShape(frameShape(wellW, wellH, wellW - 0.07, wellH - 0.07, 0.048, 0.038), 0.014, 0.002),
+    smoky
+  );
+  wellRim.position.set(innerOx, 0, trayZ + 0.022);
+  g.add(wellRim);
+
+  // raised hub + ten gripping teeth (CD-tray rosette)
+  hubAnchor = new THREE.Group();
+  hubAnchor.position.set(innerOx, 0, trayZ + 0.052);
+  g.add(hubAnchor);
+  const hubPts = [
+    new THREE.Vector2(0.018, 0.0),
+    new THREE.Vector2(0.118, 0.0),
+    new THREE.Vector2(0.132, 0.008),
+    new THREE.Vector2(0.116, 0.056),
+    new THREE.Vector2(0.046, 0.068),
+    new THREE.Vector2(0.02, 0.05)
+  ];
+  const hubGeo = new THREE.LatheGeometry(hubPts, 48);
+  hubGeo.rotateX(Math.PI / 2);
+  hubAnchor.add(new THREE.Mesh(hubGeo, smoky));
+
+  const toothShape = new THREE.Shape();
+  toothShape.moveTo(-0.011, 0);
+  toothShape.lineTo(0.011, 0);
+  toothShape.lineTo(0.0064, 0.05);
+  toothShape.lineTo(-0.0064, 0.05);
+  toothShape.closePath();
+  const toothGeo = extrudeShape(toothShape, 0.018, 0.0012);
+  for (let i = 0; i < 10; i++) {
+    const tooth = new THREE.Mesh(toothGeo, smoky);
+    const a = (i / 10) * Math.PI * 2;
+    tooth.position.set(Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0.015);
+    tooth.rotation.z = a - Math.PI / 2;
+    tooth.rotation.x = 10 * DEG;
+    hubAnchor.add(tooth);
+  }
+
+  // lid group, hinged on the left
+  lidGroup = new THREE.Group();
+  lidGroup.position.set(-CASE_W / 2 + 0.016, 0, CASE_D / 2 - 0.015);
+  g.add(lidGroup);
+
+  const lidW = CASE_W - 0.026;
+  const lidH = CASE_H - 0.01;
+  const lidPlate = new THREE.Mesh(
+    extrudeShape(roundedRectShape(lidW, lidH, rBody), 0.018, 0.0035),
+    clearLid
+  );
+  lidPlate.position.set(lidW / 2, 0, 0);
+  lidGroup.add(lidPlate);
+
+  // shallow lid rim so the open cover has a visible lip
+  const lidRim = new THREE.Mesh(
+    extrudeShape(frameShape(lidW, lidH, lidW - 0.068, lidH - 0.068, rBody, 0.048), 0.052, 0.0025),
+    clearLid
+  );
+  lidRim.position.set(lidW / 2, 0, -0.024);
+  lidGroup.add(lidRim);
+
+  // square paper booklet inside the lid: art2 outside, art4 inside, with paper thickness
+  // Tight clear margin: a jewel-case booklet under the lid, not a matted print
+  const bookW = lidW * 0.94, bookH = lidH * 0.935, bookThick = 0.022;
+  const paperMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf3f1ea,
+    roughness: 0.78,
+    metalness: 0
+  });
+  const book = new THREE.Mesh(new THREE.BoxGeometry(bookW, bookH, bookThick), paperMat);
+  book.position.set(lidW / 2, 0, 0.01);
+  lidGroup.add(book);
+  const outside = new THREE.Mesh(new THREE.PlaneGeometry(bookW, bookH), new THREE.MeshPhysicalMaterial({
+    map: coverTex, roughness: 0.52, metalness: 0, clearcoat: 0.06, clearcoatRoughness: 0.55
+  }));
+  outside.position.set(lidW / 2, 0, 0.01 + bookThick / 2 + 0.0005);
+  lidGroup.add(outside);
+  const inside = new THREE.Mesh(new THREE.PlaneGeometry(bookW, bookH), new THREE.MeshPhysicalMaterial({
+    map: innerTex, roughness: 0.64, metalness: 0
+  }));
+  inside.position.set(lidW / 2, 0, 0.01 - bookThick / 2 - 0.0005);
+  inside.rotation.y = Math.PI;
+  lidGroup.add(inside);
+
+  // lid tabs on the right edge
+  for (const y of [-0.52, 0.52]) {
+    const tab = new THREE.Mesh(extrudeShape(roundedRectShape(0.055, 0.128, 0.01), 0.018, 0.002), clearLid);
+    tab.position.set(lidW - 0.01, y, -0.016);
+    lidGroup.add(tab);
+  }
+
+  // two hinge pins with clear knuckles
+  const pinMat = new THREE.MeshPhysicalMaterial({ color: 0x8a8a8e, metalness: 0.88, roughness: 0.2, clearcoat: 0.25 });
+  for (const y of [-CASE_H * 0.36, CASE_H * 0.36]) {
+    const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.088, 16), clear);
+    knuckle.position.set(-CASE_W / 2 + 0.016, y, 0);
+    knuckle.rotation.x = Math.PI / 2;
+    g.add(knuckle);
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.155, 16), pinMat);
+    pin.position.set(-CASE_W / 2 + 0.016, y, 0);
+    pin.rotation.x = Math.PI / 2;
+    g.add(pin);
+  }
+
+  g.userData.lid = lidGroup;
+  g.userData.hub = hubAnchor;
+  return g;
+}
+
+function rdpSimplify(pts, eps) {
+  if (pts.length < 3) return pts;
+  const sq = eps * eps;
+  function d2(a, b, p) {
+    const abx = b[0] - a[0], aby = b[1] - a[1];
+    const apx = p[0] - a[0], apy = p[1] - a[1];
+    const ab2 = abx * abx + aby * aby;
+    let t = ab2 ? (apx * abx + apy * aby) / ab2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const x = a[0] + abx * t - p[0], y = a[1] + aby * t - p[1];
+    return x * x + y * y;
+  }
+  function rec(arr) {
+    let maxD = 0, idx = 0;
+    const first = arr[0], last = arr[arr.length - 1];
+    for (let i = 1; i < arr.length - 1; i++) {
+      const d = d2(first, last, arr[i]);
+      if (d > maxD) { maxD = d; idx = i; }
+    }
+    if (maxD > sq) {
+      const left = rec(arr.slice(0, idx + 1));
+      const right = rec(arr.slice(idx));
+      return left.slice(0, -1).concat(right);
+    }
+    return [first, last];
+  }
+  const out = rec(pts);
+  return out.length >= 3 ? out : pts;
+}
+
+function polygonArea(pts) {
+  let a = 0;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
+  return a / 2;
+}
+
+function mooreContour(imageData, threshold = 90) {
+  const w = imageData.width, h = imageData.height, data = imageData.data;
+  const ink = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] >= threshold;
+  let sx = -1, sy = -1;
+  outer: for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (ink(x, y)) { sx = x; sy = y; break outer; }
+    }
+  }
+  if (sx < 0) return [];
+  const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const pts = [];
+  let x = sx, y = sy, dir = 5; // start searching from NW of the first (topmost) pixel
+  const limit = w * h;
+  for (let n = 0; n < limit; n++) {
+    pts.push([x, y]);
+    let found = false;
+    for (let i = 0; i < 8; i++) {
+      const nd = (dir + i) % 8;
+      const nx = x + dirs[nd][0], ny = y + dirs[nd][1];
+      if (ink(nx, ny)) {
+        // next search starts from the direction just before the one we entered
+        dir = (nd + 6) % 8;
+        x = nx; y = ny;
+        found = true;
+        break;
+      }
+    }
+    if (!found) break;
+    if (x === sx && y === sy && n > 8) break;
+  }
+  return pts;
+}
+
+function rasterF(fontPx) {
+  const pad = 64;
+  const canvas = document.createElement("canvas");
+  const mctx = canvas.getContext("2d");
+  const font = '400 ' + fontPx + 'px "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif';
+  mctx.font = font;
+  const metrics = mctx.measureText("F");
+  const left = metrics.actualBoundingBoxLeft || 0;
+  const right = metrics.actualBoundingBoxRight || metrics.width;
+  const asc = metrics.actualBoundingBoxAscent || fontPx * 0.72;
+  const des = metrics.actualBoundingBoxDescent || 0;
+  const width = Math.ceil(Math.abs(left) + Math.abs(right)) + pad * 2;
+  const height = Math.ceil(asc + des) + pad * 2;
+  canvas.width = Math.max(64, width);
+  canvas.height = Math.max(64, height);
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = font;
+  ctx.fillStyle = "#fff";
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  const originX = pad + Math.max(0, left);
+  const originY = pad + asc;
+  ctx.fillText("F", originX, originY);
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = img.data;
+  let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0, count = 0;
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      if (data[(y * canvas.width + x) * 4 + 3] > 80) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        count++;
+      }
+    }
+  }
+  return { img, data, w: canvas.width, h: canvas.height, minX, minY, maxX, maxY, count, originX, originY };
+}
+
+function shapeFromLocalPts(pts) {
+  const sh = new THREE.Shape();
+  sh.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
+  sh.closePath();
+  return sh;
+}
+
+function stadiumPath(cx, cy, hw, hh, r) {
+  const path = new THREE.Path();
+  const rr = Math.min(r, hw, hh);
+  const x0 = cx - hw, y0 = cy - hh, x1 = cx + hw, y1 = cy + hh;
+  path.moveTo(x0 + rr, y0);
+  path.lineTo(x1 - rr, y0);
+  path.quadraticCurveTo(x1, y0, x1, y0 + rr);
+  path.lineTo(x1, y1 - rr);
+  path.quadraticCurveTo(x1, y1, x1 - rr, y1);
+  path.lineTo(x0 + rr, y1);
+  path.quadraticCurveTo(x0, y1, x0, y1 - rr);
+  path.lineTo(x0, y0 + rr);
+  path.quadraticCurveTo(x0, y0, x0 + rr, y0);
+  path.closePath();
+  return path;
+}
+
+function addStemSlot(shape, toLocal, stemL, stemR, minY, maxY, tightH) {
+  if (!(stemR > stemL)) return null;
+  const loc = toLocal((stemL + stemR) / 2, (minY + maxY) / 2 + tightH * 0.04);
+  const slotW = Math.max(0.028, ((stemR - stemL) / tightH) * 0.22);
+  const slotH = 0.36;
+  const hw = slotW / 2, hh = slotH / 2;
+  const hole = stadiumPath(loc[0], loc[1], hw, hh, Math.min(hw * 0.95, 0.018));
+  shape.holes.push(hole);
+  // Entrance is the left outline of the stem, not the hole: the hole sits inside
+  // the stem, so a disc aimed at the hole is already occluded by the front face.
+  const enter = toLocal(stemL, (minY + maxY) / 2 + tightH * 0.04);
+  const enterX = enter[0];
+  return {
+    slotLocal: new THREE.Vector3(enterX, loc[1], 0),
+    slotCenter: new THREE.Vector3(loc[0], loc[1], 0),
+    slotInside: new THREE.Vector3(loc[0], loc[1], 0),
+    clipLocal: new THREE.Plane(new THREE.Vector3(-1, 0, 0), enterX),
+    slotW,
+    slotH
+  };
+}
+
+function finishFGroup(shape, slotInfo, source, pointCount) {
+  const depth = 0.18;
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.007,
+    bevelSize: 0.006,
+    bevelSegments: 3,
+    curveSegments: 24,
+    steps: 2
+  });
+  geo.translate(0, 0, -depth / 2);
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x0d0d0d,
+    metalness: 0,
+    roughness: 0.38,
+    side: THREE.DoubleSide
+  });
+  const group = new THREE.Group();
+  group.add(new THREE.Mesh(geo, mat));
+
+  const info = (slotInfo && slotInfo.slotLocal) ? slotInfo : {
+    slotLocal: slotInfo instanceof THREE.Vector3 ? slotInfo : new THREE.Vector3(0, 0, 0),
+    slotCenter: slotInfo instanceof THREE.Vector3 ? slotInfo.clone() : new THREE.Vector3(0, 0, 0),
+    slotInside: slotInfo instanceof THREE.Vector3 ? slotInfo.clone() : new THREE.Vector3(0, 0, 0),
+    clipLocal: null,
+    slotW: 0.04,
+    slotH: 0.34
+  };
+
+  // thin inner liner so the through-slot reads as a carved cavity with depth
+  if (info.slotCenter && info.slotW) {
+    const linerMat = new THREE.MeshStandardMaterial({
+      color: 0x101010,
+      metalness: 0,
+      roughness: 0.48,
+      side: THREE.DoubleSide
+    });
+    const hw = info.slotW / 2, hh = info.slotH / 2;
+    const wall = 0.008;
+    const zDepth = depth - 0.008;
+    const cx = info.slotCenter.x, cy = info.slotCenter.y;
+    const walls = [
+      { w: info.slotW + wall * 2, h: wall, x: cx, y: cy + hh + wall * 0.45 },
+      { w: info.slotW + wall * 2, h: wall, x: cx, y: cy - hh - wall * 0.45 },
+      { w: wall, h: info.slotH, x: cx - hw - wall * 0.45, y: cy },
+      { w: wall, h: info.slotH, x: cx + hw + wall * 0.45, y: cy }
+    ];
+    for (const w of walls) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w.w, w.h, zDepth), linerMat);
+      m.position.set(w.x, w.y, 0);
+      group.add(m);
+    }
+  }
+
+  group.userData.slotLocal = info.slotLocal;
+  group.userData.slotCenter = info.slotCenter || info.slotLocal;
+  group.userData.slotInside = info.slotInside || info.slotCenter || info.slotLocal;
+  group.userData.clipLocal = info.clipLocal;
+  group.userData.source = source;
+  group.userData.letterPoints = pointCount || 0;
+  group.userData.localHeight = 1;
+  return group;
+}
+
+function measureBricolageF(rast) {
+  const { data, w, minX, minY, maxX, maxY } = rast;
+  const tightH = maxY - minY, tightW = maxX - minX;
+  if (tightH < 8 || tightW < 8) return null;
+  const inkRow = (y, xa, xb) => {
+    let l = xb + 1, r = xa - 1;
+    for (let x = xa; x <= xb; x++) {
+      if (data[(y * w + x) * 4 + 3] > 80) { if (x < l) l = x; if (x > r) r = x; }
+    }
+    return r >= l ? [l, r] : null;
+  };
+  const top = inkRow(minY + Math.round(tightH * 0.06), minX, maxX);
+  const low = inkRow(minY + Math.round(tightH * 0.82), minX, maxX);
+  if (!top || !low) return null;
+  const stemL = low[0], stemR = low[1];
+  const topW = top[1] - top[0];
+  let topH = 1;
+  for (let y = minY; y <= maxY; y++) {
+    const run = inkRow(y, minX, maxX);
+    if (run && (run[1] - run[0]) > (stemR - stemL) * 1.6) topH = y - minY + 1;
+    else if (y > minY + tightH * 0.12) break;
+  }
+  // mid arm: a later band that again extends well past the stem
+  let midTop = null, midBot = null, midR = stemR;
+  for (let y = minY + topH + 2; y <= minY + tightH * 0.7; y++) {
+    const run = inkRow(y, minX, maxX);
+    const wide = run && (run[1] - run[0]) > (stemR - stemL) * 1.45;
+    if (wide) {
+      if (midTop == null) midTop = y;
+      midBot = y;
+      midR = Math.max(midR, run[1]);
+    } else if (midTop != null && y > midTop + 4) break;
+  }
+  if (midTop == null) {
+    midTop = minY + Math.round(tightH * 0.42);
+    midBot = midTop + Math.round(tightH * 0.14);
+    midR = stemL + Math.round(tightW * 0.68);
+  }
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const toLocal = (x, y) => [(x - cx) / tightH, -(y - cy) / tightH];
+  const pts = [
+    toLocal(stemL, maxY),
+    toLocal(stemR, maxY),
+    toLocal(stemR, midBot),
+    toLocal(midR, midBot),
+    toLocal(midR, midTop),
+    toLocal(stemR, midTop),
+    toLocal(stemR, minY + topH),
+    toLocal(top[1], minY + topH),
+    toLocal(top[1], minY),
+    toLocal(top[0], minY),
+    toLocal(stemL, minY)
+  ];
+  if (polygonArea(pts) < 0) pts.reverse();
+  const shape = shapeFromLocalPts(pts);
+  const slotInfo = addStemSlot(shape, toLocal, stemL, stemR, minY, maxY, tightH);
+  return finishFGroup(shape, slotInfo, "measured-bricolage", pts.length);
+}
+
+function smoothLoop(pts, passes) {
+  let a = pts.map((p) => [p[0], p[1]]);
+  for (let n = 0; n < passes; n++) {
+    const len = a.length, out = new Array(len);
+    for (let i = 0; i < len; i++) {
+      const prev = a[(i + len - 1) % len], cur = a[i], next = a[(i + 1) % len];
+      out[i] = [(prev[0] + cur[0] * 2 + next[0]) * 0.25, (prev[1] + cur[1] * 2 + next[1]) * 0.25];
+    }
+    a = out;
+  }
+  return a;
+}
+
+function traceBricolageF() {
+  const rast = rasterF(2000);
+  if (rast.count < 80 || rast.maxX <= rast.minX) {
+    if (window.__BOXSET__) window.__BOXSET__.letterTrace = "empty-raster " + rast.count;
+    return null;
+  }
+  const { img, data, w, minX, minY, maxX, maxY } = rast;
+  const tightH = maxY - minY;
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const toLocal = (x, y) => [(x - cx) / tightH, -(y - cy) / tightH];
+
+  let raw = mooreContour(img, 90);
+  if (raw.length < 24) raw = mooreContour(img, 40);
+  if (raw.length >= 24) {
+    const smoothed = smoothLoop(raw, 2);
+    const simple = rdpSimplify(smoothed, 0.85);
+    if (simple.length >= 8) {
+      let pts = simple.map((p) => toLocal(p[0], p[1]));
+      if (polygonArea(pts) < 0) pts = pts.slice().reverse();
+      const shape = shapeFromLocalPts(pts);
+      const midY = Math.round((minY + maxY) * 0.5 + tightH * 0.18);
+      let stemL = maxX, stemR = minX;
+      for (let x = minX; x <= maxX; x++) {
+        if (data[(midY * w + x) * 4 + 3] > 80) {
+          if (x < stemL) stemL = x;
+          if (x > stemR) stemR = x;
+        }
+      }
+      const slotInfo = addStemSlot(shape, toLocal, stemL, stemR, minY, maxY, tightH);
+      try {
+        const g = finishFGroup(shape, slotInfo, "traced-bricolage", simple.length);
+        if (window.__BOXSET__) window.__BOXSET__.letterTrace = "traced pts=" + simple.length;
+        return g;
+      } catch (err) {
+        if (window.__BOXSET__) window.__BOXSET__.letterTrace = "extrude-failed " + err;
+      }
+    }
+  }
+  const measured = measureBricolageF(rast);
+  if (measured) {
+    if (window.__BOXSET__) window.__BOXSET__.letterTrace = (window.__BOXSET__.letterTrace || "") + " measured-fallback";
+    return measured;
+  }
+  if (window.__BOXSET__) window.__BOXSET__.letterTrace = "trace-and-measure-failed raw=" + raw.length;
+  return null;
+}
+
+function makeConstructedF() {
+  const s = new THREE.Shape();
+  const stemX = -0.28;
+  const stemW = 0.165;
+  const top = 0.5;
+  const bot = -0.5;
+  const topH = 0.155;
+  const midY = 0.05;
+  const midH = 0.13;
+  const topW = 0.62;
+  const midW = 0.40;
+  s.moveTo(stemX, bot);
+  s.lineTo(stemX + stemW, bot);
+  s.lineTo(stemX + stemW, midY - midH / 2);
+  s.lineTo(stemX + midW, midY - midH / 2);
+  s.lineTo(stemX + midW, midY + midH / 2);
+  s.lineTo(stemX + stemW, midY + midH / 2);
+  s.lineTo(stemX + stemW, top - topH);
+  s.lineTo(stemX + topW, top - topH);
+  s.lineTo(stemX + topW, top);
+  s.lineTo(stemX, top);
+  s.closePath();
+  const sx = stemX + stemW * 0.5, sy = -0.02, sw = 0.04, sh = 0.36;
+  const hole = stadiumPath(sx, sy, sw / 2, sh / 2, Math.min(sw * 0.45, 0.016));
+  s.holes.push(hole);
+  const slotInfo = {
+    slotLocal: new THREE.Vector3(stemX, sy, 0),
+    slotCenter: new THREE.Vector3(sx, sy, 0),
+    slotInside: new THREE.Vector3(sx, sy, 0),
+    clipLocal: new THREE.Plane(new THREE.Vector3(-1, 0, 0), stemX),
+    slotW: sw,
+    slotH: sh
+  };
+  return finishFGroup(s, slotInfo, "constructed", 11);
+}
+
+async function makeLetterF() {
+  try {
+    if (document.fonts) await document.fonts.ready;
+    const traced = traceBricolageF();
+    if (traced) return traced;
+  } catch (err) {
+    if (window.__BOXSET__) window.__BOXSET__.letterTrace = String(err && err.stack || err);
+    console.warn("Bricolage F trace failed, using constructed stand-in", err);
+  }
+  return makeConstructedF();
+}
+
+function assertCompleteOfficialPng(buf, expectedLen) {
+  const u8 = new Uint8Array(buf);
+  if (expectedLen && u8.byteLength !== expectedLen) {
+    throw new Error("truncated " + u8.byteLength + "/" + expectedLen);
+  }
+  if (u8.byteLength < 33) throw new Error("truncated too small " + u8.byteLength);
+  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  for (let i = 0; i < 8; i++) if (u8[i] !== sig[i]) throw new Error("not png");
+  const iend = [0, 0, 0, 0, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82];
+  const n = u8.byteLength;
+  for (let i = 0; i < 12; i++) if (u8[n - 12 + i] !== iend[i]) throw new Error("truncated no IEND");
+  const w = (u8[16] << 24) | (u8[17] << 16) | (u8[18] << 8) | u8[19];
+  const h = (u8[20] << 24) | (u8[21] << 16) | (u8[22] << 8) | u8[23];
+  if (w !== 1254 || h !== 1254) throw new Error("unexpected size " + w + "x" + h);
+  return { w, h };
+}
+
+async function loadOneTexture(url, maxAniso, attempts = 6) {
+  let lastErr = "unknown";
+  for (let n = 0; n < attempts; n++) {
+    try {
+      const res = await fetch(url, { mode: "cors", cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const expected = Number(res.headers.get("content-length")) || 0;
+      const buf = await res.arrayBuffer();
+      const ihdr = assertCompleteOfficialPng(buf, expected);
+      const bitmap = await createImageBitmap(new Blob([buf], { type: "image/png" }));
+      if (bitmap.width !== 1254 || bitmap.height !== 1254) {
+        throw new Error("decoded size " + bitmap.width + "x" + bitmap.height);
+      }
+      const tex = new THREE.Texture(bitmap);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+      tex.needsUpdate = true;
+      tex.userData.src = url;
+      return { tex, w: bitmap.width, h: bitmap.height, bytes: buf.byteLength, ihdr };
+    } catch (err) {
+      lastErr = String(err && err.message ? err.message : err);
+      await new Promise((r) => setTimeout(r, 500 * (n + 1)));
+    }
+  }
+  throw new Error("Texture failed: " + url + " (" + lastErr + ")");
+}
+
+async function loadTextures() {
+  const statuses = [];
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const txs = [];
+  try {
+    for (let i = 0; i < TEX_URLS.length; i++) {
+      const url = TEX_URLS[i];
+      const { tex, w, h } = await loadOneTexture(url, maxAniso);
+      txs[i] = tex;
+      statuses[i] = { url, ok: true, w, h };
+      window.__BOXSET__.textureStatus = statuses.slice();
+    }
+    textures = txs;
+    window.__BOXSET__.textureStatus = statuses;
+    texturesReady = true;
+    return txs;
+  } catch (e) {
+    loadError = e.message;
+    window.__BOXSET__.textureStatus = statuses;
+    window.__BOXSET__.loadError = loadError;
+    throw e;
+  }
+}
+
+function makeStudioEnv() {
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x2a2a2c);
+  const panels = [
+    { pos: [0, 6, 0], rot: [-Math.PI / 2, 0, 0], color: 0xffffff, size: [10, 10] },
+    { pos: [-6, 1, 0], rot: [0, Math.PI / 2, 0], color: 0xe8eeff, size: [10, 10] },
+    { pos: [6, 1, 0], rot: [0, -Math.PI / 2, 0], color: 0xfff1e0, size: [10, 10] },
+    { pos: [0, 1, -6], rot: [0, 0, 0], color: 0xf7f7f7, size: [10, 10] }
+  ];
+  for (const p of panels) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(p.size[0], p.size[1]),
+      new THREE.MeshBasicMaterial({ color: p.color })
+    );
+    m.position.set(...p.pos);
+    m.rotation.set(...p.rot);
+    envScene.add(m);
+  }
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  envMap = pmrem.fromScene(envScene, 0.02, 0.1, 40).texture;
+  scene.environment = envMap;
+  pmrem.dispose();
+}
+
+function setupLights() {
+  const dir = new THREE.DirectionalLight(0xffffff, 1.5);
+  dir.position.set(-0.6, 0.85, 1).multiplyScalar(5);
+  scene.add(dir);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x444450, 0.55);
+  scene.add(hemi);
+}
+
+function resizeRenderer() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+  renderer.setSize(w, h, true);
+  camera.aspect = w / h;
+  camera.fov = FOV;
+  camera.near = 0.1;
+  camera.far = Math.max(4000, camZ() * 8);
+  camera.position.set(0, 0, camZ());
+  camera.lookAt(0, 0, 0);
+  camera.updateProjectionMatrix();
+  need3D = true;
+}
+
+function render3D() {
+  if (!webglOk) return;
+  renderer.render(scene, camera);
+}
+
+function rectCenter(node) {
+  const r = node.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r };
+}
+
+function setLidOpen(rad) {
+  // 0 = closed (cover facing +Z). Negative Y rotation opens like a book to the left.
+  lidGroup.rotation.set(0, -rad, 0);
+}
+
+function placeObject(obj, sx, sy, z, unitPx) {
+  const p = screenToWorld(sx, sy, z);
+  obj.position.copy(p);
+  const cz = camera.position.z;
+  obj.scale.setScalar(unitPx * (cz - z) / cz);
+}
+
+function hideAllDiscs(arr, hidden) {
+  arr.forEach((d) => { d.visible = !hidden; });
+}
+
+const heroXs = [0.16, 0.36, 0.56, 0.78, 1.00];
+const heroDepth = [1.02, 1.3775, 1.735, 2.0925, 2.45];
+const discEnds = [0.51, 0.565, 0.625, 0.685, 0.745];
+const discDurs = 0.18;
+const specStarts = [0.01, 0.17, 0.33, 0.49, 0.65];
+const specLen = 0.35;
+const _qId = new THREE.Quaternion();
+const _qTmp = new THREE.Quaternion();
+const _eTmp = new THREE.Euler();
+
+function scatterPose(i, w, h) {
+  const apparentDia = 300 * heroDepth[i];
+  const unitPx = apparentDia / 2; // radius 1 → diameter 2 * scale
+  const z = camZ() * (1 - 1 / heroDepth[i]);
+  const sx = w * heroXs[i];
+  const sy = h - apparentDia * 0.38;
+  const pos = screenToWorld(sx, sy, z);
+  const euler = new THREE.Euler(12 * DEG, -12 * DEG, -10 * DEG);
+  return { pos, euler, unitPx, z, sx, sy };
+}
+
+function attachToHub(disc, index) {
+  if (disc.parent !== hubAnchor) hubAnchor.attach(disc);
+  disc.position.set(0, 0, 0.02 + index * DISC_STACK);
+  disc.rotation.set(0, 0, 0);
+  disc.quaternion.identity();
+  disc.scale.setScalar(1);
+  setDiscClip(disc, null);
+}
+
+function detachToScene(disc) {
+  if (disc.parent !== scene) scene.attach(disc);
+}
+
+function dockSize(cta, w) {
+  return Math.min(180, Math.max(72, Math.min(cta.h * 1.85, w * 0.22)));
+}
+
+function setCtaDock(widthPx, on) {
+  const open = !!(on && widthPx > 1 && !isFallback());
+  const dw = open ? Math.round(widthPx + 22) : 0;
+  el.cta.style.setProperty("--dock-w", dw + "px");
+  el.cta.style.setProperty("--dock-cx", "50%");
+  el.cta.classList.toggle("is-docked", open);
+}
+
+function localToScreen(local, w, h) {
+  letterF3D.updateWorldMatrix(true, false);
+  const wp = local.clone();
+  letterF3D.localToWorld(wp);
+  const cz = camera.position.z;
+  const sc = cz / (cz - wp.z);
+  return { x: wp.x * sc + w / 2, y: h / 2 - wp.y * sc };
+}
+
+function fSlotScreen(w, h, fallbackRect, key, fx, fy) {
+  const local = letterF3D && letterF3D.visible && letterF3D.userData[key || "slotLocal"];
+  if (local) return localToScreen(local, w, h);
+  const fr = fallbackRect;
+  return { x: fr.left + fr.width * (fx ?? 0.18), y: fr.top + fr.height * (fy ?? 0.52) };
+}
+
+function setDiscClip(disc, plane) {
+  const planes = plane ? [plane] : [];
+  disc.traverse((obj) => {
+    if (!obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const m of mats) m.clippingPlanes = planes;
+  });
+}
+
+function worldClipFromLetter() {
+  const local = letterF3D && letterF3D.userData && letterF3D.userData.clipLocal;
+  if (!local) return null;
+  letterF3D.updateWorldMatrix(true, false);
+  return local.clone().applyMatrix4(letterF3D.matrixWorld);
+}
+
+function updateChoreography() {
+  if (!webglOk || !caseGroup) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const fallback = isFallback();
+  const H = lastProgress.h;
+  const B = lastProgress.b;
+  const S = lastProgress.s;
+
+  // 3D F visibility
+  const showF3D = !fallback && S > 0 && el.spec.getBoundingClientRect().top <= 2;
+  letterF3D.visible = showF3D;
+  el.letterF.classList.toggle("is-hidden", showF3D);
+  if (showF3D) {
+    const fr = el.letterF.getBoundingClientRect();
+    let cx = fr.left + fr.width * 0.5, cy = fr.top + fr.height * 0.5, unitPx = fr.height;
+    const tn = el.letterF.firstChild;
+    if (tn && document.createRange) {
+      const rg = document.createRange();
+      rg.selectNodeContents(el.letterF);
+      const gr = rg.getBoundingClientRect();
+      if (gr.width > 2 && gr.height > 2) {
+        cx = gr.left + gr.width / 2;
+        cy = gr.top + gr.height / 2;
+        unitPx = gr.height;
+      }
+    }
+    placeObject(letterF3D, cx, cy, 0, unitPx);
+    letterF3D.rotation.set(0, 0, 0);
+  }
+
+  if (fallback) {
+    // static hero scatter, scrolls away with the page
+    const heroR = el.hero.getBoundingClientRect();
+    discs.forEach((d, i) => {
+      detachToScene(d);
+      setDiscClip(d, null);
+      d.visible = true;
+      const pose = scatterPose(i, w, h);
+      // offset by hero top so they leave with the hero
+      const sy = pose.sy + heroR.top;
+      const p = screenToWorld(pose.sx, sy, pose.z);
+      d.position.copy(p);
+      const cz = camera.position.z;
+      d.scale.setScalar(pose.unitPx * (cz - pose.z) / cz);
+      d.rotation.copy(pose.euler);
+    });
+    caseGroup.visible = false;
+    setCtaDock(0, false);
+    // mini discs sit in cells
+    minis.forEach((m, i) => {
+      m.visible = true;
+      const slot = document.querySelector(`.disc-slot[data-slot="${i}"]`);
+      if (!slot) return;
+      const r = rectCenter(slot);
+      const unitPx = clamp(r.w, 42, 64) / 2;
+      placeObject(m, r.x, r.y, 0, unitPx);
+      m.rotation.set(8 * DEG, -10 * DEG, -6 * DEG);
+    });
+    return;
+  }
+
+  caseGroup.visible = true;
+
+  // ----- HERO + ABOUT + BOOKLET + SPEC pose for the case and main discs -----
+  // Determine which "act" we are in.
+  const aboutTop = el.about.getBoundingClientRect().top;
+  const bookletTop = el.bookletPin.getBoundingClientRect().top;
+  const specTop = el.specPin.getBoundingClientRect().top;
+
+  // Mini discs: fly in as the row approaches, then track cells
+  const row = el.discRow.getBoundingClientRect();
+  const flyStart = h + 80;
+  const flyEnd = h * 0.62;
+  const miniT = smootherstep(clamp((flyStart - row.top) / Math.max(1, flyStart - flyEnd), 0, 1));
+  // centre first (i=2), then 1 & 3, then 0 & 4
+  const miniDelay = [0.45, 0.22, 0, 0.22, 0.45];
+  minis.forEach((m, i) => {
+    const local = clamp((miniT - miniDelay[i]) / (1 - miniDelay[i]), 0, 1);
+    const t = smootherstep(local);
+    const slot = document.querySelector(`.disc-slot[data-slot="${i}"]`);
+    const r = slot ? rectCenter(slot) : { x: w / 2, y: h / 2, w: 56 };
+    const landPx = clamp(r.w, 42, 64) / 2;
+    const startPx = 112 / 2;
+    const sx0 = w * 0.5, sy0 = h + 80;
+    const sx = lerp(sx0, r.x, t);
+    const sy = lerp(sy0, r.y, t);
+    const unit = lerp(startPx, landPx, t);
+    placeObject(m, sx, sy, 0, unit);
+    const tumble = (1 - t) * 220 * DEG;
+    m.rotation.set(8 * DEG + tumble * 0.4, -10 * DEG + tumble * 0.7, -6 * DEG + tumble * 0.2);
+    m.visible = t > 0.001 && row.bottom > -40;
+  });
+
+  // Main case / discs
+  // Default: hide main discs until we position them
+  const OPEN = 175 * DEG;
+  const OPEN_B = 171 * DEG;
+
+  if (H < 1 && aboutTop > h * 0.15) {
+    // Still in hero act (or just leaving). Case + discs choreography by H.
+    // h=0 case below viewport, right
+    const caseStart = { sx: w * 0.78, sy: h + 280, unit: 210 / CASE_W, z: 0 };
+    const caseMid = { sx: w * 0.65, sy: h * 0.52, unit: Math.min(360, w * 0.28) / CASE_W, z: 0 };
+    const cta = rectCenter(el.cta);
+    const dockW = dockSize(cta, w);
+    const caseDock = { sx: cta.x, sy: cta.y, unit: dockW / CASE_W, z: 0 };
+
+    let csx, csy, cunit, cz = 0;
+    let rx = 0, ry = 0, rz = 0;
+    let lid = OPEN;
+
+    if (H <= 0) {
+      csx = caseStart.sx; csy = caseStart.sy; cunit = caseStart.unit;
+    } else if (H < 0.3) {
+      const t = rangeT(H, 0, 0.3);
+      csx = lerp(caseStart.sx, caseMid.sx, t);
+      csy = lerp(caseStart.sy, caseMid.sy, t);
+      cunit = lerp(caseStart.unit, caseMid.unit, t);
+      // rock up to 20 / 34 / 12
+      rx = 20 * DEG * t;
+      ry = 34 * DEG * t;
+      rz = 12 * DEG * t;
+    } else if (H < 0.82) {
+      const tHold = rangeT(H, 0.3, 0.755);
+      csx = caseMid.sx; csy = caseMid.sy; cunit = caseMid.unit;
+      rx = 20 * DEG; ry = 34 * DEG; rz = 12 * DEG;
+      if (H >= 0.755) {
+        const tc = rangeT(H, 0.755, 0.835);
+        lid = lerp(OPEN, 0, tc);
+      }
+    } else {
+      const t = rangeT(H, 0.82, 1);
+      csx = lerp(caseMid.sx, caseDock.sx, t);
+      csy = lerp(caseMid.sy, caseDock.sy, t);
+      cunit = lerp(caseMid.unit, caseDock.unit, t);
+      // Face the camera (cover readable) but keep enough tilt that the
+      // 0.42-unit, five-disc thickness and left spine read as a box, not a frame.
+      rx = lerp(20 * DEG, 10 * DEG, t);
+      ry = lerp(34 * DEG, -12 * DEG, t);
+      rz = lerp(12 * DEG, 0, t);
+      lid = H >= 0.835 ? 0 : lerp(OPEN, 0, rangeT(H, 0.755, 0.835));
+    }
+    placeObject(caseGroup, csx, csy, cz, cunit);
+    caseGroup.rotation.set(rx, ry, rz);
+    setLidOpen(lid);
+    caseGroup.visible = csy < h + 400;
+    const dockOpen = rangeT(H, 0.82, 1);
+    setCtaDock(dockW * dockOpen, dockOpen > 0.04);
+
+    discs.forEach((d, i) => {
+      const end = discEnds[i];
+      const start = end - discDurs;
+      if (H <= start) {
+        detachToScene(d);
+        d.visible = true;
+        const pose = scatterPose(i, w, h);
+        d.position.copy(pose.pos);
+        const sc = pose.unitPx * (camera.position.z - pose.z) / camera.position.z;
+        d.scale.setScalar(sc);
+        d.rotation.copy(pose.euler);
+      } else if (H >= end) {
+        attachToHub(d, i);
+        d.visible = true;
+      } else {
+        detachToScene(d);
+        d.visible = true;
+        const t = rangeT(H, start, end);
+        const pose = scatterPose(i, w, h);
+        // hub world position as landing target
+        hubAnchor.updateWorldMatrix(true, false);
+        const land = new THREE.Vector3(0, 0, 0.02 + i * DISC_STACK);
+        hubAnchor.localToWorld(land);
+        // cubic arc: lift then drop. Control points rise above.
+        const p0 = pose.pos;
+        const p3 = land;
+        const lift = Math.min(h * 0.28, 260);
+        const p1 = new THREE.Vector3(lerp(p0.x, p3.x, 0.3), p0.y + lift, lerp(p0.z, p3.z, 0.3));
+        const p2 = new THREE.Vector3(lerp(p0.x, p3.x, 0.7), p3.y + lift * 0.45, lerp(p0.z, p3.z, 0.7));
+        bezierV3(p0, p1, p2, p3, t, d.position);
+        // scale toward case unit (disc radius 1 at case scale)
+        const sc0 = pose.unitPx * (camera.position.z - pose.z) / camera.position.z;
+        const sc1 = caseGroup.scale.x;
+        d.scale.setScalar(lerp(sc0, sc1, t));
+        // flip 180° mid-flight to show mirror side, land label-up in the case (total 180 then settle)
+        const flip = 180 * DEG * Math.sin(t * Math.PI); // show back at mid, return label-up
+        d.rotation.set(
+          lerp(pose.euler.x, 0, t) + flip,
+          lerp(pose.euler.y, 0, t),
+          lerp(pose.euler.z, 0, t)
+        );
+      }
+    });
+  } else if (specTop < h && S > 0) {
+    // SPEC act — case off; discs feed into F
+    caseGroup.visible = false;
+    setCtaDock(0, false);
+    const fr = el.letterF.getBoundingClientRect();
+    const entrance = fSlotScreen(w, h, fr, "slotLocal", 0.16, 0.52);
+    const inside = fSlotScreen(w, h, fr, "slotInside", 0.22, 0.52);
+    const baseUnit = Math.min(w, h) * 0.12; // radius in px at 1× (diameter ~24% of min)
+    const clipPlane = worldClipFromLetter();
+    discs.forEach((d, i) => {
+      detachToScene(d);
+      const a = specStarts[i];
+      const t = rangeT(S, a, a + specLen);
+      if (S < a) {
+        d.visible = false;
+        setDiscClip(d, null);
+        return;
+      }
+      d.visible = true;
+      // path: lower left → across swelling 1.65× label-up → shrink 0.65×,
+      // turn edge-on (vertical) and slide into the carved stem slot
+      const p0 = screenToWorld(-80, h + 40, 0);
+      const p1 = screenToWorld(w * 0.28, h * 0.62, 0);
+      const p2 = screenToWorld(w * 0.50, h * 0.44, 0);
+      const pEnt = screenToWorld(entrance.x, entrance.y, 0);
+      const pIn = screenToWorld(inside.x, inside.y, 0);
+      let scaleMul;
+      if (t < 0.70) {
+        bezierV3(p0, p1, p2, pEnt, t / 0.70, d.position);
+        if (t < 0.45) scaleMul = lerp(0.7, 1.65, smootherstep(t / 0.45));
+        else scaleMul = lerp(1.65, 0.65, smootherstep((t - 0.45) / 0.25));
+        setDiscClip(d, null);
+      } else {
+        const u = smootherstep((t - 0.70) / 0.30);
+        d.position.lerpVectors(pEnt, pIn, u);
+        scaleMul = 0.65;
+        // let the F mesh occlude the disc as it meets the stem; clip only once
+        // the disc is mostly inside so it does not sit in the green through-slot
+        setDiscClip(d, clipPlane);
+      }
+      d.scale.setScalar(baseUnit * scaleMul);
+      // Nearly edge-on (74°) so the vertical disc still reads as a thin ellipse
+      // feeding the stem slot; a true 90° is a 1px rim at this scale.
+      const edge = clamp((t - 0.48) / 0.18, 0, 1);
+      d.rotation.set(0, smootherstep(edge) * 74 * DEG, 0);
+      if (t >= 1) {
+        d.visible = false;
+        setDiscClip(d, null);
+      }
+    });
+  } else {
+    // BETWEEN hero dock and spec: case follows the CTA until it leaves, then
+    // booklet act takes over when B > 0 or booklet is approaching.
+    const cta = rectCenter(el.cta);
+    const dockW = dockSize(cta, w);
+    const dockSy = cta.y;
+    const bookletApproaching = bookletTop < h * 1.15;
+
+    if (bookletApproaching || B > 0) {
+      const sizeOpen = Math.min(340, w * 0.235, h * 0.35);
+      const sizeSettle = sizeOpen * 0.82;
+      let unit, sx, sy, rx, ry, rz, lid;
+      if (B <= 0) {
+        // rise from below just as pin begins
+        const t = rangeT(1 - bookletTop / h, 0, 1);
+        unit = sizeOpen / CASE_W;
+        sx = w * 0.42;
+        sy = lerp(h + 260, h * 0.58, t);
+        rx = 16 * DEG; ry = 0; rz = 0;
+        lid = 0;
+        // if we haven't reached the pin yet, still animate the rise using viewport
+      }
+      if (B > 0 && B <= 0.2) {
+        const t = rangeT(B, 0, 0.2);
+        unit = sizeOpen / CASE_W;
+        sx = w * 0.42;
+        sy = lerp(h + 200, h * 0.58, t);
+        rx = 16 * DEG; ry = 0; rz = 0;
+        lid = 0;
+      } else if (B > 0.2 && B < 0.6) {
+        const t = rangeT(B, 0.18, 0.6);
+        unit = sizeOpen / CASE_W;
+        sx = w * 0.42;
+        sy = h * 0.58;
+        rx = 16 * DEG + Math.sin(t * Math.PI * 2) * 6 * DEG;
+        ry = t * Math.PI * 2;
+        rz = Math.sin(t * Math.PI * 2 * 1.3) * 5 * DEG;
+        lid = 0;
+      } else if (B >= 0.6) {
+        const t = rangeT(B, 0.6, 0.73);
+        unit = lerp(sizeOpen, sizeSettle, t) / CASE_W;
+        sx = w * 0.42;
+        sy = h * 0.58;
+        rx = 16 * DEG; ry = 0; rz = 0;
+        lid = lerp(0, OPEN_B, t);
+      }
+      if (B <= 0 && bookletTop < h) {
+        const t = smootherstep(clamp((h - bookletTop) / (h * 0.85), 0, 1));
+        unit = sizeOpen / CASE_W;
+        sx = w * 0.42;
+        sy = lerp(h + 200, h * 0.58, t);
+        rx = 16 * DEG; ry = 0; rz = 0;
+        lid = 0;
+      }
+      if (unit == null) {
+        unit = sizeSettle / CASE_W;
+        sx = w * 0.42; sy = h * 0.58;
+        rx = 16 * DEG; ry = 0; rz = 0;
+        lid = OPEN_B;
+      }
+      placeObject(caseGroup, sx, sy, 0, unit);
+      caseGroup.rotation.set(rx, ry, rz);
+      setLidOpen(lid);
+      caseGroup.visible = true;
+      setCtaDock(0, false);
+
+      discs.forEach((d, i) => {
+        const leaveStart = 0.7 + i * 0.05;
+        const leaveEnd = Math.min(1, leaveStart + 0.18);
+        if (B < 0.7 || B < leaveStart) {
+          attachToHub(d, i);
+          d.visible = true;
+        } else {
+          detachToScene(d);
+          d.visible = true;
+          const t = rangeT(B, leaveStart, leaveEnd);
+          hubAnchor.updateWorldMatrix(true, false);
+          const start = new THREE.Vector3(0, 0, 0.02 + i * DISC_STACK);
+          hubAnchor.localToWorld(start);
+          // lift up, then sweep past the left edge
+          const mid = start.clone().add(new THREE.Vector3(-w * 0.05, 180, 40));
+          const mid2 = screenToWorld(w * 0.12, h * 0.22, 80);
+          const endP = screenToWorld(-180, h * 0.18, 40);
+          bezierV3(start, mid, mid2, endP, t, d.position);
+          d.scale.setScalar(caseGroup.scale.x);
+          d.rotation.set(-20 * DEG * t, 30 * DEG * t, 15 * DEG * t);
+          if (t >= 1) d.visible = false;
+        }
+      });
+    } else {
+      // Docked on the CTA bar, follows it off-screen
+      placeObject(caseGroup, cta.x, dockSy, 0, dockW / CASE_W);
+      caseGroup.rotation.set(10 * DEG, -12 * DEG, 0);
+      setLidOpen(0);
+      caseGroup.visible = cta.r.bottom > -40 && cta.r.top < h + 40;
+      setCtaDock(dockW, caseGroup.visible);
+      discs.forEach((d, i) => { attachToHub(d, i); d.visible = true; });
+    }
+  }
+}
+
+async function init3D() {
+  const canvas = el.canvas;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance"
+    });
+  } catch (e) {
+    loadError = "WebGL renderer failed: " + e.message;
+    canvas.style.display = "none";
+    window.__BOXSET__.loadError = loadError;
+    window.__BOXSET__.webgl = false;
+    window.__BOXSET__.ready = true;
+    return;
+  }
+  if (!renderer.getContext()) {
+    loadError = "WebGL context unavailable";
+    canvas.style.display = "none";
+    window.__BOXSET__.webgl = false;
+    window.__BOXSET__.ready = true;
+    return;
+  }
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.04;
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+  renderer.localClippingEnabled = true;
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.1, 8000);
+  resizeRenderer();
+  makeStudioEnv();
+  setupLights();
+
+  try {
+    await loadTextures();
+  } catch (e) {
+    console.error(e);
+    window.__BOXSET__.ready = true;
+    return;
+  }
+
+  const cover = textures[1];
+  const inner = textures[3];
+  discs = DISC_ART.map((art, i) => {
+    const d = makeDisc(textures[art], { neonRing: i === 4 });
+    scene.add(d);
+    return d;
+  });
+  minis = DISC_ART.map((art, i) => {
+    const d = makeDisc(textures[art], { neonRing: i === 4 });
+    scene.add(d);
+    return d;
+  });
+  caseGroup = makeCase(cover, inner);
+  scene.add(caseGroup);
+  letterF3D = await makeLetterF();
+  letterF3D.visible = false;
+  scene.add(letterF3D);
+
+  webglOk = true;
+  window.__BOXSET__.webgl = true;
+  window.__BOXSET__.texturesReady = true;
+  updateChoreography();
+  render3D();
+  window.__BOXSET__.ready = true;
+}
+
+/* ---------- boot ---------- */
+window.__BOXSET__ = {
+  ready: false,
+  webgl: false,
+  texturesReady: false,
+  loadError: null,
+  textureStatus: [],
+  getProgress: () => ({ ...lastProgress, scrollY: currentScrollY() }),
+  scrollTo(y) {
+    if (lenis) lenis.scrollTo(y, { immediate: true });
+    else window.scrollTo(0, y);
+    onScrollUpdate();
+    updateChoreography();
+    render3D();
+  },
+  render() { onScrollUpdate(); updateChoreography(); render3D(); },
+  inspect() {
+    const texOn = (mat) => !!(mat && (mat.map || mat.metalnessMap));
+    const discMaps = discs.map((d) => {
+      const label = d.children.find((c) => c.material && c.material.map);
+      const img = label && label.material.map && label.material.map.image;
+      const map = label && label.material.map;
+      return {
+        hasMap: !!map,
+        w: img && img.width,
+        h: img && img.height,
+        src: (map && map.userData && map.userData.src) || (img && img.src) || null
+      };
+    });
+    const bookletOutside = !!(caseGroup && lidGroup);
+    return {
+      webgl: webglOk,
+      discCount: discs.length,
+      miniCount: minis.length,
+      discMaps,
+      caseVisible: !!(caseGroup && caseGroup.visible),
+      letterSource: letterF3D && letterF3D.userData && letterF3D.userData.source,
+      letterTrace: window.__BOXSET__.letterTrace,
+      letterPoints: letterF3D && letterF3D.userData && letterF3D.userData.letterPoints,
+      discs: discs.map((d, i) => ({
+        i,
+        vis: d.visible,
+        x: +d.position.x.toFixed(2),
+        y: +d.position.y.toFixed(2),
+        z: +d.position.z.toFixed(2),
+        ry: +d.rotation.y.toFixed(3),
+        sc: +d.scale.x.toFixed(2),
+        clip: !!(d.children[0] && d.children[0].material && d.children[0].material.clippingPlanes && d.children[0].material.clippingPlanes.length)
+      })),
+      docked: el.cta.classList.contains("is-docked"),
+      dockW: el.cta.style.getPropertyValue("--dock-w"),
+      fallback: isFallback(),
+      size: { w: window.innerWidth, h: window.innerHeight }
+    };
+  }
+};
+
+buildLede();
+setupReveals();
+setTab("tracks");
+heroField = createTextField(el.heroField, 3, () => HERO_TEXT);
+bookletField = createTextField(el.bookletField, 7, () => bookletText());
+function rebuildFields() {
+  heroField.rebuild();
+  bookletField.rebuild(bookletText());
+  need3D = true;
+}
+rebuildFields();
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { rebuildFields(); positionSlider(); });
+}
+setupLenis();
+onScrollUpdate();
+positionSlider();
+
+window.addEventListener("resize", () => {
+  setupLenis();
+  if (webglOk) resizeRenderer();
+  heroField.rebuild();
+  bookletField.rebuild(bookletText());
+  positionSlider();
+  onScrollUpdate();
+  need3D = true;
+});
+mqNarrow.addEventListener("change", () => {
+  setupLenis();
+  onScrollUpdate();
+  need3D = true;
+});
+mqReduce.addEventListener("change", () => {
+  setupLenis();
+  need3D = true;
+});
+window.addEventListener("scroll", () => { if (!lenis) onScrollUpdate(); }, { passive: true });
+
+init3D();
+requestAnimationFrame(raf);
+  </script>
+</body>
+</html>

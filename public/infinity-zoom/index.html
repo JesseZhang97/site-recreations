@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AERIS Sky Homes</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Marcellus&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="zoom"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <div id="loader">
+      <div class="loader-brand">AERIS</div>
+      <div class="loader-bar" aria-hidden="true"><span id="loader-fill"></span></div>
+      <div id="loader-error" hidden></div>
+    </div>
+
+    <header id="nav" class="ui-enter">
+      <nav class="nav-side nav-left">
+        <a href="#find-your-sky">Find Your Sky</a>
+        <a href="#get-in-touch">Get in Touch</a>
+      </nav>
+      <div class="wordmark">
+        <div class="wm-aeris">AERIS</div>
+        <div class="wm-sub">SKY HOMES</div>
+      </div>
+      <nav class="nav-side nav-right">
+        <a href="#global-residences">Global Residences</a>
+        <a href="#view-projects">View Projects</a>
+      </nav>
+    </header>
+
+    <section id="headline-block" class="ui-enter">
+      <div class="chapter-rule" aria-hidden="true"></div>
+      <div class="chapter-label" id="chapter-label">01 · The Tower</div>
+      <h1 id="headline">
+        <span class="line"><span class="line-inner" id="line-1">Fall Into</span></span>
+        <span class="line"><span class="line-inner" id="line-2">the Sky</span></span>
+      </h1>
+    </section>
+
+    <div id="cards" class="ui-enter">
+      <button type="button" class="card card-next" id="card-next" aria-label="Dive to next picture">
+        <img id="next-thumb" alt="" width="96" height="74" />
+        <div class="card-copy">
+          <div class="next-kicker">NEXT</div>
+          <div class="next-swap">
+            <div class="next-title" id="next-title"></div>
+            <div class="next-line" id="next-line"></div>
+          </div>
+        </div>
+        <span class="next-arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+            <path d="M1.5 5h7M5.5 2l3 3-3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+      <div class="card card-height">
+        <div class="height-row">
+          <span class="height-num" id="height-num">234</span>
+          <span class="height-unit">m</span>
+        </div>
+        <div class="height-caption">above sea level</div>
+      </div>
+    </div>
+
+    <div id="ruler" class="ui-enter" aria-hidden="true">
+      <div class="ruler-line">
+        <div id="ruler-ticks"></div>
+        <div id="ruler-dot"></div>
+      </div>
+    </div>
+
+    <div id="scroll-hint">
+      <div class="mouse" aria-hidden="true"><span class="mouse-dot"></span></div>
+      <div class="hint-label">SCROLL TO DIVE IN</div>
+    </div>
+
+    <script src="pictures.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

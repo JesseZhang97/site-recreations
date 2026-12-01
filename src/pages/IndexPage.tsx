@@ -94,6 +94,48 @@ const alsoHere = [
     zh: "货运所",
     href: "/kv-freight/",
   },
+  {
+    name: "Gloop Studio",
+    en: "A vinyl figure you can turn, switch, and buy.",
+    zh: "艺术玩具",
+    href: "/art-toys/",
+  },
+  {
+    name: "LITHO",
+    en: "An architecture studio told in type and light.",
+    zh: "建筑视觉",
+    href: "/archviz-studio/",
+  },
+  {
+    name: "Qasr",
+    en: "A desert retreat revealed by a moving lantern.",
+    zh: "绿洲旅社",
+    href: "/oasis-retreat/",
+  },
+  {
+    name: "Savarra",
+    en: "A lodge approached through hills and a slow dolly.",
+    zh: "狩猎旅舍",
+    href: "/safari-lodge/",
+  },
+  {
+    name: "AERIS Sky Homes",
+    en: "A recursive zoom through stacked sky residences.",
+    zh: "空中居所",
+    href: "/infinity-zoom/",
+  },
+  {
+    name: "Fable — Five Rooms",
+    en: "Five rooms packed into a jewel-case set.",
+    zh: "五间房",
+    href: "/box-set/",
+  },
+  {
+    name: "Halden",
+    en: "A ceramics row you can drag and turn in place.",
+    zh: "陶作",
+    href: "/ceramics-shop/",
+  },
 ] as const
 
 

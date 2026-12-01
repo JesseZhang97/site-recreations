@@ -28,3 +28,10 @@ These stay as single HTML pages with plain CSS and native JavaScript. They are n
 
 - [Record Wall](/record-wall/) — a wall of records you can pull and play.
 - [KV](/kv-freight/) — a freight house told in type and film, with self-hosted Latin woff2 fonts.
+- [Gloop Studio](/art-toys/) — a vinyl figure you can turn, switch, and buy.
+- [LITHO](/archviz-studio/) — an architecture studio told in type and light.
+- [Qasr](/oasis-retreat/) — a desert retreat revealed by a moving lantern.
+- [Savarra](/safari-lodge/) — a lodge approached through hills and a slow dolly, with self-hosted Latin woff2 fonts.
+- [AERIS Sky Homes](/infinity-zoom/) — a recursive zoom through stacked sky residences.
+- [Fable — Five Rooms](/box-set/) — five rooms packed into a jewel-case set.
+- [Halden](/ceramics-shop/) — a ceramics row you can drag and turn in place.
