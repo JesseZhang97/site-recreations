@@ -11,6 +11,7 @@ import planSrc from "./assets/plan.jpg"
 import massingSrc from "./assets/massing.jpg"
 import roomsSrc from "./assets/rooms.jpg"
 import markSrc from "./assets/mark.jpg"
+import pullSrc from "./assets/pull.jpg"
 import tableSrc from "./assets/table.jpg"
 import { LongTake } from "./LongTake"
 import { cards } from "./beats"
@@ -25,6 +26,7 @@ const sources: Record<string, string> = {
   massing: massingSrc,
   rooms: roomsSrc,
   mark: markSrc,
+  pull: pullSrc,
   table: tableSrc,
 }
 
