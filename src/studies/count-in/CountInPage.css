@@ -381,4 +381,22 @@
   display: block;
   width: 100%;
   height: 100%;
+  position: relative;
+}
+
+.cin-sleeve-photo,
+.cin-sleeve-type {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cin-sleeve-photo {
+  object-fit: cover;
+  object-position: 50% 52%;
+}
+
+.cin-sleeve-type {
+  pointer-events: none;
 }
