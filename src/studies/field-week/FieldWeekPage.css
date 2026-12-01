@@ -127,23 +127,30 @@
   background: var(--fw-paper);
 }
 
-.fw-grid-soft span {
-  animation: none;
+.fw-mosaic .fw-grid {
+  pointer-events: auto;
+  z-index: 0;
 }
 
-@keyframes fw-pulse {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.25); }
+@keyframes fw-wave {
+  0%, 10%, 100% { box-shadow: inset 0 0 0 100vmax rgb(212 224 106 / 0); }
+  5% { box-shadow: inset 0 0 0 100vmax rgb(212 224 106 / 0.48); }
+}
+
+@keyframes fw-wave-soft {
+  0%, 10%, 100% { box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 0); }
+  5% { box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 0.3); }
 }
 
 .fw-mosaic .fw-grid span {
-  animation: fw-pulse 5.5s ease-in-out infinite;
+  animation: fw-wave 3s linear infinite;
+  animation-delay: calc(var(--c, 0) * -0.075s);
+  transition: transform 0.16s ease, opacity 0.16s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fw-mosaic .fw-grid span {
-    animation: none;
-  }
+.fw-title-pane .fw-grid-soft span {
+  animation: fw-wave-soft 3s linear infinite;
+  animation-delay: calc(var(--c, 0) * -0.075s);
 }
 
 .fw-mosaic {
@@ -481,6 +488,25 @@
   will-change: transform, opacity;
 }
 
+.fw-mosaic .fw-portrait,
+.fw-lede,
+.fw-title-lockup,
+.fw-title-pane .fw-portrait {
+  animation: fw-enter 1.15s cubic-bezier(0.625, 0.05, 0, 1) both;
+}
+
+.fw-mosaic .fw-portrait:nth-of-type(1) { animation-delay: 0.06s; }
+.fw-mosaic .fw-portrait:nth-of-type(2) { animation-delay: 0.13s; }
+.fw-mosaic .fw-portrait:nth-of-type(3) { animation-delay: 0.2s; }
+.fw-lede { animation-delay: 0.27s; }
+.fw-title-lockup { animation-delay: 0.16s; }
+.fw-title-pane .fw-portrait { animation-delay: 0.28s; }
+
+@keyframes fw-enter {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fw-share h2,
   .fw-share-copy,
@@ -488,5 +514,15 @@
     transform: none !important;
     opacity: 1 !important;
     will-change: auto;
+  }
+
+  .fw-mosaic .fw-grid span,
+  .fw-title-pane .fw-grid-soft span,
+  .fw-mosaic .fw-portrait,
+  .fw-lede,
+  .fw-title-lockup,
+  .fw-title-pane .fw-portrait {
+    animation: none;
+    transition: none;
   }
 }

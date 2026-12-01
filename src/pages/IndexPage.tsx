@@ -110,8 +110,8 @@ export function IndexPage() {
         Learning recreations, not impersonations or award entries.
       </p>
       <ol className="index-list">
-        {studies.map((study) => (
-          <li key={study.to}>
+        {studies.map((study, i) => (
+          <li key={study.to} style={{ ["--i" as string]: i }}>
             <Link className="index-row" to={study.to}>
               <span className="index-num">{study.num}</span>
               <span className="index-name">
@@ -126,8 +126,8 @@ export function IndexPage() {
       </ol>
       <h2 className="index-sub">Also in this repository</h2>
       <ul className="index-list index-also">
-        {alsoHere.map((item) => (
-          <li key={item.href}>
+        {alsoHere.map((item, i) => (
+          <li key={item.href} style={{ ["--i" as string]: i }}>
             <a className="index-row" href={item.href}>
               <span className="index-num" aria-hidden="true" />
               <span className="index-name">

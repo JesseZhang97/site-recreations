@@ -54,9 +54,19 @@
   border-bottom: 1px solid var(--rule);
 }
 
+.index-num,
+.index-name,
+.index-en,
+.index-enter {
+  transition: color 0.22s ease;
+}
+
 .index-row:hover .index-num,
 .index-row:hover .index-name,
-.index-row:hover .index-enter {
+.index-row:hover .index-enter,
+.index-row:focus-visible .index-num,
+.index-row:focus-visible .index-name,
+.index-row:focus-visible .index-enter {
   color: var(--ink);
 }
 
@@ -65,9 +75,26 @@
   outline-offset: 0.35rem;
 }
 
-.index-row:hover .index-enter {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+.index-enter {
+  position: relative;
+}
+
+.index-enter::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.18em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s ease;
+}
+
+.index-row:hover .index-enter::after,
+.index-row:focus-visible .index-enter::after {
+  transform: scaleX(1);
 }
 
 .index-num {
@@ -141,3 +168,50 @@
 .index-also .index-num {
   visibility: hidden;
 }
+
+.index-also .index-name {
+  font-size: 1.22rem;
+  color: color-mix(in srgb, var(--ink) 82%, var(--paper));
+}
+
+.index-mark,
+.index-title,
+.index-lead,
+.index-note,
+.index-sub,
+.index-list li {
+  animation: index-in 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.index-mark { animation-delay: 0.02s; }
+.index-title { animation-delay: 0.08s; }
+.index-lead { animation-delay: 0.14s; }
+.index-note { animation-delay: 0.2s; }
+.index-list li { animation-delay: calc(0.26s + var(--i, 0) * 0.045s); }
+.index-sub { animation-delay: 0.78s; }
+.index-also li { animation-delay: calc(0.84s + var(--i, 0) * 0.05s); }
+
+@keyframes index-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index-mark,
+  .index-title,
+  .index-lead,
+  .index-note,
+  .index-sub,
+  .index-list li {
+    animation: none;
+  }
+
+  .index-num,
+  .index-name,
+  .index-en,
+  .index-enter,
+  .index-enter::after {
+    transition: none;
+  }
+}
+

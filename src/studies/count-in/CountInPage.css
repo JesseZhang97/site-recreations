@@ -23,7 +23,17 @@
   inset: 0;
   opacity: 0.18;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  animation: cin-grain 0.36s steps(2, end) infinite;
   z-index: 0;
+}
+
+@keyframes cin-grain {
+  0% { background-position: 0 0; }
+  25% { background-position: 70px 40px; }
+  50% { background-position: 20px 110px; }
+  75% { background-position: 110px 16px; }
+  100% { background-position: 0 0; }
 }
 
 .cin > * {
@@ -119,7 +129,13 @@
   box-shadow: 0 0 0 1px #1c1c1c, 0 22px 48px rgba(0, 0, 0, 0.55);
   position: relative;
   overflow: hidden;
-  transition: transform 0.45s ease, box-shadow 0.45s ease, filter 0.45s ease;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease, filter 0.5s ease;
+  animation: cin-cover-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes cin-cover-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
 }
 
 .cin-cover:hover,
@@ -351,6 +367,12 @@
   background: #1c1c1c;
   border-color: #3a3a3a;
   box-shadow: inset 0 0 0 1px #5a5a5a;
+  animation: cin-now 0.16s ease-out;
+}
+
+@keyframes cin-now {
+  from { box-shadow: inset 0 0 0 1px #8a8a8a; background: #242424; }
+  to { box-shadow: inset 0 0 0 1px #5a5a5a; }
 }
 
 .cin-row button.is-hit.is-now {
@@ -369,6 +391,10 @@
   font-size: 0.78rem;
   padding: 0.7rem;
   cursor: pointer;
+}
+
+.cin-share span {
+  margin-left: 0.35rem;
 }
 
 .cin-note {
@@ -474,6 +500,36 @@
   pointer-events: none;
 }
 
+.cin-tracks,
+.cin-board {
+  animation: cin-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cin-tracks { animation-delay: 0.04s; }
+.cin-board { animation-delay: 0.12s; }
+
+.cin-press-kicker,
+.cin-press h1,
+.cin-press-lede,
+.cin-press li,
+.cin-press ul + p {
+  animation: cin-in 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cin-press-kicker { animation-delay: 0.04s; }
+.cin-press h1 { animation-delay: 0.1s; }
+.cin-press-lede { animation-delay: 0.16s; }
+.cin-press li:nth-child(1) { animation-delay: 0.22s; }
+.cin-press li:nth-child(2) { animation-delay: 0.28s; }
+.cin-press li:nth-child(3) { animation-delay: 0.34s; }
+.cin-press li:nth-child(4) { animation-delay: 0.4s; }
+.cin-press ul + p { animation-delay: 0.48s; }
+
+@keyframes cin-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cin-cover,
   .cin-row button {
@@ -483,5 +539,18 @@
   .cin-cover:hover,
   .cin-cover:focus-visible {
     transform: none;
+  }
+
+  .cin::before,
+  .cin-cover,
+  .cin-row button.is-now,
+  .cin-tracks,
+  .cin-board,
+  .cin-press-kicker,
+  .cin-press h1,
+  .cin-press-lede,
+  .cin-press li,
+  .cin-press ul + p {
+    animation: none;
   }
 }

@@ -302,7 +302,7 @@ function SequencerPage() {
             ))}
           </div>
           <button className="cin-share" type="button" onClick={share}>
-            Share sequence
+            Share sequence <span aria-hidden="true">↗</span>
           </button>
           {note ? <p className="cin-note">{note}</p> : null}
         </section>
