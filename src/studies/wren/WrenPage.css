@@ -49,14 +49,33 @@
 
 .wren-glitch {
   margin: 0;
-  line-height: 1.6;
+  width: min(28rem, calc(100% - 2.4rem));
+  line-height: 1.15;
 }
 
 .wren-glitch span {
   display: block;
 }
 
+.wren-intro-kicker {
+  margin: 0 0 1.15rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.wren-intro-title {
+  font-size: clamp(1.7rem, 3.6vw, 2.45rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
 .wren-glitch .is-noise {
+  margin-top: 1.15rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
   opacity: 0.45;
   animation: wren-noise 2.6s steps(1, end) infinite;
 }

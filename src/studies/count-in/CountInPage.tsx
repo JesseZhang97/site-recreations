@@ -315,7 +315,9 @@ function PressPage() {
   return (
     <Chrome side="Notes on the four loops.">
       <main className="cin-press">
+        <p className="cin-press-kicker">The four loops</p>
         <h1>Press</h1>
+        <p className="cin-press-lede">Notes on the four short loops written for this room.</p>
         <ul>
           {tracks.map((item) => (
             <li key={item.slug}>

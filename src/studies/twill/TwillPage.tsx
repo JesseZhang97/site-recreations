@@ -154,10 +154,24 @@ function About() {
     <article className="twill-page">
       <p className="twill-kicker">The workshop</p>
       <h1>A small bench for cloth that is not finished.</h1>
-      <p>
-        Twill makes mending tapes in cotton, linen, and paper. The line is cut on a
-        small bench, and the garments stay in use.
+      <p className="twill-lede">
+        Twill makes mending tapes in cotton, linen, and paper.
       </p>
+      <dl className="twill-facts">
+        <div>
+          <dt>Cotton</dt>
+          <dd>Unbleached, 20 mm</dd>
+        </div>
+        <div>
+          <dt>Linen</dt>
+          <dd>Flax slub, 25 mm</dd>
+        </div>
+        <div>
+          <dt>Paper</dt>
+          <dd>Kraft, 24 mm</dd>
+        </div>
+      </dl>
+      <p className="twill-follow">The line is cut on a small bench, and the garments stay in use.</p>
     </article>
   )
 }
@@ -167,6 +181,7 @@ function Products() {
     <article className="twill-page">
       <p className="twill-kicker">The three weaves</p>
       <h1>Pick a fibre, tear a length.</h1>
+      <p className="twill-lede">Cotton, linen, and paper, cut for cloth that is still in use.</p>
       <ul className="twill-product-list">
         {weaves.map((weave) => (
           <li key={weave.slug}>
@@ -191,10 +206,22 @@ function Product() {
     <article className="twill-page">
       <p className="twill-kicker">{item.fibre}</p>
       <h1>{item.name}</h1>
-      <p>
-        {item.width} by {item.length}. {item.use}
-      </p>
-      <p>{item.body}</p>
+      <p className="twill-lede">{item.use}</p>
+      <dl className="twill-facts">
+        <div>
+          <dt>Width</dt>
+          <dd>{item.width}</dd>
+        </div>
+        <div>
+          <dt>Length</dt>
+          <dd>{item.length}</dd>
+        </div>
+        <div>
+          <dt>Fibre</dt>
+          <dd>{item.fibre}</dd>
+        </div>
+      </dl>
+      <p className="twill-follow">{item.body}</p>
       <p>
         <Link to="/twill/products">All weaves</Link>
       </p>
@@ -207,9 +234,20 @@ function Notes() {
     <article className="twill-page">
       <p className="twill-kicker">Workshop notes</p>
       <h1>Short notes from the bench.</h1>
-      <p>2026.04 — Linen slub held through a wash on a wool elbow.</p>
-      <p>2026.02 — Paper tape added for pattern work, not for garments.</p>
-      <p>2025.11 — Cotton width settled at twenty millimetres.</p>
+      <ul className="twill-log">
+        <li>
+          <span>2026.04</span>
+          Linen slub held through a wash on a wool elbow.
+        </li>
+        <li>
+          <span>2026.02</span>
+          Paper tape added for pattern work, not for garments.
+        </li>
+        <li>
+          <span>2025.11</span>
+          Cotton width settled at twenty millimetres.
+        </li>
+      </ul>
     </article>
   )
 }
@@ -219,10 +257,21 @@ function Letter() {
     <article className="twill-page">
       <p className="twill-kicker">A letter</p>
       <h1>Write to the bench.</h1>
-      <p>
-        Write to the bench if you want a length later. This room does not take
-        orders, and nothing entered here is sent.
-      </p>
+      <p className="twill-lede">Write to the bench if you want a length later.</p>
+      <dl className="twill-facts">
+        <div>
+          <dt>Orders</dt>
+          <dd>This room does not take them</dd>
+        </div>
+        <div>
+          <dt>The form</dt>
+          <dd>Nothing entered here is sent</dd>
+        </div>
+        <div>
+          <dt>The bench</dt>
+          <dd>A letter, not a checkout</dd>
+        </div>
+      </dl>
     </article>
   )
 }

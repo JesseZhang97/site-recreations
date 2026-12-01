@@ -325,16 +325,36 @@
 }
 
 .cin-press {
-  max-width: 36rem;
+  max-width: 40rem;
+  min-height: calc(100vh - 5.2rem);
   margin: 0 auto;
-  padding: 3rem 1.4rem 5rem;
+  padding: 0 1.4rem 5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cin-press-kicker {
+  margin: 0 0 0.7rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cin-dim);
 }
 
 .cin-press h1 {
   font-family: "Archivo Black", "Arial Black", sans-serif;
   font-size: 2.4rem;
   font-weight: 400;
-  margin: 0 0 1.6rem;
+  margin: 0 0 0.9rem;
+}
+
+.cin-press-lede {
+  margin: 0 0 1.8rem;
+  max-width: 28rem;
+  color: var(--cin-dim);
+  font-size: 0.92rem;
+  line-height: 1.5;
 }
 
 .cin-press ul {
@@ -355,7 +375,7 @@
   font-size: 0.86rem;
 }
 
-.cin-press p {
+.cin-press ul + p {
   margin-top: 1.6rem;
   color: var(--cin-dim);
 }

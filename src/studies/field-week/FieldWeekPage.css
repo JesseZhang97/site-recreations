@@ -267,7 +267,7 @@
 }
 
 .fw-share {
-  padding: 3.5rem 1.2rem 5rem;
+  padding: 3.5rem clamp(1.8rem, 4.2vw, 3.2rem) 5rem;
   background: #121814;
 }
 
@@ -286,8 +286,8 @@
 .fw-share-body {
   display: grid;
   grid-template-columns: 1.4fr 0.8fr;
-  gap: 1.4rem;
-  align-items: start;
+  gap: 1.4rem 2rem;
+  align-items: end;
 }
 
 .fw-valley {
@@ -306,7 +306,7 @@
 }
 
 .fw-share-copy {
-  padding-top: 0.4rem;
+  padding: 0 0 0.2rem;
 }
 
 .fw-share-copy .fw-kicker {
@@ -428,7 +428,8 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.8rem;
-  max-width: 52rem;
+  width: 100%;
+  max-width: none;
   margin: 2rem 0 1rem;
 }
 
@@ -440,7 +441,8 @@
   list-style: none;
   margin: 2rem 0 0;
   padding: 0;
-  max-width: 28rem;
+  width: 100%;
+  max-width: none;
 }
 
 .fw-list li {

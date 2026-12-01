@@ -394,11 +394,56 @@
   margin: 0 auto;
 }
 
+.bruma-page:not(.bruma-jar-page) {
+  min-height: calc(100vh - 8rem);
+}
+
+.bruma-lede {
+  margin: 0;
+  max-width: 34rem;
+}
+
+.bruma-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem 1.4rem;
+  max-width: 42rem;
+  margin: 2.3rem 0 0;
+  padding: 1.15rem 0 1.2rem;
+  border-top: 1px solid color-mix(in srgb, var(--bruma-ink) 14%, var(--bruma-cream));
+  border-bottom: 1px solid color-mix(in srgb, var(--bruma-ink) 14%, var(--bruma-cream));
+}
+
+.bruma-facts div {
+  margin: 0;
+}
+
+.bruma-facts dt {
+  margin: 0 0 0.35rem;
+  font-family: var(--bruma-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bruma-accent);
+}
+
+.bruma-facts dd {
+  margin: 0;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.bruma-follow {
+  margin: 1.8rem 0 0;
+  max-width: 36rem;
+}
+
 .bruma-pantry-list {
   list-style: none;
   margin: 2rem 0 0;
   padding: 0;
-  max-width: 28rem;
+  max-width: 40rem;
 }
 
 .bruma-pantry-list a {
@@ -433,6 +478,10 @@
   }
 
   .bruma-jar-page {
+    grid-template-columns: 1fr;
+  }
+
+  .bruma-facts {
     grid-template-columns: 1fr;
   }
 }

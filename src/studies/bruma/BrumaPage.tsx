@@ -124,11 +124,25 @@ function Home() {
       <section className="bruma-story">
         <p className="bruma-kicker">The west slope</p>
         <h1>Figs and olives, kept in a small yard.</h1>
-        <p>
+        <p className="bruma-lede">
           Bruma Yard keeps a small pantry on a west-facing slope. The figs,
           olives, and quince go into the jars in season.
         </p>
-        <p>
+        <dl className="bruma-facts">
+          <div>
+            <dt>The fruit</dt>
+            <dd>Figs, olives, and quince</dd>
+          </div>
+          <div>
+            <dt>The slope</dt>
+            <dd>West-facing, in season</dd>
+          </div>
+          <div>
+            <dt>The pantry</dt>
+            <dd>Kept in the jars</dd>
+          </div>
+        </dl>
+        <p className="bruma-follow">
           {current.name}: {current.line}
         </p>
       </section>
@@ -141,6 +155,7 @@ function Pantry() {
     <article className="bruma-page">
       <p className="bruma-kicker">The pantry</p>
       <h1>What we keep.</h1>
+      <p className="bruma-lede">Figs, olives, quince, and herbs from the west slope.</p>
       <ul className="bruma-pantry-list">
         {jars.map((jar) => (
           <li key={jar.slug}>
@@ -180,10 +195,21 @@ function Making() {
     <article className="bruma-page">
       <p className="bruma-kicker">Making</p>
       <h1>How the fruit is kept.</h1>
-      <p>
-        The figs go into the pan late in the day. The olives rest in oil. The
-        quince is cut when the kitchen starts to smell of it.
-      </p>
+      <p className="bruma-lede">The figs go into the pan late in the day.</p>
+      <dl className="bruma-facts">
+        <div>
+          <dt>Figs</dt>
+          <dd>Into the pan late in the day</dd>
+        </div>
+        <div>
+          <dt>Olives</dt>
+          <dd>Rest in oil</dd>
+        </div>
+        <div>
+          <dt>Quince</dt>
+          <dd>Cut when the kitchen smells of it</dd>
+        </div>
+      </dl>
     </article>
   )
 }
@@ -193,10 +219,21 @@ function Visit() {
     <article className="bruma-page">
       <p className="bruma-kicker">Visit</p>
       <h1>The slope in season.</h1>
-      <p>
-        The yard is open in season, by letter. There is no ticket to buy, and
-        no booking behind this page.
-      </p>
+      <p className="bruma-lede">The yard is open in season, by letter.</p>
+      <dl className="bruma-facts">
+        <div>
+          <dt>The yard</dt>
+          <dd>Open in season</dd>
+        </div>
+        <div>
+          <dt>A ticket</dt>
+          <dd>There is no ticket to buy</dd>
+        </div>
+        <div>
+          <dt>A booking</dt>
+          <dd>No booking behind this page</dd>
+        </div>
+      </dl>
     </article>
   )
 }
@@ -206,10 +243,23 @@ function About() {
     <article className="bruma-page">
       <p className="bruma-kicker">The yard</p>
       <h1>A west-facing hillside, invented for the work.</h1>
-      <p>
-        Bruma Yard keeps figs, olives, quince, and herbs on a west-facing
-        hillside. The climate and the family live only in this story.
+      <p className="bruma-lede">
+        Bruma Yard keeps figs, olives, quince, and herbs on a west-facing hillside.
       </p>
+      <dl className="bruma-facts">
+        <div>
+          <dt>The slope</dt>
+          <dd>West-facing</dd>
+        </div>
+        <div>
+          <dt>The pantry</dt>
+          <dd>Figs, olives, quince, herbs</dd>
+        </div>
+        <div>
+          <dt>The climate</dt>
+          <dd>Lives only in this story</dd>
+        </div>
+      </dl>
     </article>
   )
 }
@@ -219,10 +269,21 @@ function Letter() {
     <article className="bruma-page">
       <p className="bruma-kicker">A letter</p>
       <h1>Write to the yard.</h1>
-      <p>
-        Write to the yard if you want a jar later. This room does not take
-        orders, and nothing entered here is sent.
-      </p>
+      <p className="bruma-lede">Write to the yard if you want a jar later.</p>
+      <dl className="bruma-facts">
+        <div>
+          <dt>Orders</dt>
+          <dd>This room does not take them</dd>
+        </div>
+        <div>
+          <dt>The form</dt>
+          <dd>Nothing entered here is sent</dd>
+        </div>
+        <div>
+          <dt>The yard</dt>
+          <dd>A letter, not a checkout</dd>
+        </div>
+      </dl>
     </article>
   )
 }

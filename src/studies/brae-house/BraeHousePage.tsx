@@ -46,7 +46,10 @@ function Home() {
       </section>
 
       <section className="bh-location">
-        <h2>West light</h2>
+        <div className="bh-location-lockup">
+          <h2>West light</h2>
+          <p>A house that faces the evening.</p>
+        </div>
         <div className="bh-frames">
           <figure className={`bh-frame ${night ? "is-night" : "is-day"}`}>
             <HouseScene night={night} />
@@ -62,7 +65,21 @@ function Rooms() {
     <article className="bh-page">
       <p className="bh-kicker">The rooms</p>
       <h1>A west room, a kitchen, and a path of stone.</h1>
-      <p>A west room for the evening, a kitchen that opens to the path, and a stone floor that holds the day’s heat.</p>
+      <p className="bh-lede">A west room for the evening, and a kitchen that opens to the path.</p>
+      <dl className="bh-facts">
+        <div>
+          <dt>West room</dt>
+          <dd>For the evening</dd>
+        </div>
+        <div>
+          <dt>Kitchen</dt>
+          <dd>Opens to the path</dd>
+        </div>
+        <div>
+          <dt>The floor</dt>
+          <dd>Stone that holds the day’s heat</dd>
+        </div>
+      </dl>
     </article>
   )
 }
@@ -72,7 +89,21 @@ function Approach() {
     <article className="bh-page">
       <p className="bh-kicker">The path</p>
       <h1>The approach climbs the last of the hill.</h1>
-      <p>A short path of pale stone, with a fig tree at the turn.</p>
+      <p className="bh-lede">A short path of pale stone, with a fig tree at the turn.</p>
+      <dl className="bh-facts">
+        <div>
+          <dt>The climb</dt>
+          <dd>The last of the hill</dd>
+        </div>
+        <div>
+          <dt>The path</dt>
+          <dd>Pale stone</dd>
+        </div>
+        <div>
+          <dt>The turn</dt>
+          <dd>A fig tree</dd>
+        </div>
+      </dl>
     </article>
   )
 }
@@ -82,7 +113,21 @@ function Letter() {
     <article className="bh-page">
       <p className="bh-kicker">A letter</p>
       <h1>Write to the house.</h1>
-      <p>Write a letter to the house, and we will write back.</p>
+      <p className="bh-lede">Write a letter to the house, and we will write back.</p>
+      <dl className="bh-facts">
+        <div>
+          <dt>The note</dt>
+          <dd>A letter to the house</dd>
+        </div>
+        <div>
+          <dt>The shop</dt>
+          <dd>There is no shop</dd>
+        </div>
+        <div>
+          <dt>The form</dt>
+          <dd>No form that sends</dd>
+        </div>
+      </dl>
     </article>
   )
 }
