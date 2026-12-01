@@ -72,22 +72,35 @@
 .wren-stage {
   flex: 1;
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(18rem, 1fr) minmax(22rem, 1.2fr);
+  align-items: center;
+  gap: 1rem 2.4rem;
+  padding: 0.4rem 3rem 1.2rem 2.4rem;
   position: relative;
-  min-height: 70vh;
+  min-height: 0;
   overflow: hidden;
 }
 
 .wren-attendant {
+  grid-column: 2;
+  grid-row: 1;
   display: block;
-  width: min(28rem, 48vw);
-  max-height: 68vh;
+  width: 100%;
+  max-height: calc(100vh - 6.4rem);
   height: auto;
-  margin: 0 auto 7.2rem;
+  margin: 0;
   object-fit: contain;
-  object-position: 50% 42%;
+  object-position: 50% 80%;
   transform-origin: 50% 70%;
   animation: wren-breathe 5s ease-in-out infinite;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 12%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 12%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 100%);
+  mask-composite: intersect;
 }
 
 .wren-bird-hop {
@@ -179,14 +192,36 @@
 }
 
 .wren-panel {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: min(36rem, 92vw);
-  transform: translateX(-50%);
-  text-align: center;
-  background: rgb(200 196 190 / 94%);
-  padding: 0.55rem 1rem 0.35rem;
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  width: auto;
+  max-width: 34rem;
+  transform: none;
+  text-align: left;
+  background: transparent;
+  padding: 0;
+  justify-self: end;
+}
+
+@media (max-width: 800px) {
+  .wren-stage {
+    grid-template-columns: 1fr;
+    padding: 0.4rem 1.2rem 1.2rem;
+  }
+
+  .wren-attendant {
+    grid-column: 1;
+    grid-row: 1;
+    max-height: 48vh;
+  }
+
+  .wren-panel {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+    max-width: none;
+  }
 }
 
 .wren-hint {
@@ -210,7 +245,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem 1.1rem;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .wren-choices button {
@@ -222,8 +257,8 @@
 .wren-letter {
   display: grid;
   gap: 0.6rem;
-  margin: 0 auto 1rem;
-  max-width: 24rem;
+  margin: 0 0 1rem;
+  max-width: none;
   text-align: left;
   font-size: 0.85rem;
 }

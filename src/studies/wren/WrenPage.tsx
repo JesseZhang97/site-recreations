@@ -42,7 +42,7 @@ export function WrenPage() {
           </p>
         </button>
       ) : (
-        <main className="wren-stage">
+        <main className={"wren-stage" + (node.letter ? " is-letter" : "")}>
           <Attendant />
           <section className="wren-panel">
             {id === "start" && !node.letter ? (
