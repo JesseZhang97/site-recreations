@@ -1,0 +1,426 @@
+.twill {
+  --twill-display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --twill-ink: #221c16;
+  --twill-paper: #d8c7a6;
+  --twill-cloth: #3a4a38;
+  --twill-mute: #6a5c4a;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 10%, #4a5c46 0 1px, transparent 1.4px),
+    radial-gradient(circle at 80% 40%, #2a3228 0 1px, transparent 1.5px),
+    repeating-linear-gradient(
+      90deg,
+      #3a4a38 0 2px,
+      #354436 2px 4px
+    );
+  background-size: 18px 22px, 14px 16px, auto;
+  color: var(--twill-ink);
+  font-family: var(--twill-display);
+}
+
+.twill a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.twill-bar,
+.twill-feet {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1.1rem 1.6rem;
+  color: #efe6d4;
+}
+
+.twill-bar a,
+.twill-feet a {
+  color: #efe6d4;
+}
+
+.twill-bar nav {
+  display: flex;
+  gap: 1.2rem;
+  font-size: 0.92rem;
+}
+
+.twill-wordmark {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-size: 1.35rem;
+}
+
+.twill-feet {
+  font-size: 0.8rem;
+}
+
+.twill-hero {
+  position: relative;
+  min-height: calc(100vh - 5rem);
+  padding: 1rem 1.6rem 8rem;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgb(232 217 192 / 8%) 0 1px,
+      transparent 1px 3px
+    ),
+    #e3d3ae;
+  color: var(--twill-ink);
+  overflow: hidden;
+}
+
+.twill-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(80 60 30 / 5%) 0 1px,
+      transparent 1px 8px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgb(80 60 30 / 5%) 0 1px,
+      transparent 1px 8px
+    );
+  mix-blend-mode: multiply;
+}
+
+.twill-eyebrow {
+  position: relative;
+  max-width: 16rem;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.twill-hero h1 {
+  position: relative;
+  margin: 1.2rem 0 0;
+  font-size: clamp(2.4rem, 8vw, 6.4rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  font-weight: 800;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08em;
+}
+
+.twill-hero h1 span {
+  font-weight: 800;
+  font-size: 0.28em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.twill-hero-mark {
+  display: inline-block;
+  padding: 0.18em 0.45em 0.12em;
+  background: #2d3b2a;
+  color: #e8d9c0;
+  border-radius: 40% 38% 42% 36%;
+  font-size: 0.28em !important;
+  letter-spacing: 0.04em;
+}
+
+.twill-hero h1 strong {
+  font-weight: 800;
+  text-transform: uppercase;
+  max-width: 12ch;
+}
+
+.twill-hero-roll {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.twill-roll {
+  position: relative;
+  width: min(52vw, 420px);
+  height: min(34vw, 260px);
+  transform: rotateX(64deg) rotateZ(var(--spin, -18deg));
+  transform-style: preserve-3d;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.twill-roll-core {
+  position: absolute;
+  inset: 18% 8%;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      #cbb892 0 8deg,
+      #b89d70 8deg 16deg
+    );
+  box-shadow:
+    inset 0 0 20px rgb(0 0 0 / 25%),
+    0 18px 30px rgb(0 0 0 / 25%);
+}
+
+.twill-roll-face {
+  position: absolute;
+  inset: 8% 18%;
+  border-radius: 50%;
+  background: var(--cloth, #e8d9c0);
+  color: var(--ink, #2a2218);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 10px color-mix(in srgb, var(--cloth) 70%, #6a5428),
+    inset 0 0 0 14px #ead9b4,
+    0 10px 20px rgb(0 0 0 / 20%);
+}
+
+.twill-roll-mark {
+  margin: 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.twill-roll-face h2 {
+  margin: 0.15rem 0 0.2rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.04em;
+}
+
+.twill-roll-face p {
+  margin: 0;
+  font-size: 0.62rem;
+}
+
+.twill-tab {
+  position: absolute;
+  top: 0;
+  right: 1.6rem;
+  appearance: none;
+  border: 0;
+  background: #f3ead6;
+  color: var(--twill-ink);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.85rem 0.7rem 1.1rem;
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%);
+  cursor: pointer;
+  z-index: 3;
+}
+
+.twill-strip {
+  position: absolute;
+  left: calc(50% + 8rem);
+  top: 58%;
+  width: 3.4rem;
+  height: 0;
+  background:
+    linear-gradient(90deg, #d8c49a, #efe3c4 40%, #c9b07a);
+  overflow: hidden;
+  transition: height 0.6s ease;
+  z-index: 2;
+}
+
+.twill-strip.is-out {
+  height: 14rem;
+}
+
+.twill-strip p {
+  margin: 2rem 0 0;
+  font-size: 0.62rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.twill-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 2rem;
+  padding: 4rem 1.6rem 6rem;
+  color: #efe6d4;
+}
+
+.twill-note,
+.twill-clip-card {
+  position: relative;
+  background: #efe3c0;
+  color: var(--twill-ink);
+  padding: 1.4rem 1.2rem 1.6rem;
+  width: min(18rem, 100%);
+  box-shadow: 0 10px 20px rgb(0 0 0 / 18%);
+  transform: rotate(-3deg);
+}
+
+.twill-note-tape {
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 4.2rem;
+  height: 1.4rem;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgb(232 217 192 / 70%);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 10%);
+}
+
+.twill-note h2,
+.twill-kraft h2 {
+  margin: 0 0 0.8rem;
+  letter-spacing: -0.04em;
+}
+
+.twill-note ul {
+  margin: 0;
+  padding: 0 0 0 1rem;
+  line-height: 1.55;
+}
+
+.twill-kraft {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #c4a574 0 2px,
+      #cbae80 2px 4px
+    );
+  color: #4a2e14;
+  padding: 2.4rem 1.8rem;
+  min-height: 22rem;
+  box-shadow: 0 16px 30px rgb(0 0 0 / 22%);
+}
+
+.twill-kraft h2 {
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.twill-hang {
+  position: absolute;
+  left: 38%;
+  top: -1.5rem;
+  width: 6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.twill-hang-roll {
+  width: 5.4rem;
+  height: 2.2rem;
+  border-radius: 1.1rem;
+  background: repeating-linear-gradient(90deg, #d8c49a 0 8px, #c4ae7a 8px 16px);
+  box-shadow: 0 6px 10px rgb(0 0 0 / 20%);
+}
+
+.twill-hang-length {
+  width: 2.4rem;
+  height: 11rem;
+  background: linear-gradient(90deg, rgb(232 217 192 / 35%), rgb(200 180 140 / 55%));
+  border-bottom: 2px solid rgb(80 60 30 / 25%);
+}
+
+.twill-clip-card {
+  transform: rotate(2deg);
+  margin-top: 2rem;
+}
+
+.twill-clip {
+  position: absolute;
+  top: -1.1rem;
+  left: 1rem;
+  width: 1.15rem;
+  height: 2rem;
+  border: 3px solid #9aa0a6;
+  border-radius: 0.7rem 0.7rem 0.2rem 0.2rem;
+  background: transparent;
+  box-shadow: 2px 0 0 #7a8086;
+}
+
+.twill-page {
+  margin: 0 auto;
+  padding: 3rem 0 6rem;
+  background: #efe3c0;
+  color: var(--twill-ink);
+  padding-left: max(1.6rem, calc(50% - 22rem));
+  padding-right: max(1.6rem, calc(50% - 22rem));
+  width: 100%;
+}
+
+.twill-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.twill-page h1 {
+  margin: 0.6rem 0 1.1rem;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  max-width: 16ch;
+}
+
+.twill-page p {
+  max-width: 36rem;
+  line-height: 1.5;
+}
+
+.twill-product-list {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  max-width: 28rem;
+}
+
+.twill-product-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgb(34 28 22 / 18%);
+}
+
+.twill:not(.is-ready) .twill-hero,
+.twill:not(.is-ready) .twill-board,
+.twill:not(.is-ready) .twill-page {
+  opacity: 0;
+}
+
+.twill.is-ready .twill-hero,
+.twill.is-ready .twill-board,
+.twill.is-ready .twill-page {
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+@media (max-width: 800px) {
+  .twill-board {
+    grid-template-columns: 1fr;
+  }
+
+  .twill-kraft {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .twill-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
