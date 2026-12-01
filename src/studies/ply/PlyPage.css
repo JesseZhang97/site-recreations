@@ -732,6 +732,14 @@
 }
 
 .ply-tile-name { min-width: 0; }
+.ply-talk .ply-tile-name {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
 .ply-tile-years {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -802,24 +810,21 @@
 }
 
 .ply-talk-media {
-  padding: 1.15rem;
+  padding: 1.4rem 1.35rem 1.3rem;
   align-content: end;
+  justify-items: start;
   color: #111;
   background: #ff8a62;
 }
 
-.ply-talk h3 {
+.ply-talk-media p {
   margin: 0;
-  font-size: clamp(1.6rem, 2.6vw, 2.35rem);
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-}
-
-.ply-talk p {
-  margin: 0.55rem 0 0;
-  max-width: 16rem;
-  font-size: 0.92rem;
-  line-height: 1.35;
+  max-width: 16.5rem;
+  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  text-wrap: pretty;
 }
 
 .ply-talk-morning { background: #ff8a62; }
@@ -955,8 +960,9 @@
   min-height: 100svh;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.2rem;
   align-content: start;
-  padding: calc(var(--chrome) + 1.4rem) var(--edge) calc(var(--meter) + 3.2rem);
+  padding: calc(var(--chrome) + 1.6rem) var(--edge) calc(var(--meter) + 3.2rem);
 }
 
 .ply-case-copy {
@@ -967,10 +973,10 @@
 }
 
 .ply-case-copy h1 {
-  margin: 0.15rem 0 0.8rem;
-  font-size: clamp(3rem, 6.2vw, 5.2rem);
-  letter-spacing: -0.045em;
-  line-height: 0.95;
+  margin: 0.4rem 0 0;
+  font-size: clamp(2.8rem, 5.8vw, 5.2rem);
+  letter-spacing: -0.04em;
+  line-height: 0.96;
   font-weight: 700;
 }
 
@@ -984,24 +990,34 @@
 }
 
 .ply-case-years {
-  padding: 0.85rem 0 1.15rem;
-  border-bottom: 1px solid var(--hair);
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: 32rem;
+  padding: 1.05rem 0 1.25rem;
   color: var(--muted);
 }
 
+.ply-case-years::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--hair);
+}
+
 .ply-case-lede {
-  margin: 1.6rem 0 1.2rem;
-  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
-  line-height: 1.4;
-  max-width: 36rem;
+  margin: 1.7rem 0 1.15rem;
+  font-size: clamp(1.2rem, 1.65vw, 1.45rem);
+  line-height: 1.35;
+  max-width: 32rem;
 }
 
 .ply-case-copy p:last-child {
   margin: 0;
-  max-width: 38rem;
+  max-width: 30rem;
   line-height: 1.55;
-  font-size: 1.02rem;
-  color: #2a2a2a;
+  font-size: clamp(1.05rem, 1.35vw, 1.22rem);
+  color: var(--muted);
 }
 
 .ply-case-plate {
@@ -1009,11 +1025,20 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  margin: 2.6rem 0 0;
+  margin: 2.8rem 0 0;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 1rem 0 0 0;
   background: #111;
+}
+
+.ply-lamp.ply-case-plate .ply-lamp-pill {
+  width: min(70%, 38rem);
+  font-size: clamp(2rem, 4.4vw, 3.8rem);
+}
+
+.ply-harbour.ply-case-plate strong {
+  font-size: clamp(2.2rem, 4.8vw, 4.2rem);
 }
 
 .ply-back {
@@ -1022,13 +1047,27 @@
   z-index: 2;
   display: inline-block;
   justify-self: start;
-  margin-top: 2.8rem;
-  padding: 0.35rem 0;
+  margin-top: 2.4rem;
+  margin-left: -0.4rem;
+  padding: 0.35rem 0.4rem;
   font-family: var(--mono);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border-bottom: 1px solid currentColor;
+}
+
+.ply-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px dotted transparent;
+  pointer-events: none;
+}
+
+.ply-back:hover::after,
+.ply-back:focus-visible::after {
+  border-color: currentColor;
 }
 
 .ply-case-missing {

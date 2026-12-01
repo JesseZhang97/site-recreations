@@ -538,11 +538,10 @@ function Home({
           {talks.map((talk) => (
             <article key={talk.id} className="ply-talk">
               <div className={`ply-talk-media ply-talk-${talk.kind}`}>
-                <h3>{talk.title}</h3>
                 <p>{talk.line}</p>
               </div>
               <span className="ply-tile-meta">
-                <span className="ply-tile-name">{talk.title}</span>
+                <h3 className="ply-tile-name">{talk.title}</h3>
                 <span className="ply-tile-years">{talk.year}</span>
               </span>
             </article>
