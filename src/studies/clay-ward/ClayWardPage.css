@@ -276,23 +276,15 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 48%;
-  transition: opacity 0.7s ease, filter 0.7s ease;
-}
-
-.cw-hill-photo.is-night {
   opacity: 0;
+  transition: opacity 0.7s ease;
 }
 
-.cw-hill.is-night .cw-hill-photo.is-night {
+.cw-hill:not(.is-then):not(.is-night) .cw-hill-photo.is-now.is-day,
+.cw-hill:not(.is-then).is-night .cw-hill-photo.is-now.is-night,
+.cw-hill.is-then:not(.is-night) .cw-hill-photo.is-then-day,
+.cw-hill.is-then.is-night .cw-hill-photo.is-then-night {
   opacity: 1;
-}
-
-.cw-hill.is-night .cw-hill-photo.is-day {
-  opacity: 0;
-}
-
-.cw-hill.is-then .cw-hill-photo {
-  filter: sepia(0.28) saturate(0.78) brightness(1.06);
 }
 
 .cw-strip .cw-hill {
