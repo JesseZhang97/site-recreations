@@ -14,7 +14,7 @@ function PullTab({ onPull }: { onPull: () => void }) {
   )
 }
 
-const ROLL_SEGS = 32
+const ROLL_SEGS = 48
 
 function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (delta: number) => void }) {
   const lastX = useRef<number | null>(null)
