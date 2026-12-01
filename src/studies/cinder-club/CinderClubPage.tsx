@@ -3,73 +3,45 @@ import { Link, Route, Routes } from "react-router-dom"
 import "@fontsource/archivo-black/400.css"
 import "@fontsource/bricolage-grotesque/700.css"
 import "@fontsource/bricolage-grotesque/800.css"
+import { DecadeDeck, PosterArt, RunnerBleed, StickerField } from "./CinderArt"
 import "./CinderClubPage.css"
-
-function Shapes() {
-  return (
-    <div className="cc-shapes" aria-hidden="true">
-      <span className="cc-bolt" />
-      <span className="cc-arc is-pink" />
-      <span className="cc-dot" />
-      <span className="cc-arc is-blue" />
-      <span className="cc-tri" />
-    </div>
-  )
-}
-
-function HeroArt() {
-  return (
-    <div className="cc-hero-art" aria-hidden="true">
-      <span className="cc-sky" />
-      <span className="cc-track" />
-      <span className="cc-lane" />
-      <span className="cc-lane is-two" />
-      <span className="cc-block" />
-      <span className="cc-block is-two" />
-      <span className="cc-watch" />
-    </div>
-  )
-}
 
 function Home() {
   return (
     <div className="cc-home">
       <section className="cc-hero">
-        <Shapes />
+        <StickerField />
         <div className="cc-poster">
-          <HeroArt />
-          <p className="cc-lockup">
-            <span>Cinder</span>
-            <strong>Club</strong>
-          </p>
+          <PosterArt />
         </div>
       </section>
 
       <section className="cc-bleed" aria-hidden="true">
-        <div className="cc-runner">
-          <span className="cc-arm" />
-          <span className="cc-torso" />
-          <span className="cc-braid" />
-          <span className="cc-braid is-two" />
-        </div>
+        <RunnerBleed />
       </section>
 
-      <section className="cc-grid-field">
-        <span className="cc-dot is-field" aria-hidden="true" />
-        <span className="cc-star" aria-hidden="true" />
+      <section className="cc-grid-field" aria-hidden="true">
+        <svg className="cc-grid-marks" viewBox="0 0 1440 700">
+          <circle cx="980" cy="320" r="58" fill="#111" />
+          <circle cx="972" cy="306" r="58" fill="#f08a32" stroke="#111" strokeWidth="8" />
+          <g fill="#111">
+            <rect x="944" y="286" width="18" height="6" transform="rotate(28 953 289)" />
+            <rect x="986" y="318" width="16" height="6" transform="rotate(-30 994 321)" />
+            <rect x="960" y="336" width="14" height="5" transform="rotate(12 967 338)" />
+            <rect x="1000" y="274" width="12" height="5" transform="rotate(50 1006 276)" />
+          </g>
+          <path d="M430 470 470 510M470 470 430 510" fill="none" stroke="#111" strokeWidth="8" strokeLinecap="square" />
+          <path d="M430 470 470 510M470 470 430 510" fill="none" stroke="#f7f1e8" strokeWidth="3" strokeLinecap="square" />
+        </svg>
       </section>
 
       <section className="cc-decade">
         <p className="cc-kicker">On the municipal track</p>
         <h1>
           The brightest
-          <span>weekend</span>
-          <span>of the year</span>
+          <span>weekend yet</span>
         </h1>
-        <div className="cc-board" aria-hidden="true">
-          <span className="cc-deck" />
-          <span className="cc-bolt is-board" />
-        </div>
+        <DecadeDeck />
       </section>
     </div>
   )
@@ -79,7 +51,7 @@ function Kit() {
   return (
     <article className="cc-page">
       <p className="cc-kicker">The capsule</p>
-      <h1>Court cotton and weekend kit, invented for the club.</h1>
+      <h1>Court cotton and weekend kit for six starts.</h1>
       <ul>
         <li>Warm-up top in cinder red</li>
         <li>Track shorts with a white bar</li>
@@ -103,10 +75,10 @@ function About() {
   return (
     <article className="cc-page">
       <p className="cc-kicker">The club</p>
-      <h1>A fictional track club in an invented town.</h1>
+      <h1>Six weekends on the municipal track.</h1>
       <p>
-        Cinder Club is a 1990s municipal-track capsule. The place, the kit, and
-        the pictures are our own. This site has a letter, not a checkout.
+        Cinder Club meets in Westfen. The colours come from the cinder, the
+        chalk, and the floodlights. This site has a letter, not a checkout.
       </p>
     </article>
   )
