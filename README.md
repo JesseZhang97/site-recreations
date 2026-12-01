@@ -8,7 +8,7 @@ These studies are not impersonations of the originals, and they are not submitte
 
 ## Studies
 
-1. A composition and typography workbook, after [FORMAT](https://format.obys.agency/).
+1. A studio of layers and careful tools, after [HAOQI.DESIGN](https://haoqi.design/).
 2. A physical micro-interaction study (tear, roll, stick), after [Sweet Tape](https://sweet-tape.com/).
 3. A long-scroll food origin story, after [Agrumea Farm](https://www.agrumeafarm.it/en).
 4. An illustrated event site, after [Chande Bootcamp 2026](https://www.chandebootcamp.com/).

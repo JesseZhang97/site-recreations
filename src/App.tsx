@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom"
 import { IndexPage } from "./pages/IndexPage"
-import { QuadPage } from "./studies/quad/QuadPage"
+import { PlyPage } from "./studies/ply/PlyPage"
 import { VellumPage } from "./studies/vellum/VellumPage"
 import { TwillPage } from "./studies/twill/TwillPage"
 import { BrumaPage } from "./studies/bruma/BrumaPage"
@@ -16,7 +16,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<IndexPage />} />
-      <Route path="/quad/*" element={<QuadPage />} />
+      <Route path="/ply/*" element={<PlyPage />} />
       <Route path="/twill/*" element={<TwillPage />} />
       <Route path="/bruma/*" element={<BrumaPage />} />
       <Route path="/field-week/*" element={<FieldWeekPage />} />

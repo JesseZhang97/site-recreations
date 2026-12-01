@@ -4,10 +4,10 @@ import "./IndexPage.css"
 const studies = [
   {
     num: "01",
-    name: "Quad",
-    en: "A workbook of shapes, ratios, and edges.",
-    zh: "版式课",
-    to: "/quad",
+    name: "Ply",
+    en: "A studio of layers, tools, and careful digital work.",
+    zh: "分层工作室",
+    to: "/ply",
   },
   {
     num: "02",

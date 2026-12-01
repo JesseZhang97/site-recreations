@@ -8,15 +8,13 @@ Do not scrape or vendor files, photographs, models, posters, or type from the re
 
 A restrained typographic list. It states that these are learning studies, not impersonations and not original award entries. It does not compete visually with the eleven works.
 
-## 1. Quad
+## 1. Ply
 
-After the interactive typographic workbook of [FORMAT](https://format.obys.agency/). Not an Obys or DES course.
+After the typographic studio site of [HAOQI.DESIGN](https://haoqi.design/). Not Haoqi, and not that studio's brand.
 
-Quad is a workbook of shapes, ratios, and edges: four lessons (upright, wide, round, and point) on how a field changes what can be said inside it. Invent the name, the lesson copy, and the shapes. Do not use FORMAT’s brand, course language, or images.
+Ply is a fictional studio of layers, tools, and careful digital work. Keep the sticky chrome, the sky-and-word hero, the portrait and about band, the work index, the typographic close, and the contact ask. Invent the name, the person, the copy, the projects, and the pictures. Do not use the original brand, slogans, portrait, 3D word, stickers, or project images.
 
-If the live reference is blocked by a captcha, do not claim a match to its motion or interaction.
-
-Primary type: OFL / SIL faces, self-hosted. The visual system is our own.
+Primary type: OFL / SIL faces, self-hosted. Theme and sound toggles stay in spirit. Quad, the earlier FORMAT study, stays in the repository but is unhooked from the index and routes.
 
 ## 2. Twill
 
