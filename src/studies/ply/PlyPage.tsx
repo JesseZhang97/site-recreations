@@ -436,13 +436,16 @@ function Home({
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY + window.innerHeight * 0.42
-      const contact = document.getElementById("contact")
-      const closeEl = document.getElementById("close")
-      const work = document.getElementById("work")
-      if (contact && y >= contact.offsetTop) setSection("contact")
-      else if (closeEl && y >= closeEl.offsetTop) setSection("close")
-      else if (work && y >= work.offsetTop) setSection("work")
+      // Probe the sticky chrome, not mid-viewport, so ink flips when the
+      // close band actually reaches the header.
+      const probe = 56
+      const topOf = (id: string) => {
+        const el = document.getElementById(id)
+        return el ? el.getBoundingClientRect().top : Number.POSITIVE_INFINITY
+      }
+      if (topOf("contact") <= probe) setSection("contact")
+      else if (topOf("close") <= probe) setSection("close")
+      else if (topOf("work") <= probe) setSection("work")
       else setSection("home")
     }
     onScroll()
@@ -563,7 +566,9 @@ function Home({
           <span className="ply-ask-c">{glyphsOf(askLines[2] ?? [])}</span>
         </h2>
         <div className="ply-contact-bar">
-          <p className="ply-mail">{glyphsOf(mail)}</p>
+          <p className="ply-mail">
+            <a href="mailto:hello@ply.studio">{glyphsOf(mail)}</a>
+          </p>
           <p className="ply-links">
             <Link to="/">Index</Link>
             <span>Note</span>

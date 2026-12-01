@@ -79,7 +79,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ply-boot { display: none; }
-  .ply { transition: none; }
+  .ply,
+  .ply-chrome,
+  .ply-word,
+  .ply-nav { transition: none; }
 }
 
 .ply-chrome {
@@ -100,6 +103,12 @@
 .ply.is-dark .ply-word,
 .ply.is-dark .ply-nav {
   color: #fff;
+}
+
+.ply-chrome,
+.ply-word,
+.ply-nav {
+  transition: color 0.35s ease;
 }
 
 .ply-chrome > * {
@@ -206,7 +215,12 @@
 }
 
 .ply-hero-img {
-  object-position: 50% 38%;
+  /* Taller than the viewport and shifted up so "now" sits in the
+     upper-middle and the slogan can occupy a clear lower band. */
+  inset: auto 0 0 0;
+  top: -13%;
+  height: 120%;
+  object-position: 50% 48%;
 }
 
 .ply-hero {
@@ -219,17 +233,10 @@
 
 .ply-hero-img { z-index: 0; }
 
-.ply-hero > .ply-hero-img,
-.ply-hero > .ply-crosses,
-.ply-hero > .ply-stickers,
-.ply-hero > .ply-cursor,
 .ply-about > .ply-crosses,
 .ply-work > .ply-crosses,
 .ply-close > img,
 .ply-close > .ply-crosses,
-.ply-contact > .ply-contact-sky,
-.ply-contact > .ply-crosses,
-.ply-contact > .ply-stickers,
 .ply-case-body > .ply-crosses {
   grid-column: 1 / -1;
   grid-row: 1 / -1;
@@ -280,15 +287,15 @@
 }
 
 .ply-slogan {
-  grid-column: 1 / 11;
+  grid-column: 1 / 12;
   grid-row: 3;
   font-family: var(--display);
-  font-size: clamp(2.6rem, 5.7vw, 5.2rem);
-  line-height: 0.9;
+  font-size: clamp(2.8rem, 6.4vw, 5.8rem);
+  line-height: 0.88;
   letter-spacing: -0.045em;
   text-transform: uppercase;
-  max-width: 18ch;
-  padding-bottom: 0.2rem;
+  max-width: 22ch;
+  padding-bottom: 0.15rem;
 }
 
 .ply-hero::after,
@@ -368,13 +375,13 @@
 
 .ply-close .ply-crosses {
   color: #fff;
-  z-index: 2;
+  z-index: 1;
 }
 
 .ply-cursor {
   position: absolute;
-  top: 48%;
-  right: 10%;
+  top: 56%;
+  right: 9%;
   width: 4.6rem;
   height: auto;
   z-index: 3;
@@ -394,37 +401,38 @@
 
 .ply-sticker-hold {
   width: 7.2rem;
-  top: 11%;
-  left: 42%;
+  top: 18%;
+  left: 36%;
   transform: rotate(-14deg);
   filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.08));
 }
 
 .ply-sticker-seal {
   width: 5.2rem;
-  top: 2.2%;
-  right: 22%;
+  top: 17%;
+  left: 56%;
+  right: auto;
   transform: rotate(16deg);
   filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.12));
 }
 
 .ply-sticker-scribble {
   width: 4.6rem;
-  top: 28%;
-  left: 18%;
+  top: 32%;
+  left: 12%;
   transform: rotate(-12deg);
 }
 
 .ply-sticker-coin {
   width: 3.3rem;
-  top: 58%;
-  right: 16%;
+  top: 50%;
+  right: 14%;
   transform: rotate(12deg);
 }
 
 .ply-sticker-stamp {
-  top: 15%;
-  right: 8%;
+  top: 36%;
+  right: 6%;
   padding: 0.38rem 0.52rem;
   border: 2px solid #c0434c;
   color: #c0434c;
@@ -436,8 +444,8 @@
 }
 
 .ply-sticker-ticket {
-  top: 63%;
-  left: 8%;
+  top: 44%;
+  left: 5%;
   padding: 0.28rem 0.7rem 0.22rem;
   background: #111;
   color: #f3efe6;
@@ -457,8 +465,8 @@
 
 .ply-sticker-tape {
   width: 6.4rem;
-  top: 6%;
-  left: 22%;
+  top: 8%;
+  left: 26%;
   transform: rotate(-6deg);
   opacity: 0.92;
 }
@@ -472,16 +480,73 @@
 
 .ply-sticker-stone {
   width: 4.2rem;
-  bottom: 28%;
-  left: 30%;
+  top: 48%;
+  left: 24%;
   transform: rotate(-18deg);
 }
 
 .ply-sticker-burst {
   width: 2.2rem;
-  bottom: 22%;
-  right: 32%;
+  top: 54%;
+  right: 28%;
   transform: rotate(20deg);
+}
+
+/* On the contact sky, keep stickers in the upper field, off the ask. */
+.ply-contact .ply-sticker-hold {
+  top: 12%;
+  left: 28%;
+}
+
+.ply-contact .ply-sticker-seal {
+  top: 14%;
+  left: 62%;
+}
+
+.ply-contact .ply-sticker-ticket {
+  top: 22%;
+  left: 7%;
+}
+
+.ply-contact .ply-sticker-stone {
+  top: 24%;
+  left: auto;
+  right: 22%;
+}
+
+.ply-contact .ply-sticker-burst {
+  top: 18%;
+  right: 16%;
+}
+
+.ply-contact .ply-sticker-stamp {
+  top: 20%;
+  right: 8%;
+}
+
+.ply-contact .ply-sticker-scribble {
+  top: 15%;
+  left: 8%;
+}
+
+.ply-contact .ply-sticker-pin {
+  top: 20%;
+  left: 46%;
+}
+
+.ply-contact .ply-sticker-star {
+  top: 11%;
+  right: 30%;
+}
+
+.ply-contact .ply-sticker-coin {
+  top: 22%;
+  right: 36%;
+}
+
+.ply-contact .ply-cursor {
+  top: 16%;
+  right: 24%;
 }
 
 .ply-tint { display: inline; }
@@ -499,9 +564,9 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 2rem 1.4rem;
-  align-items: center;
+  align-items: start;
   min-height: 100svh;
-  padding: var(--chrome) var(--edge) calc(var(--meter) + 2rem);
+  padding: calc(var(--chrome) + 0.35rem) var(--edge) calc(var(--meter) + 2rem);
 }
 
 .ply-portrait-wrap {
@@ -535,12 +600,13 @@
   grid-column: 6 / 13;
   position: relative;
   z-index: 2;
-  max-width: 38rem;
+  max-width: 36rem;
   padding-left: 1.2rem;
+  padding-top: 0.15rem;
 }
 
 .ply-about-copy h2 {
-  margin: 0 0 1.6rem;
+  margin: 0 0 1.35rem;
   font-size: clamp(1.9rem, 3.7vw, 3.35rem);
   line-height: 1.12;
   letter-spacing: -0.035em;
@@ -551,16 +617,16 @@
   margin: 0;
   color: var(--muted);
   font-size: clamp(1.05rem, 1.35vw, 1.25rem);
-  line-height: 1.45;
-  max-width: 32rem;
+  line-height: 1.55;
+  max-width: 28rem;
 }
 
 .ply-work {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 1.2rem;
-  row-gap: 2.6rem;
-  padding: var(--chrome) var(--edge) calc(var(--meter) + 2.6rem);
+  row-gap: 2.4rem;
+  padding: calc(var(--chrome) + 1.6rem) var(--edge) calc(var(--meter) + 2.6rem);
 }
 
 .ply-work > .ply-crosses {
@@ -614,7 +680,7 @@
 }
 
 .ply-tile.is-featured .ply-tile-media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
 }
 
 .ply-work-pair .ply-tile-media,
@@ -778,13 +844,14 @@
   letter-spacing: -0.045em;
   text-transform: uppercase;
   white-space: pre-line;
+  text-shadow: 0 0 2.2rem rgba(0, 0, 0, 0.32);
 }
 
 .ply-contact {
   display: grid;
   grid-template-rows: 1fr auto auto;
   align-content: stretch;
-  padding: var(--chrome) var(--edge) calc(var(--meter) + 1.4rem);
+  padding: var(--chrome) var(--edge) calc(var(--meter) + 0.55rem);
   color: #111;
 }
 
@@ -803,8 +870,8 @@
   margin: 0;
   width: 100%;
   font-family: var(--display);
-  font-size: clamp(2.5rem, 5.7vw, 5.2rem);
-  line-height: 0.9;
+  font-size: clamp(2.8rem, 6.4vw, 5.8rem);
+  line-height: 0.88;
   letter-spacing: -0.045em;
   text-transform: uppercase;
 }
@@ -829,6 +896,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 1.2rem;
+  padding-top: 2.2rem;
   font-family: var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -849,12 +917,18 @@
 
 .ply-links a,
 .ply-links span,
-.ply-mail {
+.ply-mail,
+.ply-mail a {
   position: relative;
   padding: 0.35rem 0.4rem;
 }
 
-.ply-links a::after {
+.ply-mail {
+  padding: 0;
+}
+
+.ply-links a::after,
+.ply-mail a::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -862,12 +936,14 @@
   pointer-events: none;
 }
 
-.ply-links a:hover::after {
+.ply-links a:hover::after,
+.ply-mail a:hover::after,
+.ply-mail a:focus-visible::after {
   border-color: currentColor;
 }
 
 .ply-copy {
-  margin: 0.3rem 0 0;
+  margin: 0.55rem 0 0;
   font-family: var(--mono);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
