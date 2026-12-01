@@ -17,8 +17,10 @@
 }
 
 .bh-bar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 4;
   display: flex;
   justify-content: space-between;
@@ -41,7 +43,7 @@
 
 .bh-intro {
   position: relative;
-  min-height: calc(100vh - 3.4rem);
+  min-height: 100vh;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -60,14 +62,14 @@
   line-height: 0.8;
 }
 
-.bh-mark {
+.bh-mark-art {
   position: absolute;
-  top: 4.6rem;
+  top: 4.4rem;
   left: 50%;
-  width: 1.4rem;
-  height: 1.4rem;
-  transform: translateX(-50%) rotate(45deg);
-  border: 1px solid rgb(232 228 216 / 70%);
+  width: 2rem;
+  height: 2rem;
+  transform: translateX(-50%);
+  color: rgb(232 228 216 / 80%);
 }
 
 .bh-intro h1,
@@ -252,11 +254,15 @@
 }
 
 .bh-scene-copy {
-  position: relative;
-  z-index: 1;
-  padding: 5.5rem 1.4rem 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9%;
+  z-index: 2;
+  padding: 0 1.4rem;
   text-align: center;
-  text-shadow: 0 1px 16px rgb(20 24 18 / 28%);
+  pointer-events: none;
+  text-shadow: 0 2px 18px rgb(20 24 18 / 28%);
 }
 
 .bh-switch-line {
@@ -357,4 +363,47 @@
 .bh-home.is-night .bh-bar,
 .bh-home.is-night .bh-feet {
   color: #e8e4d8;
+}
+
+.bh-scene {
+  height: 100vh;
+  min-height: 100vh;
+}
+
+.bh-scene-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bh-frame .bh-scene-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bh-scene-copy h2,
+.bh-switch-line {
+  pointer-events: none;
+}
+
+.bh-switch-line button {
+  pointer-events: auto;
+}
+
+.bh-home.is-day .bh-scene-copy {
+  color: #f7f3ec;
+  text-shadow: 0 2px 18px rgb(20 30 40 / 35%);
+}
+
+.bh-home.is-night .bh-scene-copy {
+  color: #f4efe6;
+  text-shadow: 0 2px 18px rgb(8 10 16 / 45%);
+}
+
+.bh-home.is-day .bh-bar {
+  text-shadow: 0 1px 10px rgb(20 40 50 / 35%);
 }

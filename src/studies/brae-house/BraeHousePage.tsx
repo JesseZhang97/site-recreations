@@ -1,23 +1,7 @@
 import { useState } from "react"
 import { Link, Route, Routes } from "react-router-dom"
+import { FigMark, HouseScene } from "./BraeHouseArt"
 import "./BraeHousePage.css"
-
-function House({ night }: { night: boolean }) {
-  return (
-    <div className={`bh-house ${night ? "is-night" : "is-day"}`} aria-hidden="true">
-      <span className="bh-sky" />
-      <span className="bh-hill" />
-      <span className="bh-tree is-a" />
-      <span className="bh-tree is-b" />
-      <span className="bh-tree is-c" />
-      <span className="bh-block is-left" />
-      <span className="bh-block is-mid" />
-      <span className="bh-block is-right" />
-      <span className="bh-vine" />
-      <span className="bh-pool" />
-    </div>
-  )
-}
 
 function Home() {
   const [night, setNight] = useState(false)
@@ -25,7 +9,7 @@ function Home() {
     <div className={`bh-home ${night ? "is-night" : "is-day"}`}>
       <section className="bh-intro">
         <span className="bh-ghost">the slope</span>
-        <div className="bh-mark" aria-hidden="true" />
+        <FigMark />
         <p className="bh-side is-left">West</p>
         <h1>
           Brae
@@ -40,7 +24,7 @@ function Home() {
       </section>
 
       <section className="bh-scene">
-        <House night={night} />
+        <HouseScene night={night} />
         <div className="bh-scene-copy">
           <h2>
             Brae
@@ -65,7 +49,7 @@ function Home() {
         <h2>West light</h2>
         <div className="bh-frames">
           <figure className={`bh-frame ${night ? "is-night" : "is-day"}`}>
-            <House night={night} />
+            <HouseScene night={night} />
           </figure>
         </div>
       </section>
@@ -78,7 +62,7 @@ function Rooms() {
     <article className="bh-page">
       <p className="bh-kicker">The rooms</p>
       <h1>A west room, a kitchen, and a path of stone.</h1>
-      <p>The rooms are invented for this hillside house. There is no plan taken from another building.</p>
+      <p>A west room for the evening, a kitchen that opens to the path, and a stone floor that holds the day’s heat.</p>
     </article>
   )
 }
@@ -98,7 +82,7 @@ function Letter() {
     <article className="bh-page">
       <p className="bh-kicker">A letter</p>
       <h1>Write to the house.</h1>
-      <p>There is a letter, not a booking form.</p>
+      <p>Write a letter to the house, and we will write back.</p>
     </article>
   )
 }
