@@ -14,6 +14,7 @@ import {
   type Grid,
   type Track,
 } from "./tracks"
+import { Sleeve } from "./CountInArt"
 import "./CountInPage.css"
 
 export function CountInPage() {
@@ -72,14 +73,7 @@ function RoomPage() {
           onClick={() => navigate("/count-in/sequencer")}
           aria-label="Open the Hall Tone sequencer"
         >
-          <span className="cin-cover-arc">COUNT IN</span>
-          <span className="cin-cover-door" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="cin-cover-sub">Hall Tone</span>
+          <Sleeve />
         </button>
       </main>
     </Chrome>
