@@ -1,51 +1,110 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link, Route, Routes } from "react-router-dom"
 import { FigMark, HouseScene } from "./BraeHouseArt"
+import { gsap, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./BraeHousePage.css"
 
 function Home() {
   const [night, setNight] = useState(false)
-  return (
-    <div className={`bh-home ${night ? "is-night" : "is-day"}`}>
-      <section className="bh-intro">
-        <span className="bh-ghost">the slope</span>
-        <FigMark />
-        <p className="bh-side is-left">West</p>
-        <h1>
-          Brae
-          <span>House</span>
-          <em>the slope</em>
-        </h1>
-        <p className="bh-side is-right">Hill</p>
-        <p className="bh-tag">
-          Brae House
-          <span>A house that faces the evening.</span>
-        </p>
-      </section>
+  const rootRef = useRef<HTMLDivElement>(null)
 
-      <section className="bh-scene">
-        <HouseScene night={night} />
-        <div className="bh-scene-copy">
-          <h2>
-            Brae
-            <span>House</span>
-            <em>the slope</em>
-          </h2>
-          <p className="bh-switch-line">
-            <span>A slope</span>
-            <span className="bh-switch-group">
-              <button type="button" className={!night ? "is-on" : ""} onClick={() => setNight(false)}>
-                By day
-              </button>
-              <span className="bh-rule" />
-              <button type="button" className={night ? "is-on" : ""} onClick={() => setNight(true)}>
-                By night
-              </button>
-            </span>
-            <span>to face west</span>
-          </p>
+  useStudioScroll(rootRef, () => {
+    const take = rootRef.current?.querySelector(".bh-take")
+    if (!take) return
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: take,
+        start: "top top",
+        end: "+=175%",
+        pin: true,
+        scrub: 0.7,
+        anticipatePin: 1,
+      },
+    })
+
+    tl.to(".bh-intro-wash", { opacity: 0, duration: 0.42, ease: "none" }, 0.04)
+    tl.to(".bh-ghost", { opacity: 0, duration: 0.28, ease: "none" }, 0.1)
+    tl.to(".bh-mark-art", { opacity: 0, duration: 0.2, ease: "none" }, 0.12)
+    tl.to(".bh-tag", { opacity: 0, duration: 0.22, ease: "none" }, 0.12)
+    tl.to(".bh-side", { opacity: 0, y: -12, duration: 0.22, ease: "none" }, 0.16)
+    tl.to(".bh-intro h1", { y: "-28vh", duration: 0.48, ease: "none" }, 0.12)
+    tl.to(".bh-intro h1", { opacity: 0, duration: 0.18, ease: "none" }, 0.48)
+    tl.fromTo(
+      ".bh-scene-copy",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.28, ease: "none" },
+      0.5,
+    )
+    tl.fromTo(
+      ".bh-scene-art",
+      { scale: 1.08 },
+      { scale: 1, duration: 0.85, ease: "none" },
+      0,
+    )
+
+    gsap.fromTo(
+      ".bh-frame",
+      { scale: 0.78 },
+      {
+        scale: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".bh-location",
+          start: "top 85%",
+          end: "top 40%",
+          scrub: 0.5,
+        },
+      },
+    )
+  }, [])
+
+  return (
+    <div ref={rootRef} className={`bh-home ${night ? "is-night" : "is-day"}`}>
+      <div className="bh-take">
+        <div className="bh-take-stage">
+          <section className="bh-scene">
+            <HouseScene night={night} />
+            <div className="bh-scene-copy">
+              <h2>
+                Brae
+                <span>House</span>
+                <em>the slope</em>
+              </h2>
+              <p className="bh-switch-line">
+                <span>A slope</span>
+                <span className="bh-switch-group">
+                  <button type="button" className={!night ? "is-on" : ""} onClick={() => setNight(false)}>
+                    By day
+                  </button>
+                  <span className="bh-rule" />
+                  <button type="button" className={night ? "is-on" : ""} onClick={() => setNight(true)}>
+                    By night
+                  </button>
+                </span>
+                <span>to face west</span>
+              </p>
+            </div>
+          </section>
+
+          <section className="bh-intro">
+            <div className="bh-intro-wash" aria-hidden="true" />
+            <span className="bh-ghost">the slope</span>
+            <FigMark />
+            <p className="bh-side is-left">West</p>
+            <h1>
+              Brae
+              <span>House</span>
+              <em>the slope</em>
+            </h1>
+            <p className="bh-side is-right">Hill</p>
+            <p className="bh-tag">
+              Brae House
+              <span>A house that faces the evening.</span>
+            </p>
+          </section>
         </div>
-      </section>
+      </div>
 
       <section className="bh-location">
         <div className="bh-location-lockup">
@@ -135,6 +194,7 @@ function Letter() {
 }
 
 export function BraeHousePage() {
+  useStudioLenis()
   return (
     <div className="bh">
       <header className="bh-bar">

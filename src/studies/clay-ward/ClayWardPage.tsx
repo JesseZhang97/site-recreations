@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import "@fontsource/archivo-black/400.css"
 import { HillWorld } from "./ClayWardArt"
@@ -15,13 +15,31 @@ export function ClayWardPage() {
   const [pos, setPos] = useState<Point>({ x: 0, y: 0 })
   const [active, setActive] = useState<Place | null>(null)
   const drag = useRef<{ start: Point; origin: Point } | null>(null)
+  const velocity = useRef<Point>({ x: 0, y: 0 })
+  const lastMove = useRef<{ point: Point; time: number } | null>(null)
+  const coast = useRef(0)
+
+  useEffect(() => () => window.cancelAnimationFrame(coast.current), [])
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId)
+    window.cancelAnimationFrame(coast.current)
+    velocity.current = { x: 0, y: 0 }
+    lastMove.current = { point: { x: event.clientX, y: event.clientY }, time: performance.now() }
     drag.current = { start: { x: event.clientX, y: event.clientY }, origin: pos }
   }
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return
+    const now = performance.now()
+    const previous = lastMove.current
+    if (previous) {
+      const dt = Math.max(now - previous.time, 8)
+      velocity.current = {
+        x: ((event.clientX - previous.point.x) / dt) * 16.7,
+        y: ((event.clientY - previous.point.y) / dt) * 16.7,
+      }
+    }
+    lastMove.current = { point: { x: event.clientX, y: event.clientY }, time: now }
     setPos({
       x: drag.current.origin.x + event.clientX - drag.current.start.x,
       y: drag.current.origin.y + event.clientY - drag.current.start.y,
@@ -29,6 +47,24 @@ export function ClayWardPage() {
   }
   const onPointerUp = () => {
     drag.current = null
+    lastMove.current = null
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      velocity.current = { x: 0, y: 0 }
+      return
+    }
+    const tick = () => {
+      velocity.current = {
+        x: velocity.current.x * 0.9,
+        y: velocity.current.y * 0.9,
+      }
+      if (Math.hypot(velocity.current.x, velocity.current.y) < 0.25) return
+      setPos((value) => ({
+        x: value.x + velocity.current.x,
+        y: value.y + velocity.current.y,
+      }))
+      coast.current = window.requestAnimationFrame(tick)
+    }
+    coast.current = window.requestAnimationFrame(tick)
   }
 
   return (

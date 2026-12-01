@@ -493,3 +493,44 @@
     grid-template-columns: 1fr;
   }
 }
+
+.bruma-menu {
+  animation: bruma-menu-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bruma-menu nav a {
+  animation: bruma-link-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bruma-menu nav a:nth-child(1) { animation-delay: 0.05s; }
+.bruma-menu nav a:nth-child(2) { animation-delay: 0.09s; }
+.bruma-menu nav a:nth-child(3) { animation-delay: 0.13s; }
+.bruma-menu nav a:nth-child(4) { animation-delay: 0.17s; }
+.bruma-menu nav a:nth-child(5) { animation-delay: 0.21s; }
+.bruma-menu nav a:nth-child(6) { animation-delay: 0.25s; }
+
+@keyframes bruma-menu-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bruma-link-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bruma-menu,
+  .bruma-menu nav a {
+    animation: none;
+  }
+
+  .bruma-story .bruma-kicker,
+  .bruma-story h1,
+  .bruma-story .bruma-lede,
+  .bruma-story .bruma-facts,
+  .bruma-story .bruma-follow {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

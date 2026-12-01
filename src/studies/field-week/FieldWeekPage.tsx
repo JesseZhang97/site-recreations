@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, Route, Routes } from "react-router-dom"
 import "@fontsource/bricolage-grotesque/700.css"
 import "@fontsource/bricolage-grotesque/800.css"
 import { PortraitDrawing, ValleyDrawing } from "./drawings"
 import { people, type Person } from "./people"
+import { gsap, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./FieldWeekPage.css"
 
 function Clock() {
@@ -80,8 +81,42 @@ function Portrait({ person, index }: { person: Person; index: string }) {
 }
 
 function Home() {
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useStudioScroll(rootRef, () => {
+    gsap.fromTo(
+      ".fw-share h2, .fw-share-copy",
+      { y: 28, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".fw-share",
+          start: "top 82%",
+          end: "top 50%",
+          scrub: 0.5,
+        },
+      },
+    )
+    gsap.fromTo(
+      ".fw-valley",
+      { y: 36 },
+      {
+        y: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".fw-share",
+          start: "top 85%",
+          end: "top 45%",
+          scrub: 0.6,
+        },
+      },
+    )
+  }, [])
+
   return (
-    <div className="fw-home">
+    <div ref={rootRef} className="fw-home">
       <section className="fw-split">
         <div className="fw-mosaic">
           <PixelField />
@@ -193,6 +228,7 @@ function About() {
 }
 
 export function FieldWeekPage() {
+  useStudioLenis()
   return (
     <div className="fw">
       <header className="fw-bar">

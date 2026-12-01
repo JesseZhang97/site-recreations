@@ -49,7 +49,7 @@ export function WrenPage() {
               {id === "start" && !node.letter ? (
                 <p className="wren-hint">[click a line to answer]</p>
               ) : null}
-              <p className="wren-line">{node.line}</p>
+              <p className="wren-line" key={id}>{node.line}</p>
             </header>
             {node.letter ? (
               <form

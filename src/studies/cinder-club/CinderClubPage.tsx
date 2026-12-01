@@ -1,14 +1,123 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link, Route, Routes } from "react-router-dom"
 import "@fontsource/archivo-black/400.css"
 import "@fontsource/bricolage-grotesque/700.css"
 import "@fontsource/bricolage-grotesque/800.css"
 import { DecadeDeck, PosterArt, RunnerBleed, StickerField } from "./CinderArt"
+import { gsap, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./CinderClubPage.css"
 
 function Home() {
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useStudioScroll(rootRef, () => {
+    gsap.fromTo(
+      ".cc-poster",
+      { y: 0, scale: 1 },
+      {
+        y: -64,
+        scale: 0.94,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cc-hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.55,
+        },
+      },
+    )
+    gsap.fromTo(
+      ".cc-stickers",
+      { y: 0 },
+      {
+        y: 72,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cc-hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.7,
+        },
+      },
+    )
+    gsap.fromTo(
+      ".cc-runner-art",
+      { scale: 1.06 },
+      {
+        scale: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cc-bleed",
+          start: "top 92%",
+          end: "top 18%",
+          scrub: 0.6,
+        },
+      },
+    )
+    gsap.fromTo(
+      ".cc-grid-marks",
+      { y: 36 },
+      {
+        y: -24,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cc-grid-field",
+          start: "top 90%",
+          end: "bottom top",
+          scrub: 0.7,
+        },
+      },
+    )
+    gsap.fromTo(
+      ".cc-decade h1, .cc-decade .cc-kicker",
+      { y: 40, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cc-decade",
+          start: "top 82%",
+          end: "top 46%",
+          scrub: 0.5,
+        },
+      },
+    )
+    gsap.fromTo(
+      ".cc-deck-art",
+      { x: 72, y: -28, opacity: 0 },
+      {
+        x: 0,
+        y: 0,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cc-decade",
+          start: "top 78%",
+          end: "top 42%",
+          scrub: 0.55,
+        },
+      },
+    )
+    gsap.fromTo(
+      ".cc-decade-bolt",
+      { y: 24, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cc-decade",
+          start: "top 70%",
+          end: "top 40%",
+          scrub: 0.5,
+        },
+      },
+    )
+  }, [])
+
   return (
-    <div className="cc-home">
+    <div ref={rootRef} className="cc-home">
       <section className="cc-hero">
         <StickerField />
         <div className="cc-poster">
@@ -153,6 +262,7 @@ function Letter() {
 
 export function CinderClubPage() {
   const [menu, setMenu] = useState(false)
+  useStudioLenis()
   return (
     <div className="cc">
       <header className="cc-bar">

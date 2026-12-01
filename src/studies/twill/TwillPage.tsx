@@ -19,7 +19,17 @@ function PullTab({ onPull }: { onPull: () => void }) {
 
 const ROLL_SEGS = 48
 
-function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (delta: number) => void }) {
+function Roll({
+  weave,
+  spin,
+  onSpin,
+  onSpinEnd,
+}: {
+  weave: Weave
+  spin: number
+  onSpin: (delta: number) => void
+  onSpinEnd?: () => void
+}) {
   const lastX = useRef<number | null>(null)
 
   return (
@@ -43,6 +53,11 @@ function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (de
       }}
       onPointerUp={() => {
         lastX.current = null
+        onSpinEnd?.()
+      }}
+      onPointerCancel={() => {
+        lastX.current = null
+        onSpinEnd?.()
       }}
       role="slider"
       aria-label={`Turn the ${weave.name} roll`}
@@ -85,7 +100,38 @@ function Home() {
   const [spin, setSpin] = useState(8)
   const [torn, setTorn] = useState(false)
   const accum = useRef(0)
+  const velocity = useRef(0)
+  const coast = useRef(0)
   const weave = weaves[index]
+
+  useEffect(() => () => window.cancelAnimationFrame(coast.current), [])
+
+  const applyDelta = (delta: number) => {
+    setSpin((value) => value + delta * 0.6)
+    accum.current += delta
+    if (accum.current > 140) {
+      setIndex((value) => (value + 1) % weaves.length)
+      accum.current = 0
+    } else if (accum.current < -140) {
+      setIndex((value) => (value + weaves.length - 1) % weaves.length)
+      accum.current = 0
+    }
+  }
+
+  const onSpinEnd = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const tick = () => {
+      if (Math.abs(velocity.current) < 0.18) {
+        velocity.current = 0
+        return
+      }
+      applyDelta(velocity.current)
+      velocity.current *= 0.935
+      coast.current = window.requestAnimationFrame(tick)
+    }
+    window.cancelAnimationFrame(coast.current)
+    coast.current = window.requestAnimationFrame(tick)
+  }
 
   return (
     <div className="twill-home">
@@ -102,16 +148,11 @@ function Home() {
             weave={weave}
             spin={spin}
             onSpin={(delta) => {
-              setSpin((value) => value + delta * 0.6)
-              accum.current += delta
-              if (accum.current > 140) {
-                setIndex((value) => (value + 1) % weaves.length)
-                accum.current = 0
-              } else if (accum.current < -140) {
-                setIndex((value) => (value + weaves.length - 1) % weaves.length)
-                accum.current = 0
-              }
+              window.cancelAnimationFrame(coast.current)
+              velocity.current = delta
+              applyDelta(delta)
             }}
+            onSpinEnd={onSpinEnd}
           />
         </div>
         <div className={torn ? "twill-strip is-out" : "twill-strip"}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom"
 import "@fontsource/ibm-plex-mono/400.css"
 import "@fontsource/ibm-plex-mono/500.css"
@@ -84,19 +84,66 @@ function Reel() {
   const [index, setIndex] = useState(0)
   const navigate = useNavigate()
   const current = works[index]
+  const lock = useRef(0)
+  const startX = useRef<number | null>(null)
+  const swiped = useRef(false)
+  const rootRef = useRef<HTMLElement>(null)
+
+  const step = (dir: number) => {
+    const now = Date.now()
+    if (now - lock.current < 300) return
+    lock.current = now
+    setIndex((value) => wrap(value, dir))
+  }
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowLeft") setIndex((value) => wrap(value, -1))
-      if (event.key === "ArrowRight") setIndex((value) => wrap(value, 1))
+      if (event.key === "ArrowLeft") step(-1)
+      if (event.key === "ArrowRight") step(1)
       if (event.key === "Enter") navigate(`/helical/work/${works[index].slug}`)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [index, navigate])
 
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const onWheel = (event: WheelEvent) => {
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+      if (Math.abs(delta) < 8) return
+      event.preventDefault()
+      step(delta > 0 ? 1 : -1)
+    }
+    root.addEventListener("wheel", onWheel, { passive: false })
+    return () => root.removeEventListener("wheel", onWheel)
+  }, [])
+
   return (
-    <section className="helical-reel" aria-label="Work reel">
+    <section
+      ref={rootRef}
+      className="helical-reel"
+      aria-label="Work reel"
+      onPointerDown={(event) => {
+        swiped.current = false
+        startX.current = event.clientX
+      }}
+      onPointerUp={(event) => {
+        if (startX.current == null) return
+        const dx = event.clientX - startX.current
+        startX.current = null
+        if (dx > 42) {
+          swiped.current = true
+          step(-1)
+        } else if (dx < -42) {
+          swiped.current = true
+          step(1)
+        }
+      }}
+      onPointerCancel={() => {
+        startX.current = null
+      }}
+    >
       <div className="helical-row">
         {works.map((work, workIndex) => {
           const offset = offsetOf(workIndex, index)
@@ -108,6 +155,7 @@ function Reel() {
               className={`helical-slot is-offset-${offset}`}
               type="button"
               onClick={() => {
+                if (swiped.current) return
                 if (offset === 0) navigate(`/helical/work/${work.slug}`)
                 else setIndex(workIndex)
               }}

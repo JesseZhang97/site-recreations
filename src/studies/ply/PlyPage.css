@@ -1110,3 +1110,49 @@
   .ply-ask-c { grid-column: 1 / -1; justify-self: start; }
   .ply-contact-bar { flex-direction: column; }
 }
+
+.ply-cursor.is-follow {
+  position: fixed;
+  right: auto;
+  top: auto;
+  z-index: 40;
+  transform: translate(-18%, -12%) rotate(8deg);
+}
+
+@media (pointer: fine) {
+  .ply.is-cursor,
+  .ply.is-cursor a,
+  .ply.is-cursor button {
+    cursor: none;
+  }
+}
+
+.ply-hero-img {
+  will-change: transform;
+}
+
+.ply-tile,
+.ply-talk {
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ply-cursor.is-follow {
+    position: absolute;
+    transform: rotate(8deg);
+  }
+
+  .ply.is-cursor,
+  .ply.is-cursor a,
+  .ply.is-cursor button {
+    cursor: auto;
+  }
+
+  .ply-hero-img,
+  .ply-tile,
+  .ply-talk {
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type Ref } from "react"
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom"
 import "@fontsource/ibm-plex-mono/400.css"
 import "@fontsource/ibm-plex-mono/500.css"
@@ -12,6 +12,7 @@ import burstSrc from "./assets/burst.jpg"
 import ridgeSrc from "./assets/ridge.jpg"
 import floodSrc from "./assets/flood.jpg"
 import { projects, talks, type Project } from "./projects"
+import { gsap, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./PlyPage.css"
 
 const images: Record<string, string> = { ridge: ridgeSrc, flood: floodSrc }
@@ -54,6 +55,51 @@ function useClock() {
 
 function prefersReduce() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+function useCursorFollow() {
+  const cursorRef = useRef<SVGSVGElement>(null)
+  const target = useRef({ x: 0, y: 0 })
+  const pos = useRef({ x: 0, y: 0 })
+  const armedRef = useRef(false)
+  const [armed, setArmed] = useState(false)
+
+  useEffect(() => {
+    if (prefersReduce()) return
+    let raf = 0
+    const loop = () => {
+      const el = cursorRef.current
+      pos.current.x += (target.current.x - pos.current.x) * 0.2
+      pos.current.y += (target.current.y - pos.current.y) * 0.2
+      if (el && armedRef.current) {
+        el.style.left = `${pos.current.x}px`
+        el.style.top = `${pos.current.y}px`
+      }
+      raf = window.requestAnimationFrame(loop)
+    }
+    const onMove = (event: MouseEvent) => {
+      target.current = { x: event.clientX, y: event.clientY }
+      if (!armedRef.current) {
+        pos.current = { x: event.clientX, y: event.clientY }
+        armedRef.current = true
+        setArmed(true)
+      }
+    }
+    const onLeave = () => {
+      armedRef.current = false
+      setArmed(false)
+    }
+    window.addEventListener("mousemove", onMove)
+    document.documentElement.addEventListener("mouseleave", onLeave)
+    raf = window.requestAnimationFrame(loop)
+    return () => {
+      window.removeEventListener("mousemove", onMove)
+      document.documentElement.removeEventListener("mouseleave", onLeave)
+      window.cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  return { cursorRef, armed }
 }
 
 function useScramble(text: string, on: boolean) {
@@ -139,9 +185,20 @@ function Crosshairs() {
   )
 }
 
-function CursorMark() {
+function CursorMark({
+  cursorRef,
+  armed,
+}: {
+  cursorRef?: Ref<SVGSVGElement>
+  armed?: boolean
+}) {
   return (
-    <svg className="ply-cursor" viewBox="0 0 88 96" aria-hidden="true">
+    <svg
+      ref={cursorRef}
+      className={armed ? "ply-cursor is-follow" : "ply-cursor"}
+      viewBox="0 0 88 96"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id="ply-cursor-g" x1="0.15" y1="0" x2="0.9" y2="1">
           <stop offset="0" stopColor="#9fd2ff" />
@@ -391,6 +448,8 @@ function Home({
   setSound,
   xy,
   clock,
+  cursorRef,
+  cursorArmed,
 }: {
   theme: "A" | "B"
   sound: boolean
@@ -398,7 +457,10 @@ function Home({
   setSound: (v: boolean) => void
   xy: { x: number; y: number }
   clock: string
+  cursorRef: Ref<SVGSVGElement>
+  cursorArmed: boolean
 }) {
+  const rootRef = useRef<HTMLDivElement>(null)
   const [section, setSection] = useState<"home" | "work" | "close" | "contact">("home")
   const [booting, setBooting] = useState(true)
   const bootStarted = useRef(Date.now())
@@ -453,6 +515,40 @@ function Home({
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  useStudioScroll(rootRef, () => {
+    gsap.fromTo(
+      ".ply-hero-img",
+      { y: 0 },
+      {
+        y: 72,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".ply-hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.5,
+        },
+      },
+    )
+    gsap.utils.toArray<HTMLElement>(".ply-tile, .ply-talk").forEach((el) => {
+      gsap.fromTo(
+        el,
+        { y: 28, opacity: 0.72 },
+        {
+          y: 0,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 90%",
+            end: "top 68%",
+            scrub: 0.45,
+          },
+        },
+      )
+    })
+  }, [])
+
   const jump = (id: string) => {
     const reduced = prefersReduce()
     if (id === "top") {
@@ -472,7 +568,8 @@ function Home({
 
   return (
     <div
-      className={`ply ${theme === "B" ? "is-b" : ""} ${booting ? "is-booting" : ""} ${section === "close" ? "is-dark" : ""}`}
+      ref={rootRef}
+      className={`ply ${theme === "B" ? "is-b" : ""} ${booting ? "is-booting" : ""} ${section === "close" ? "is-dark" : ""} ${cursorArmed ? "is-cursor" : ""}`}
     >
       {booting && (
         <div className="ply-boot" aria-hidden="true">
@@ -500,7 +597,7 @@ function Home({
         />
         <Crosshairs />
         {theme === "B" && <Stickers />}
-        <CursorMark />
+        <CursorMark cursorRef={cursorRef} armed={cursorArmed} />
         <p className="ply-role">{glyphsOf(role)}</p>
         <p className="ply-kicker">{glyphsOf(kicker)}</p>
         <p className="ply-bio">{glyphsOf(bio)}</p>
@@ -587,6 +684,8 @@ function Case({
   setSound,
   xy,
   clock,
+  cursorRef,
+  cursorArmed,
 }: {
   theme: "A" | "B"
   sound: boolean
@@ -594,6 +693,8 @@ function Case({
   setSound: (v: boolean) => void
   xy: { x: number; y: number }
   clock: string
+  cursorRef: Ref<SVGSVGElement>
+  cursorArmed: boolean
 }) {
   const { slug = "" } = useParams()
   const navigate = useNavigate()
@@ -607,7 +708,7 @@ function Case({
     )
   }
   return (
-    <div className={`ply ply-case ${theme === "B" ? "is-b" : ""}`}>
+    <div className={`ply ply-case ${theme === "B" ? "is-b" : ""} ${cursorArmed ? "is-cursor" : ""}`}>
       <Chrome
         theme={theme}
         sound={sound}
@@ -621,6 +722,7 @@ function Case({
         }}
       />
       <Meter x={xy.x} y={xy.y} clock={clock} />
+      <CursorMark cursorRef={cursorRef} armed={cursorArmed} />
       <article className="ply-case-body">
         <Crosshairs />
         <div className="ply-case-copy">
@@ -659,6 +761,8 @@ export function PlyPage() {
   const [sound, setSound] = useState(false)
   const [xy, setXy] = useState({ x: 0, y: 0 })
   const clock = useClock()
+  const { cursorRef, armed: cursorArmed } = useCursorFollow()
+  useStudioLenis()
 
   useEffect(() => {
     const onMove = (event: MouseEvent) => setXy({ x: event.clientX, y: event.clientY })
@@ -666,7 +770,7 @@ export function PlyPage() {
     return () => window.removeEventListener("mousemove", onMove)
   }, [])
 
-  const shared = { theme, sound, setTheme, setSound, xy, clock }
+  const shared = { theme, sound, setTheme, setSound, xy, clock, cursorRef, cursorArmed }
 
   return (
     <Routes>

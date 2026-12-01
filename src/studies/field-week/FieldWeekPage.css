@@ -474,3 +474,19 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.fw-share h2,
+.fw-share-copy,
+.fw-valley {
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-share h2,
+  .fw-share-copy,
+  .fw-valley {
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto;
+  }
+}

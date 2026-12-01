@@ -704,3 +704,31 @@
     transition: none;
   }
 }
+
+.cc-poster,
+.cc-stickers,
+.cc-runner-art,
+.cc-grid-marks,
+.cc-deck-art,
+.cc-decade-bolt {
+  will-change: transform, opacity;
+}
+
+.cc-runner-art {
+  transform-origin: 50% 18%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-poster,
+  .cc-stickers,
+  .cc-runner-art,
+  .cc-grid-marks,
+  .cc-deck-art,
+  .cc-decade-bolt,
+  .cc-decade h1,
+  .cc-decade .cc-kicker {
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto;
+  }
+}

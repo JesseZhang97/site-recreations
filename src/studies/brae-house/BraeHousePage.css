@@ -539,3 +539,87 @@
     transition: none;
   }
 }
+
+.bh-take {
+  position: relative;
+}
+
+.bh-take-stage {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.bh-take .bh-intro,
+.bh-take .bh-scene {
+  position: absolute;
+  inset: 0;
+  min-height: 100vh;
+}
+
+.bh-intro {
+  z-index: 2;
+  background: transparent;
+  pointer-events: none;
+}
+
+.bh-intro-wash {
+  position: absolute;
+  inset: 0;
+  background: var(--bh-deep);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bh-intro .bh-ghost,
+.bh-intro h1,
+.bh-intro .bh-side,
+.bh-intro .bh-tag,
+.bh-intro .bh-mark-art {
+  position: relative;
+  z-index: 1;
+}
+
+.bh-intro .bh-ghost,
+.bh-intro .bh-side,
+.bh-intro .bh-tag,
+.bh-intro .bh-mark-art {
+  position: absolute;
+}
+
+.bh-scene-copy {
+  opacity: 0;
+}
+
+.bh-scene-art {
+  transform-origin: 50% 62%;
+  will-change: transform;
+}
+
+.bh-frame {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-take-stage {
+    height: auto;
+    overflow: visible;
+  }
+
+  .bh-take .bh-intro,
+  .bh-take .bh-scene {
+    position: relative;
+    inset: auto;
+  }
+
+  .bh-scene-copy {
+    opacity: 1;
+  }
+
+  .bh-scene-art,
+  .bh-frame {
+    transform: none !important;
+    will-change: auto;
+  }
+}

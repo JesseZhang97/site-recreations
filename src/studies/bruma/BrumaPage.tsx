@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, Navigate, Route, Routes, useParams } from "react-router-dom"
 import { jars, type Jar } from "./pantry"
+import { gsap, useStudioLenis, useStudioScroll } from "../studioMotion"
 import lateFig from "./assets/late-fig.jpg"
 import slopeOlive from "./assets/slope-olive.jpg"
 import westQuince from "./assets/west-quince.jpg"
@@ -76,6 +77,7 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 function Home() {
+  const rootRef = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const current = jars[index]
   const order = useMemo(
@@ -100,8 +102,27 @@ function Home() {
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  useStudioScroll(rootRef, () => {
+    gsap.fromTo(
+      ".bruma-story .bruma-kicker, .bruma-story h1, .bruma-story .bruma-lede, .bruma-story .bruma-facts, .bruma-story .bruma-follow",
+      { y: 32, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        stagger: 0.12,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".bruma-story",
+          start: "top 82%",
+          end: "top 48%",
+          scrub: 0.55,
+        },
+      },
+    )
+  }, [])
+
   return (
-    <div className="bruma-home">
+    <div ref={rootRef} className="bruma-home">
       <section className="bruma-hero">
         <div className="bruma-shape" aria-hidden="true">
           <p>Keep. We tend.</p>
@@ -290,6 +311,7 @@ function Letter() {
 
 export function BrumaPage() {
   const [menu, setMenu] = useState(false)
+  useStudioLenis()
   return (
     <div className="bruma">
       <header className="bruma-bar">
