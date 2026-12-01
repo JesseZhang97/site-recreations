@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, Route, Routes } from "react-router-dom"
 import "@fontsource/bricolage-grotesque/700.css"
 import "@fontsource/bricolage-grotesque/800.css"
 import { PortraitDrawing, ValleyDrawing } from "./drawings"
+import { MosaicField } from "./MosaicField"
 import { people, type Person } from "./people"
-import { gsap, prefersReducedMotion, useStudioLenis, useStudioScroll } from "../studioMotion"
+import { gsap, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./FieldWeekPage.css"
 
 function Clock() {
@@ -25,103 +26,6 @@ function Clock() {
     return () => window.clearInterval(id)
   }, [])
   return <span>{now}</span>
-}
-
-function PixelField({ className = "" }: { className?: string }) {
-  const soft = className.includes("fw-grid-soft")
-  const rootRef = useRef<HTMLDivElement>(null)
-  const touched = useRef<HTMLElement[]>([])
-  const cells = Array.from({ length: 40 * 28 }, (_, i) => {
-    const col = i % 40
-    const row = Math.floor(i / 40)
-    return (Math.sin(col * 1.7 + row * 0.9) + Math.cos(col * 0.4 - row * 1.3) + 2) / 4
-  })
-
-  function clearHole() {
-    for (const el of touched.current) {
-      el.style.transform = ""
-      el.style.opacity = ""
-    }
-    touched.current = []
-  }
-
-  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (soft || prefersReducedMotion()) return
-    const root = rootRef.current
-    if (!root) return
-    const rect = root.getBoundingClientRect()
-    const hx = ((event.clientX - rect.left) / rect.width) * 40
-    const hy = ((event.clientY - rect.top) / rect.height) * 28
-    clearHole()
-    const radius = 2.35
-    const minC = Math.max(0, Math.floor(hx - radius))
-    const maxC = Math.min(39, Math.ceil(hx + radius))
-    const minR = Math.max(0, Math.floor(hy - radius))
-    const maxR = Math.min(27, Math.ceil(hy + radius))
-    for (let row = minR; row <= maxR; row += 1) {
-      for (let col = minC; col <= maxC; col += 1) {
-        const el = root.children[row * 40 + col] as HTMLElement | undefined
-        if (!el) continue
-        const dx = col + 0.5 - hx
-        const dy = row + 0.5 - hy
-        const dist = Math.hypot(dx, dy)
-        if (dist > radius) continue
-        const falloff = 1 - dist / radius
-        if (dist < 0.55) {
-          el.style.transform = "scale(0.08)"
-          el.style.opacity = "0"
-        } else {
-          const push = falloff * 16
-          el.style.transform = `translate(${(dx / dist) * push}px, ${(dy / dist) * push}px)`
-        }
-        touched.current.push(el)
-      }
-    }
-  }
-
-  function onPointerLeave() {
-    clearHole()
-  }
-
-  return (
-    <div
-      ref={rootRef}
-      className={`fw-grid ${className}`.trim()}
-      aria-hidden="true"
-      onPointerMove={soft ? undefined : onPointerMove}
-      onPointerLeave={soft ? undefined : onPointerLeave}
-    >
-      {cells.map((n, i) => {
-        const col = i % 40
-        const color = soft
-          ? n < 0.4
-            ? "#e8ecdc"
-            : n < 0.7
-              ? "#c8d6b0"
-              : "#9cb878"
-          : n > 0.92
-            ? "#c4a06a"
-            : n < 0.26
-              ? "#101810"
-              : n < 0.48
-                ? "#243828"
-                : n < 0.7
-                  ? "#5a7a38"
-                  : n < 0.86
-                    ? "#8aaa50"
-                    : "#d4e06a"
-        return (
-          <span
-            key={i}
-            style={{
-              background: color,
-              ["--c" as string]: col,
-            }}
-          />
-        )
-      })}
-    </div>
-  )
 }
 
 function Portrait({ person, index }: { person: Person; index: string }) {
@@ -183,7 +87,7 @@ function Home() {
     <div ref={rootRef} className="fw-home">
       <section className="fw-split">
         <div className="fw-mosaic">
-          <PixelField />
+          <MosaicField />
           <Portrait person={people[0]} index="01" />
           <Portrait person={people[1]} index="02" />
           <Portrait person={people[2]} index="03" />
@@ -193,7 +97,7 @@ function Home() {
           </div>
         </div>
         <div className="fw-title-pane">
-          <PixelField className="fw-grid-soft" />
+          <MosaicField variant="soft" />
           <div className="fw-title-lockup">
             <h1>
               Field Week
