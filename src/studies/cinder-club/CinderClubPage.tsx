@@ -76,22 +76,51 @@ function Kit() {
 
 function Season() {
   return (
-    <article className="cc-page">
+    <article className="cc-page cc-season">
       <p className="cc-kicker">The look</p>
-      <h1>A season of starts, not a retail archive.</h1>
-      <p>Six weekends on the municipal track. The colours come from the cinder, the chalk, and the floodlights.</p>
+      <h1><span>A season of starts,</span><span>not a retail archive.</span></h1>
+      <p className="cc-lede">Six weekends on the municipal track.</p>
+      <p className="cc-lede is-follow">The colours come from the cinder, the chalk, and the floodlights.</p>
+      <ol className="cc-rule-list">
+        <li>
+          <span>01</span>
+          The cinder
+        </li>
+        <li>
+          <span>02</span>
+          The chalk
+        </li>
+        <li>
+          <span>03</span>
+          The floodlights
+        </li>
+      </ol>
     </article>
   )
 }
 
 function About() {
   return (
-    <article className="cc-page">
+    <article className="cc-page cc-club">
       <p className="cc-kicker">The club</p>
-      <h1>Six weekends on the municipal track.</h1>
-      <p>
-        Cinder Club meets in Westfen. The colours come from the cinder, the
-        chalk, and the floodlights. This site has a letter, not a checkout.
+      <h1><span>Six weekends on</span><span>the municipal track.</span></h1>
+      <p className="cc-lede">Cinder Club meets in Westfen.</p>
+      <dl className="cc-facts">
+        <div>
+          <dt>Place</dt>
+          <dd>Westfen</dd>
+        </div>
+        <div>
+          <dt>The season</dt>
+          <dd>Six weekends</dd>
+        </div>
+        <div>
+          <dt>On this site</dt>
+          <dd>A letter, not a checkout</dd>
+        </div>
+      </dl>
+      <p className="cc-note">
+        The colours come from the cinder, the chalk, and the floodlights.
       </p>
     </article>
   )
@@ -99,10 +128,25 @@ function About() {
 
 function Letter() {
   return (
-    <article className="cc-page">
+    <article className="cc-page cc-letter">
       <p className="cc-kicker">A letter</p>
       <h1>Write to the club.</h1>
-      <p>Leave a note about a weekend on the track. There is no shop and no form that sends.</p>
+      <p className="cc-lede">Leave a note about a weekend on the track.</p>
+      <dl className="cc-facts">
+        <div>
+          <dt>The note</dt>
+          <dd>A weekend on the track</dd>
+        </div>
+        <div>
+          <dt>The shop</dt>
+          <dd>There is no shop</dd>
+        </div>
+        <div>
+          <dt>The form</dt>
+          <dd>No form that sends</dd>
+        </div>
+      </dl>
+      <p className="cc-note">This site has a letter, not a checkout.</p>
     </article>
   )
 }
