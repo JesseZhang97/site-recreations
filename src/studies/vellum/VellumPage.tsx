@@ -37,12 +37,17 @@ function smoothstep(t: number) {
   return x * x * (3 - 2 * x)
 }
 
+function smootherstep(t: number) {
+  const x = clamp(t)
+  return x * x * x * (x * (x * 6 - 15) + 10)
+}
+
 function rangeOpacity(progress: number, from: number, peak: number, to: number) {
   if (progress <= from || progress >= to) return 0
   const inDur = Math.max(0.001, peak - from)
   const outDur = Math.max(0.001, to - peak)
-  const holdIn = inDur * 0.22
-  const holdOut = outDur * 0.18
+  const holdIn = inDur * 0.08
+  const holdOut = outDur * 0.06
   if (progress < peak - holdIn) {
     return smoothstep((progress - from) / Math.max(0.001, inDur - holdIn))
   }
@@ -52,7 +57,7 @@ function rangeOpacity(progress: number, from: number, peak: number, to: number) 
 
 function cardOpacity(progress: number, from: number, to: number) {
   if (progress <= from || progress >= to) return 0
-  const fade = Math.min(0.08, Math.max(0.001, (to - from) * 0.28))
+  const fade = Math.min(0.10, Math.max(0.001, (to - from) * 0.32))
   if (progress < from + fade) return smoothstep((progress - from) / fade)
   if (progress > to - fade) return 1 - smoothstep((progress - (to - fade)) / fade)
   return 1
@@ -97,9 +102,9 @@ export function VellumPage() {
   }, [])
 
   const p = reduced ? 0.14 : progress
-  const intro = reduced ? 0 : 1 - fadeIn(p, 0, 0.08)
-  const hero = rangeOpacity(p, 0.04, 0.11, 0.24)
-  const close = reduced ? 0 : fadeIn(p, 0.962, 0.99)
+  const intro = reduced ? 0 : 1 - fadeIn(p, 0, 0.10)
+  const hero = rangeOpacity(p, 0.04, 0.11, 0.26)
+  const close = reduced ? 0 : fadeIn(p, 0.934, 0.982)
   const gutterLead = 0.04
   const leftGutter = Math.max(
     0,
@@ -158,7 +163,7 @@ export function VellumPage() {
         <div className="vl-frames" id="desk" aria-hidden="true">
           {frames.map((frame) => {
             const opacity = reduced && frame.id === "room" ? 1 : rangeOpacity(p, frame.from, frame.peak, frame.to)
-            const t = clamp((p - frame.from) / Math.max(0.001, frame.to - frame.from))
+            const t = smootherstep((p - frame.from) / Math.max(0.001, frame.to - frame.from))
             const transform = reduced
               ? undefined
               : `translate(${lerp(frame.x[0], frame.x[1], t)}%, ${lerp(frame.y[0], frame.y[1], t)}%) scale(${lerp(frame.scale[0], frame.scale[1], t)})`

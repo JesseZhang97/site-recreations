@@ -275,7 +275,7 @@
 }
 
 .vl-scroll {
-  height: 800vh;
+  height: 960vh;
 }
 
 @media (max-width: 800px) {
