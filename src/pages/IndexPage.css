@@ -1,7 +1,7 @@
 .index {
   width: min(68rem, calc(100% - 4rem));
   margin: 0 auto;
-  padding: 4.5rem 0 6rem;
+  padding: 2.4rem 0 2.2rem;
 }
 
 .index-mark {
@@ -13,17 +13,17 @@
 }
 
 .index-title {
-  margin: 1.4rem 0 0;
+  margin: 1rem 0 0;
   max-width: 16ch;
   font-family: var(--serif);
-  font-size: clamp(3.2rem, 7vw, 5.4rem);
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
   font-weight: 450;
   line-height: 0.95;
   letter-spacing: -0.03em;
 }
 
 .index-lead {
-  margin: 1.6rem 0 0;
+  margin: 1.1rem 0 0;
   max-width: 36rem;
   font-size: 1.02rem;
   line-height: 1.5;
@@ -32,7 +32,7 @@
 
 .index-list {
   list-style: none;
-  margin: 4.2rem 0 0;
+  margin: 1.8rem 0 0;
   padding: 0;
   border-top: 1px solid var(--rule);
 }
@@ -42,8 +42,18 @@
   grid-template-columns: 3.2rem minmax(10rem, 18rem) 1fr auto;
   gap: 1rem;
   align-items: baseline;
-  padding: 1.35rem 0;
+  padding: 0.86rem 0;
   border-bottom: 1px solid var(--rule);
+}
+
+.index-row:hover .index-name,
+.index-row:hover .index-enter {
+  color: var(--ink);
+}
+
+.index-row:hover .index-enter {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .index-num {
@@ -54,7 +64,7 @@
 
 .index-name {
   font-family: var(--serif);
-  font-size: 1.7rem;
+  font-size: 1.45rem;
   letter-spacing: -0.02em;
 }
 
