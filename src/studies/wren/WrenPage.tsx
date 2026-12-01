@@ -37,7 +37,7 @@ export function WrenPage() {
         <button type="button" className="wren-intro" onClick={() => setPhase("talk")}>
           <p className="wren-glitch">
             <span className="wren-intro-kicker">A desk at the end of the hall</span>
-            <span className="wren-intro-title">Wren keeps the papers</span>
+            <span className="wren-intro-title">Wren keeps<br />the papers</span>
             <span className="is-noise">xk; desk / west fen</span>
           </p>
         </button>

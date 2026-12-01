@@ -242,6 +242,17 @@
   will-change: transform;
 }
 
+.helical-slot:not(.is-offset-0):hover,
+.helical-slot:not(.is-offset-0):focus-visible {
+  opacity: 1;
+  filter: brightness(0.92);
+}
+
+.helical-slot:focus-visible {
+  outline: 1px solid rgb(216 210 200 / 45%);
+  outline-offset: 0.55rem;
+}
+
 .helical-slot.is-offset-0 {
   transform: translate(-50%, -50%) scale(1);
   z-index: 5;
@@ -250,28 +261,28 @@
 }
 
 .helical-slot.is-offset--1 {
-  transform: translate(-50%, -50%) translateX(-18.5vw) rotateY(30deg) rotateZ(-8deg) scale(0.9);
+  transform: translate(-50%, -50%) translateX(-21vw) rotateY(28deg) rotateZ(-7deg) scale(0.9);
   z-index: 3;
   opacity: 0.86;
   filter: brightness(0.78);
 }
 
 .helical-slot.is-offset-1 {
-  transform: translate(-50%, -50%) translateX(18.5vw) rotateY(-30deg) rotateZ(8deg) scale(0.9);
+  transform: translate(-50%, -50%) translateX(21vw) rotateY(-28deg) rotateZ(7deg) scale(0.9);
   z-index: 3;
   opacity: 0.86;
   filter: brightness(0.78);
 }
 
 .helical-slot.is-offset--2 {
-  transform: translate(-50%, -50%) translateX(-33vw) rotateY(42deg) rotateZ(-14deg) scale(0.76);
+  transform: translate(-50%, -50%) translateX(-35.5vw) rotateY(40deg) rotateZ(-12deg) scale(0.76);
   z-index: 1;
   opacity: 0.7;
   filter: brightness(0.7);
 }
 
 .helical-slot.is-offset-2 {
-  transform: translate(-50%, -50%) translateX(33vw) rotateY(-42deg) rotateZ(14deg) scale(0.76);
+  transform: translate(-50%, -50%) translateX(35.5vw) rotateY(-40deg) rotateZ(12deg) scale(0.76);
   z-index: 1;
   opacity: 0.7;
   filter: brightness(0.7);
