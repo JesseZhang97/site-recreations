@@ -26,7 +26,7 @@ const studies = [
   {
     num: "04",
     name: "Field Week",
-    en: "Three days of observational drawing.",
+    en: "Three days of observational portraits.",
     zh: "写生周",
     to: "/field-week",
   },
@@ -61,7 +61,7 @@ const studies = [
   {
     num: "09",
     name: "Clay Ward",
-    en: "A stepped neighborhood on a stylized map.",
+    en: "A stepped hillside you can walk as a map.",
     zh: "陶土街区",
     to: "/clay-ward",
   },
@@ -81,8 +81,10 @@ export function IndexPage() {
       <h1 className="index-title">Ten studies after recent sites.</h1>
       <p className="index-lead">
         Each study follows the structure and interaction of its reference.
-        Copy, brand, images, and type are our own. These are learning
-        recreations, not impersonations, and not original award entries.
+        Copy, brand, images, and type are our own.
+      </p>
+      <p className="index-note">
+        Learning recreations, not impersonations or award entries.
       </p>
       <ol className="index-list">
         {studies.map((study) => (

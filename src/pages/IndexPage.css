@@ -23,16 +23,24 @@
 }
 
 .index-lead {
-  margin: 1.1rem 0 0;
-  max-width: 36rem;
+  margin: 1.05rem 0 0;
+  max-width: 28rem;
   font-size: 1.02rem;
-  line-height: 1.5;
+  line-height: 1.45;
   color: color-mix(in srgb, var(--ink) 78%, var(--paper));
+}
+
+.index-note {
+  margin: 0.55rem 0 0;
+  max-width: 28rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--mute);
 }
 
 .index-list {
   list-style: none;
-  margin: 1.8rem 0 0;
+  margin: 1.55rem 0 0;
   padding: 0;
   border-top: 1px solid var(--rule);
 }
@@ -42,13 +50,19 @@
   grid-template-columns: 3.2rem minmax(10rem, 18rem) 1fr auto;
   gap: 1rem;
   align-items: baseline;
-  padding: 0.86rem 0;
+  padding: 0.8rem 0;
   border-bottom: 1px solid var(--rule);
 }
 
+.index-row:hover .index-num,
 .index-row:hover .index-name,
 .index-row:hover .index-enter {
   color: var(--ink);
+}
+
+.index-row:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 0.35rem;
 }
 
 .index-row:hover .index-enter {
@@ -59,6 +73,7 @@
 .index-num {
   font-size: 0.72rem;
   letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
   color: var(--mute);
 }
 
