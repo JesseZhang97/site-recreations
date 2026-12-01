@@ -51,13 +51,34 @@ const fragmentShader = /* glsl */ `
 
   vec3 rampSoft(float t) {
     t = clamp(t, 0.0, 1.0);
-    vec3 c0 = vec3(0.22, 0.72, 0.11);
-    vec3 c1 = vec3(0.48, 0.86, 0.22);
-    vec3 c2 = vec3(0.78, 0.92, 0.62);
-    vec3 c3 = vec3(0.95, 0.96, 0.90);
-    if (t < 0.35) return mix(c0, c1, t / 0.35);
-    if (t < 0.7) return mix(c1, c2, (t - 0.35) / 0.35);
-    return mix(c2, c3, (t - 0.7) / 0.3);
+    vec3 c0 = vec3(0.14, 0.55, 0.10);
+    vec3 c1 = vec3(0.22, 0.72, 0.11);
+    vec3 c2 = vec3(0.48, 0.86, 0.22);
+    vec3 c3 = vec3(0.78, 0.92, 0.62);
+    vec3 c4 = vec3(0.95, 0.96, 0.90);
+    if (t < 0.28) return mix(c0, c1, t / 0.28);
+    if (t < 0.52) return mix(c1, c2, (t - 0.28) / 0.24);
+    if (t < 0.76) return mix(c2, c3, (t - 0.52) / 0.24);
+    return mix(c3, c4, (t - 0.76) / 0.24);
+  }
+
+  float ledeWell(vec2 uv, vec2 id) {
+    // Official Chande keeps the lower-left lede on a dark field.
+    // Soft elliptical basin with a tile dissolve — not a new chrome panel.
+    float e = length(vec2(uv.x / 0.58, uv.y / 0.44));
+    e += (hash(id) - 0.5) * 0.06;
+    return 1.0 - smoothstep(0.68, 1.05, e);
+  }
+
+  float softKeep(vec2 id, vec2 uv) {
+    float n = hash(id);
+    float n2 = hash(id + 17.3);
+    float vertical = clamp(uv.y, 0.0, 1.0);
+    // Dense packed foot, dissolving upward into the cream title pane.
+    float density = mix(1.05, -0.08, pow(vertical, 1.55));
+    density += (n2 - 0.5) * mix(0.06, 0.28, vertical);
+    density += sin((uv.x + n) * 20.0) * mix(0.02, 0.10, vertical);
+    return step(hash(id + 4.7), density);
   }
 
   float tileLevel(vec2 id, vec2 uv) {
@@ -77,13 +98,15 @@ const fragmentShader = /* glsl */ `
     level += (n - 0.5) * scatter;
 
     if (uSoft > 0.5) {
-      float vertical = smoothstep(0.0, 1.0, uv.y);
-      level = mix(0.08, 0.78, vertical) + (n2 - 0.5) * 0.16 + (wave * 0.5) * 0.12;
-      if (n > 0.84 && vertical > 0.55) {
-        level = mix(level, 0.98, 0.85);
+      float vertical = clamp(uv.y, 0.0, 1.0);
+      // Foot stays mid-lime; the crest foams white before tiles drop out.
+      level = mix(0.22, 0.68, pow(vertical, 0.9)) + (n2 - 0.5) * 0.16 + wave * 0.08;
+      float foamBand = smoothstep(0.42, 0.60, vertical) * (1.0 - smoothstep(0.82, 1.0, vertical));
+      if (n > 0.58) {
+        level = mix(level, 0.98, foamBand * smoothstep(0.58, 0.82, n));
       }
-    } else if (level > 0.62 && n > 0.78) {
-      float foam = smoothstep(0.62, 0.76, level) * smoothstep(0.78, 0.94, n);
+    } else if (level > 0.58 && n > 0.74) {
+      float foam = smoothstep(0.58, 0.74, level) * smoothstep(0.74, 0.92, n);
       level = mix(min(level, 0.84), 1.0, foam);
     } else {
       level = min(level, 0.84);
@@ -99,6 +122,8 @@ const fragmentShader = /* glsl */ `
     vec2 f = fract(p);
     vec2 uv = (id + 0.5) / cells;
     float level = tileLevel(id, uv);
+    float well = uSoft < 0.5 ? ledeWell(uv, id) : 0.0;
+    level *= mix(1.0, 0.06, well);
 
     vec2 q = f - 0.5;
     float hole = 0.0;
@@ -118,8 +143,14 @@ const fragmentShader = /* glsl */ `
     float pop = mix(0.0, 0.028, smoothstep(0.45, 0.95, level));
     halfSpan += pop;
     halfSpan *= mix(1.0, 0.08, smoothstep(0.45, 0.82, hole));
+    halfSpan *= mix(1.0, 0.0, smoothstep(0.40, 0.90, well));
+    if (uSoft > 0.5 && softKeep(id, uv) < 0.5) {
+      halfSpan = 0.0;
+    }
+    vec3 fieldBack = vec3(0.047, 0.071, 0.055);
+    vec3 creamBack = vec3(0.953, 0.937, 0.902);
     if (halfSpan < 0.04) {
-      gl_FragColor = vec4(0.047, 0.071, 0.055, 1.0);
+      gl_FragColor = vec4(uSoft > 0.5 ? creamBack : fieldBack, 1.0);
       return;
     }
     float radius = mix(0.1, 0.17, smoothstep(0.2, 0.95, level)) * halfSpan * 2.0;
@@ -127,8 +158,8 @@ const fragmentShader = /* glsl */ `
     float aa = max(fwidth(d), 0.002);
     float inside = 1.0 - smoothstep(0.0, aa, d);
 
-    vec3 backdrop = uSoft > 0.5 ? vec3(0.953, 0.937, 0.902) : vec3(0.765, 0.773, 0.745);
-    backdrop = mix(backdrop, vec3(0.047, 0.071, 0.055), smoothstep(0.0, 0.55, hole));
+    vec3 backdrop = uSoft > 0.5 ? creamBack : fieldBack;
+    backdrop = mix(backdrop, fieldBack, smoothstep(0.0, 0.55, hole));
     if (inside <= 0.001) {
       gl_FragColor = vec4(backdrop, 1.0);
       return;
@@ -162,7 +193,7 @@ export function MosaicField({ variant = "field" }: { variant?: "field" | "soft" 
       alpha: false,
       powerPreference: "high-performance",
     })
-    renderer.setClearColor(soft ? 0xf3efe6 : 0xc3c5be, 1)
+    renderer.setClearColor(soft ? 0xf3efe6 : 0x0c120e, 1)
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace
     const canvas = renderer.domElement
     canvas.style.width = "100%"
