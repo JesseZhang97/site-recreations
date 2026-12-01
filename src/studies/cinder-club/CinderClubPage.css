@@ -93,6 +93,7 @@
 }
 
 .cc-poster-art,
+.cc-poster-photo,
 .cc-stickers,
 .cc-runner-art,
 .cc-grid-marks,
@@ -101,8 +102,27 @@
 }
 
 .cc-poster-art {
+  position: relative;
   width: 100%;
   height: 100%;
+}
+
+.cc-poster-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+
+.cc-poster-lockup {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 88%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 28%));
 }
 
 .cc-stickers {
@@ -312,9 +332,10 @@
 
 .cc-runner-art {
   width: 100%;
-  height: auto;
+  height: 70vh;
   min-height: 70vh;
   object-fit: cover;
+  object-position: 50% 18%;
 }
 
 .cc-runner {
@@ -430,10 +451,11 @@
 .cc-deck-art {
   position: absolute;
   right: 0;
-  top: 0;
-  width: min(28rem, 46vw);
+  top: -2%;
+  width: min(30rem, 50vw);
   height: auto;
   pointer-events: none;
+  z-index: 1;
 }
 
 .cc-deck {
