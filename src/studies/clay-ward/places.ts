@@ -7,8 +7,8 @@ export type Place = {
 }
 
 export const places: Place[] = [
-  { slug: "kiln", name: "The kiln", note: "A low brick room at the edge of the steps.", x: 28, y: 38 },
-  { slug: "well", name: "The well", note: "The square still holds water after rain.", x: 52, y: 46 },
-  { slug: "stair", name: "The long stair", note: "A clay flight between the two terraces.", x: 40, y: 62 },
-  { slug: "fig", name: "The fig court", note: "Four houses share the same tree.", x: 68, y: 34 },
+  { slug: "kiln", name: "The kiln", note: "A low brick room at the edge of the steps.", x: 18, y: 58 },
+  { slug: "well", name: "The well", note: "The court still holds water after rain.", x: 61, y: 82 },
+  { slug: "stair", name: "The long stair", note: "A clay flight between the two terraces.", x: 42, y: 62 },
+  { slug: "fig", name: "The fig court", note: "Four houses share the same tree.", x: 78, y: 38 },
 ]

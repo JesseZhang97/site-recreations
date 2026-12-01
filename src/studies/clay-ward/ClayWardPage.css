@@ -261,18 +261,50 @@
   font-size: 0.78rem;
 }
 
+.cw-hill {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cw-hill-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+  transition: opacity 0.7s ease, filter 0.7s ease;
+}
+
+.cw-hill-photo.is-night {
+  opacity: 0;
+}
+
+.cw-hill.is-night .cw-hill-photo.is-night {
+  opacity: 1;
+}
+
+.cw-hill.is-night .cw-hill-photo.is-day {
+  opacity: 0;
+}
+
+.cw-hill.is-then .cw-hill-photo {
+  filter: sepia(0.28) saturate(0.78) brightness(1.06);
+}
+
 .cw-strip .cw-hill {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .cw-world .cw-hill {
   display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
 }
 
 .cw-world {
