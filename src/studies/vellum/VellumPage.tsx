@@ -99,8 +99,8 @@ export function VellumPage() {
           id="desk"
           aria-hidden="true"
           style={{
-            paddingLeft: `${32 + leftGutter * 360}px`,
-            paddingRight: `${32 + rightGutter * 360}px`,
+            paddingLeft: `${40 + (leftGutter > 0.05 ? 300 : 0) + leftGutter * 140}px`,
+            paddingRight: `${40 + (rightGutter > 0.05 ? 300 : 0) + rightGutter * 140}px`,
           }}
         >
           {frames.map((frame) => {

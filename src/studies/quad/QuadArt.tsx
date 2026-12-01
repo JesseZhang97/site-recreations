@@ -21,3 +21,16 @@ export function FormatStrip() {
     </div>
   )
 }
+
+export function WordReel({ word, lines = 8 }: { word: string; lines?: number }) {
+  const row = `${word}  `
+  return (
+    <div className="qd-reel" aria-hidden="true">
+      <div className="qd-reel-in">
+        {Array.from({ length: lines * 2 }, (_, index) => (
+          <span key={index}>{row.repeat(4)}</span>
+        ))}
+      </div>
+    </div>
+  )
+}

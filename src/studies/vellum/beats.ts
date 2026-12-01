@@ -13,8 +13,8 @@ export const cards = [
     kicker: "The first sheet",
     title: "The court is drawn first.",
     line: "A low house is planned around an open square, with one tree in the middle, before any wall is raised.",
-    from: 0.34,
-    to: 0.5,
+    from: 0.46,
+    to: 0.70,
     side: "left" as const,
   },
   {
@@ -23,8 +23,8 @@ export const cards = [
     kicker: "The court rises",
     title: "The same lines become a mass.",
     line: "The drawing leaves the page as a low model, open in the middle, still sitting on the table.",
-    from: 0.66,
-    to: 0.86,
+    from: 0.72,
+    to: 0.90,
     side: "right" as const,
   },
 ]
