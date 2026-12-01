@@ -58,27 +58,31 @@
   flex: 1;
   display: grid;
   place-items: center;
-  padding: 2rem 1rem 4rem;
+  padding: 2rem clamp(1.6rem, 4vw, 4rem) 4rem;
   text-align: center;
 }
 
 .cw-intro h1 {
   display: grid;
-  grid-template-columns: auto minmax(10rem, 28vw) auto;
+  grid-template-columns: auto minmax(13rem, 32vw) auto;
   align-items: center;
-  gap: 0.8rem;
+  gap: clamp(0.7rem, 1.4vw, 1.15rem);
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   font-family: var(--cw-display);
-  font-size: clamp(2.2rem, 6.5vw, 5.4rem);
-  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  letter-spacing: -0.055em;
   text-transform: uppercase;
   line-height: 0.9;
   white-space: nowrap;
+  justify-content: center;
 }
 
 .cw-strip {
   display: block;
-  height: 5.2rem;
+  width: 100%;
+  height: clamp(4.8rem, 8.2vw, 7.2rem);
   overflow: hidden;
   border-radius: 999px;
 }
@@ -291,6 +295,10 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.cw-strip .cw-hill-photo {
+  object-position: 48% 42%;
 }
 
 .cw-world .cw-hill {

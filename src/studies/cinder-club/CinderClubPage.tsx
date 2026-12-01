@@ -42,6 +42,10 @@ function Home() {
           <span>weekend yet</span>
         </h1>
         <DecadeDeck />
+        <svg className="cc-decade-bolt" viewBox="0 0 110 204" aria-hidden="true">
+          <path d="M42 8 90 8 54 92 96 92 8 188 42 112 6 112Z" fill="#111" transform="translate(8 10)" />
+          <path d="M42 8 90 8 54 92 96 92 8 188 42 112 6 112Z" fill="#efe44a" stroke="#111" strokeWidth="6" strokeLinejoin="round" />
+        </svg>
       </section>
     </div>
   )

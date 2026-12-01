@@ -99,6 +99,9 @@
 .fw-title-pane {
   background: var(--fw-paper);
   color: var(--fw-ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .fw-grid {
@@ -187,10 +190,17 @@
   font-size: 0.68rem;
 }
 
+.fw-title-lockup {
+  position: relative;
+  z-index: 1;
+  margin: 0 1.4rem 2.2rem;
+  padding-right: 0;
+}
+
 .fw-title-pane h1 {
   position: relative;
   z-index: 1;
-  margin: 5rem 1.4rem 0;
+  margin: 0;
   font-size: clamp(3.2rem, 6.6vw, 5.6rem);
   line-height: 0.86;
   letter-spacing: -0.05em;
@@ -204,16 +214,16 @@
 
 .fw-year {
   position: absolute;
-  right: 1.4rem;
-  top: 46%;
+  right: 0;
+  top: 0.12em;
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
   font-weight: 800;
   letter-spacing: -0.04em;
 }
 
 .fw-title-pane .fw-portrait {
-  position: absolute;
+  position: relative;
   left: 8%;
   bottom: 0;
   width: min(42%, 240px);

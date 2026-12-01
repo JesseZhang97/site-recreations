@@ -95,11 +95,13 @@ function Home() {
         </div>
         <div className="fw-title-pane">
           <PixelField className="fw-grid-soft" />
-          <h1>
-            Field Week
-            <span>by the bend</span>
-          </h1>
-          <p className="fw-year">(©26)</p>
+          <div className="fw-title-lockup">
+            <h1>
+              Field Week
+              <span>by the bend</span>
+            </h1>
+            <p className="fw-year">(©26)</p>
+          </div>
           <Portrait person={people[3]} index="04" />
         </div>
       </section>
