@@ -45,10 +45,12 @@ export function WrenPage() {
         <main className={"wren-stage" + (node.letter ? " is-letter" : "")}>
           <Attendant />
           <section className="wren-panel">
-            {id === "start" && !node.letter ? (
-              <p className="wren-hint">[click a line to answer]</p>
-            ) : null}
-            <p className="wren-line">{node.line}</p>
+            <header className="wren-figure">
+              {id === "start" && !node.letter ? (
+                <p className="wren-hint">[click a line to answer]</p>
+              ) : null}
+              <p className="wren-line">{node.line}</p>
+            </header>
             {node.letter ? (
               <form
                 className="wren-letter"

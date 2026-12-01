@@ -185,25 +185,51 @@ function ProfilePage() {
 
 function BulletinPage() {
   return (
-    <article className="helical-copy">
+    <article className="helical-copy helical-interior">
       <p className="helical-kicker">Bulletin</p>
       <h1>Notes from the deck.</h1>
-      <p>2026.03 — Hold Tone locked as a one-minute title.</p>
-      <p>2025.11 — Snow Pack shown as a silent loop.</p>
-      <p>2025.04 — Spliced cut on a borrowed bench.</p>
+      <p className="helical-lede">
+        The deck stays on after the room goes quiet.
+      </p>
+      <ol className="helical-rule-list">
+        <li>
+          <span>2026.03</span>
+          Hold Tone locked as a one-minute title.
+        </li>
+        <li>
+          <span>2025.11</span>
+          Snow Pack shown as a silent loop.
+        </li>
+        <li>
+          <span>2025.04</span>
+          Spliced cut on a borrowed bench.
+        </li>
+      </ol>
     </article>
   )
 }
 
 function ContactPage() {
   return (
-    <article className="helical-copy">
+    <article className="helical-copy helical-interior">
       <p className="helical-kicker">Contact</p>
       <h1>Leave a signal.</h1>
-      <p>
-        The desk keeps a paper pad for notes. This room does not take mail, and
-        nothing entered here is sent.
-      </p>
+      <p className="helical-lede">The desk keeps a paper pad for notes.</p>
+      <dl className="helical-facts">
+        <div>
+          <dt>The desk</dt>
+          <dd>A paper pad for notes</dd>
+        </div>
+        <div>
+          <dt>Mail</dt>
+          <dd>This room does not take mail</dd>
+        </div>
+        <div>
+          <dt>Entered here</dt>
+          <dd>Nothing is sent</dd>
+        </div>
+      </dl>
+      <p className="helical-note">Nothing entered here is sent.</p>
     </article>
   )
 }

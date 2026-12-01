@@ -72,27 +72,26 @@
 .wren-stage {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(18rem, 1fr) minmax(22rem, 1.2fr);
-  align-items: center;
-  gap: 1rem 2.4rem;
-  padding: 0.4rem 3rem 1.2rem 2.4rem;
+  place-items: end center;
+  padding: 1.2rem 1.4rem 7vh;
   position: relative;
   min-height: 0;
   overflow: hidden;
 }
 
 .wren-attendant {
-  grid-column: 2;
-  grid-row: 1;
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-height: calc(100vh - 6.4rem);
-  height: auto;
+  height: 100%;
   margin: 0;
   object-fit: contain;
-  object-position: 50% 80%;
+  object-position: 50% 70%;
   transform-origin: 50% 70%;
   animation: wren-breathe 5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
   -webkit-mask-image:
     linear-gradient(to right, transparent 0%, #000 12%, #000 92%, transparent 100%),
     linear-gradient(to bottom, transparent 0%, #000 8%, #000 100%);
@@ -192,86 +191,83 @@
 }
 
 .wren-panel {
-  grid-column: 1;
-  grid-row: 1;
   position: relative;
-  width: auto;
-  max-width: 34rem;
-  transform: none;
-  text-align: left;
-  background: transparent;
-  padding: 0;
-  justify-self: end;
+  z-index: 1;
+  width: min(24rem, 86vw);
+  justify-self: center;
+  align-self: end;
+  text-align: center;
+  padding: 1.35rem 1.3rem 1.25rem;
+  background: rgb(236 232 226 / 86%);
+  box-shadow: 0 0 0 1px rgb(22 20 18 / 8%);
 }
 
-@media (max-width: 800px) {
-  .wren-stage {
-    grid-template-columns: 1fr;
-    padding: 0.4rem 1.2rem 1.2rem;
-  }
-
-  .wren-attendant {
-    grid-column: 1;
-    grid-row: 1;
-    max-height: 48vh;
-  }
-
-  .wren-panel {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: stretch;
-    max-width: none;
-  }
+.wren-figure {
+  margin: 0;
 }
 
 .wren-hint {
-  margin: 0 0 0.6rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  margin: 0 0 0.85rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: 0.58;
 }
 
 .wren-line {
-  margin: 0 0 1rem;
-  font-size: 1.05rem;
-  line-height: 1.5;
+  margin: 0;
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
 }
 
 .wren-choices {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: 1.5rem 0 0;
+  padding: 0.15rem 0 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 1.1rem;
-  justify-content: flex-start;
+  flex-direction: column;
+  align-items: stretch;
+  border-top: 1px solid rgb(22 20 18 / 18%);
+}
+
+.wren-choices li {
+  margin: 0;
+  border-bottom: 1px solid rgb(22 20 18 / 12%);
 }
 
 .wren-choices button {
-  padding: 0.35rem 0.2rem;
-  text-decoration: underline;
+  width: 100%;
+  padding: 0.72rem 0.2rem;
+  text-decoration: none;
   text-underline-offset: 0.18em;
+  letter-spacing: 0.01em;
+}
+
+.wren-choices button:hover {
+  text-decoration: underline;
 }
 
 .wren-letter {
   display: grid;
-  gap: 0.6rem;
-  margin: 0 0 1rem;
-  max-width: none;
+  gap: 0.65rem;
+  margin: 1.35rem 0 0;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid rgb(22 20 18 / 18%);
   text-align: left;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
 }
 
 .wren-letter textarea {
   display: block;
   width: 100%;
-  margin-top: 0.3rem;
+  margin-top: 0.35rem;
   border: 1px solid #161412;
   background: #efece6;
   color: #161412;
   font: inherit;
-  padding: 0.5rem;
+  padding: 0.55rem 0.6rem;
 }
 
 .wren-letter button {
@@ -282,6 +278,17 @@
 .wren-kept {
   margin: 0;
   font-size: 0.8rem;
+}
+
+@media (max-width: 800px) {
+  .wren-stage {
+    padding: 0.8rem 1rem 1.2rem;
+  }
+
+  .wren-panel {
+    width: min(28rem, 96vw);
+    padding: 1.25rem 1.1rem 1.2rem;
+  }
 }
 
 .wren-feet {
