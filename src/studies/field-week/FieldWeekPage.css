@@ -347,6 +347,83 @@
   max-width: 16ch;
 }
 
+.fw-about {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 4.2rem;
+}
+
+.fw-about-head h1 {
+  margin: 0.35rem 0 0;
+  max-width: 14ch;
+  font-size: clamp(2.8rem, 6.4vw, 4.8rem);
+  line-height: 0.9;
+}
+
+.fw-about-lede {
+  margin: 2rem 0 0;
+  max-width: 28rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.fw-about-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2rem 1.4rem;
+  max-width: 46rem;
+  margin: 2.8rem 0 0;
+  padding: 1.15rem 0;
+  border-top: 1px solid rgb(20 22 18 / 16%);
+  border-bottom: 1px solid rgb(20 22 18 / 16%);
+}
+
+.fw-about-facts div {
+  margin: 0;
+}
+
+.fw-about-facts dt {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.fw-about-facts dd {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.fw-about-follow {
+  margin: 3rem 0 0;
+  max-width: 34rem;
+}
+
+.fw-about-follow h2 {
+  margin: 0 0 1rem;
+  max-width: 22ch;
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.fw-about-follow p {
+  margin: 0;
+  max-width: 28rem;
+}
+
+@media (max-width: 800px) {
+  .fw-about-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .fw-gallery-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

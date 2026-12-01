@@ -29,6 +29,11 @@ export function CountInPage() {
   )
 }
 
+function sameTitle(value: string) {
+  const fold = (text: string) => text.replace(/[“”"']/g, "").replace(/\s+/g, " ").trim().toLowerCase()
+  return fold(value) === fold(roomTitle)
+}
+
 function Chrome({
   children,
   side,
@@ -36,6 +41,7 @@ function Chrome({
   children: ReactNode
   side?: string
 }) {
+  const caption = side && !sameTitle(side) ? side : roomLine
   return (
     <>
       <header className="cin-bar">
@@ -51,7 +57,7 @@ function Chrome({
         </nav>
         <p className="cin-ep">
           “{roomTitle}”
-          <span>{side ?? roomLine}</span>
+          <span>{caption}</span>
         </p>
       </header>
       {children}
@@ -195,7 +201,7 @@ function SequencerPage() {
   const labels = useMemo(() => Array.from({ length: 16 }, (_, i) => String(i + 1).padStart(2, "0")), [])
 
   return (
-    <Chrome side={track.title}>
+    <Chrome side={`${String(track.number).padStart(2, "0")} · ${track.note}`}>
       <main className="cin-seq">
         <aside className="cin-tracks">
           <p>Tracks</p>

@@ -53,14 +53,23 @@ function Home() {
 
 function Kit() {
   return (
-    <article className="cc-page">
+    <article className="cc-page cc-kit">
       <p className="cc-kicker">The capsule</p>
       <h1>Court cotton and weekend kit for six starts.</h1>
-      <ul>
-        <li>Warm-up top in cinder red</li>
-        <li>Track shorts with a white bar</li>
-        <li>A club bag, not a shop cart</li>
-      </ul>
+      <ol className="cc-kit-list">
+        <li>
+          <span>01</span>
+          Warm-up top in cinder red
+        </li>
+        <li>
+          <span>02</span>
+          Track shorts with a white bar
+        </li>
+        <li>
+          <span>03</span>
+          A club bag, not a shop cart
+        </li>
+      </ol>
     </article>
   )
 }

@@ -155,17 +155,30 @@ function WorkPage() {
 
 function ProfilePage() {
   return (
-    <article className="helical-copy">
+    <article className="helical-copy helical-profile">
       <p className="helical-kicker">Profile</p>
       <h1>Reed Holm</h1>
-      <p>
-        A motion practice that treats analog signal as a material. Titles,
-        short reels, and picture that is allowed to drift.
+      <p className="helical-profile-role">
+        A motion practice that treats analog signal as a material.
       </p>
       <p>
-        The deck stays on after the room goes quiet. The work is cut from hold
-        tones, grain, and the interval between two clicks.
+        Titles, short reels, and picture that is allowed to drift. The deck
+        stays on after the room goes quiet.
       </p>
+      <p>
+        The work is cut from hold tones, grain, and the interval between two
+        clicks.
+      </p>
+      <ul className="helical-profile-reel">
+        {works.map((work) => (
+          <li key={work.slug}>
+            <span>{work.catalog}</span>
+            <strong>{work.title}</strong>
+            <em>{work.year}</em>
+            <span>{work.kind}</span>
+          </li>
+        ))}
+      </ul>
     </article>
   )
 }

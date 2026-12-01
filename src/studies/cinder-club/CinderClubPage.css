@@ -509,6 +509,41 @@
   padding-left: 1.1rem;
 }
 
+.cc-kit h1 {
+  max-width: 14ch;
+  margin-bottom: 2.2rem;
+}
+
+.cc-kit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 32rem;
+  border-top: 2px solid #111;
+}
+
+.cc-kit-list li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 1rem 0 1.05rem;
+  border-bottom: 2px solid #111;
+  font-family: var(--cc-display);
+  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.cc-kit-list li span {
+  font-family: var(--cc-sans);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
 .cc-menu {
   position: fixed;
   inset: 0;

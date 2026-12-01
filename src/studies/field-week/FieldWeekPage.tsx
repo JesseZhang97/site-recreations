@@ -153,14 +153,41 @@ function Gallery() {
 
 function About() {
   return (
-    <article className="fw-page">
-      <p className="fw-kicker">About</p>
-      <h1>A river valley, drawn from observation.</h1>
-      <p>
-        Field Week is a three-day gathering in Westfen, a river valley by the
-        bend. People come to draw what is in front of them: a path, a tree, a
-        neighbour on a break. There is no signup and no payment on this site.
+    <article className="fw-page fw-about">
+      <header className="fw-about-head">
+        <p className="fw-kicker">About</p>
+        <h1>A river valley, drawn from observation.</h1>
+      </header>
+      <p className="fw-about-lede">
+        Field Week is a three-day gathering for observational drawing, in a
+        river valley by the bend.
       </p>
+      <dl className="fw-about-facts">
+        <div>
+          <dt>When</dt>
+          <dd>12–14 June</dd>
+        </div>
+        <div>
+          <dt>Place</dt>
+          <dd>Westfen</dd>
+        </div>
+        <div>
+          <dt>The week</dt>
+          <dd>Three days</dd>
+        </div>
+        <div>
+          <dt>On this site</dt>
+          <dd>No signup and no payment</dd>
+        </div>
+      </dl>
+      <section className="fw-about-follow">
+        <h2>Look and draw along<br />(the bend)</h2>
+        <p>
+          People come to draw what is in front of them: a path, a tree, a
+          neighbour on a break. The week is held in Westfen. There is no
+          signup and no payment on this site.
+        </p>
+      </section>
     </article>
   )
 }
