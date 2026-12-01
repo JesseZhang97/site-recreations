@@ -11,7 +11,9 @@
 }
 
 .bh a:hover,
-.bh button:hover {
+.bh a:focus-visible,
+.bh button:hover,
+.bh button:focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }

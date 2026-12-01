@@ -18,7 +18,8 @@
   font-family: var(--twill-display);
 }
 
-.twill a:hover {
+.twill a:hover,
+.twill a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -643,7 +644,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .twill-tab,
-  .twill-strip {
+  .twill-strip,
+  .twill.is-ready .twill-hero,
+  .twill.is-ready .twill-board,
+  .twill.is-ready .twill-page {
     transition: none;
   }
 

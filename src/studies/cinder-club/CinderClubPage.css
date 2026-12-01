@@ -16,7 +16,9 @@
 }
 
 .cc a:hover,
-.cc button:hover {
+.cc a:focus-visible,
+.cc button:hover,
+.cc button:focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }

@@ -12,7 +12,8 @@
   font-family: var(--bruma-serif);
 }
 
-.bruma a:hover {
+.bruma a:hover,
+.bruma a:focus-visible {
   color: var(--bruma-accent);
 }
 
@@ -86,6 +87,13 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
+}
+
+.bruma-menu-btn:hover,
+.bruma-menu-btn:focus-visible,
+.bruma-menu-close:hover,
+.bruma-menu-close:focus-visible {
+  color: var(--bruma-accent);
 }
 
 .bruma-menu {

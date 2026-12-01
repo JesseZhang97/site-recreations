@@ -10,7 +10,9 @@
 }
 
 .cw a:hover,
-.cw button:hover {
+.cw a:focus-visible,
+.cw button:hover,
+.cw button:focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.16em;
 }
@@ -313,4 +315,10 @@
 
 .cw-pin {
   z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-hill-photo {
+    transition: none;
+  }
 }

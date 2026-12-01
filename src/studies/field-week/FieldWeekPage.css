@@ -11,7 +11,8 @@
   font-family: var(--fw-display);
 }
 
-.fw a:hover {
+.fw a:hover,
+.fw a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
