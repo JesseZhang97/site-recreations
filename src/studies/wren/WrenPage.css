@@ -80,10 +80,12 @@
 
 .wren-attendant {
   display: block;
-  width: min(30rem, 58vw);
-  max-height: 62vh;
+  width: min(28rem, 48vw);
+  max-height: 68vh;
   height: auto;
-  margin: 0 auto 8.6rem;
+  margin: 0 auto 7.2rem;
+  object-fit: contain;
+  object-position: 50% 42%;
   transform-origin: 50% 70%;
   animation: wren-breathe 5s ease-in-out infinite;
 }
