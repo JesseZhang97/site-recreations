@@ -224,20 +224,26 @@
   position: relative;
   z-index: 1;
   margin: 0;
+  display: flex;
+  flex-direction: column;
   background: var(--ground);
   color: var(--ink);
 }
 
 .fw-draw {
-  height: 13.2rem;
+  flex: 1 1 auto;
+  min-height: 13.2rem;
   position: relative;
   overflow: hidden;
 }
 
-.fw-draw svg {
+.fw-draw svg,
+.fw-draw-art {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
+  object-position: 50% 18%;
 }
 
 .fw-portrait figcaption {
