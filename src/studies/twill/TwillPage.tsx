@@ -14,6 +14,8 @@ function PullTab({ onPull }: { onPull: () => void }) {
   )
 }
 
+const ROLL_SEGS = 32
+
 function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (delta: number) => void }) {
   const lastX = useRef<number | null>(null)
 
@@ -24,6 +26,7 @@ function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (de
         ["--spin" as string]: `${spin}deg`,
         ["--cloth" as string]: weave.cloth,
         ["--ink" as string]: weave.ink,
+        ["--segs" as string]: ROLL_SEGS,
       }}
       onPointerDown={(event) => {
         lastX.current = event.clientX
@@ -43,14 +46,31 @@ function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (de
       aria-valuemax={360}
       aria-valuenow={((spin % 360) + 360) % 360}
     >
-      <div className="twill-roll-core" />
-      <div className="twill-roll-face">
-        <p className="twill-roll-mark">Twill</p>
-        <h2>{weave.name}</h2>
-        <p>
-          {weave.width} · {weave.length}
-        </p>
-        <p>{weave.fibre}</p>
+      <div className="twill-roll-shadow" aria-hidden="true" />
+      <div className="twill-roll-body">
+        <div className="twill-roll-face twill-roll-front">
+          <span className="twill-roll-hole" aria-hidden="true" />
+          <p className="twill-roll-mark">Twill</p>
+          <div className="twill-roll-label">
+            <h2>{weave.name}</h2>
+            <p>
+              {weave.width} · {weave.length}
+            </p>
+            <p>{weave.fibre}</p>
+          </div>
+        </div>
+        <div className="twill-roll-face twill-roll-back" aria-hidden="true">
+          <span className="twill-roll-hole" />
+        </div>
+        <div className="twill-roll-wall" aria-hidden="true">
+          {Array.from({ length: ROLL_SEGS }, (_, index) => (
+            <span
+              key={index}
+              className="twill-roll-seg"
+              style={{ ["--i" as string]: index }}
+            />
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -58,7 +78,7 @@ function Roll({ weave, spin, onSpin }: { weave: Weave; spin: number; onSpin: (de
 
 function Home() {
   const [index, setIndex] = useState(0)
-  const [spin, setSpin] = useState(-18)
+  const [spin, setSpin] = useState(8)
   const [torn, setTorn] = useState(false)
   const accum = useRef(0)
   const weave = weaves[index]
@@ -130,8 +150,8 @@ function About() {
       <p className="twill-kicker">The workshop</p>
       <h1>A small bench for cloth that is not finished.</h1>
       <p>
-        Twill makes mending tapes in cotton, linen, and paper. The line is invented
-        for this study. It is not a stand-in for another maker’s products or pictures.
+        Twill makes mending tapes in cotton, linen, and paper. The line is cut on a
+        small bench, and the garments stay in use.
       </p>
     </article>
   )
@@ -195,8 +215,8 @@ function Letter() {
       <p className="twill-kicker">A letter</p>
       <h1>Write to the bench.</h1>
       <p>
-        This is a learning recreation. There is no shop behind this page, and no
-        form to submit.
+        Write to the bench if you want a length later. This room does not take
+        orders, and nothing entered here is sent.
       </p>
     </article>
   )
