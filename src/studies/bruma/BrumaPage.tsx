@@ -1,7 +1,20 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, Navigate, Route, Routes, useParams } from "react-router-dom"
 import { jars, type Jar } from "./pantry"
+import lateFig from "./assets/late-fig.jpg"
+import slopeOlive from "./assets/slope-olive.jpg"
+import westQuince from "./assets/west-quince.jpg"
+import hillFennel from "./assets/hill-fennel.jpg"
+import darkPlum from "./assets/dark-plum.jpg"
 import "./BrumaPage.css"
+
+const jarStills: Record<string, string> = {
+  "late-fig": lateFig,
+  "slope-olive": slopeOlive,
+  "west-quince": westQuince,
+  "hill-fennel": hillFennel,
+  "dark-plum": darkPlum,
+}
 
 function wrap(index: number, delta: number) {
   const count = jars.length
@@ -10,30 +23,12 @@ function wrap(index: number, delta: number) {
 
 function JarCard({ jar, place }: { jar: Jar; place: "prev" | "current" | "next" | "edge" }) {
   return (
-    <article
-      className={`bruma-jar is-${place}`}
-      data-slug={jar.slug}
-      style={{
-        ["--fill" as string]: jar.fill,
-        ["--label" as string]: jar.label,
-        ["--ink" as string]: jar.ink,
-        ["--band" as string]: jar.band,
-      }}
-    >
-      <span className="bruma-lid" aria-hidden="true">
-        <span className="bruma-lid-top" />
-        <span className="bruma-lid-wall" />
-      </span>
-      <span className="bruma-neck" aria-hidden="true" />
-      <span className="bruma-glass">
-        <span className="bruma-fill" />
-        <span className="bruma-chunks" aria-hidden="true" />
-        <span className="bruma-label">
-          <small>Bruma Yard</small>
-          <strong>{jar.name}</strong>
-          <em>{jar.kind}</em>
-        </span>
-        <span className="bruma-shine" aria-hidden="true" />
+    <article className={`bruma-jar is-${place}`} data-slug={jar.slug}>
+      <img className="bruma-jar-art" src={jarStills[jar.slug]} alt="" />
+      <span className="bruma-label">
+        <small>Bruma Yard</small>
+        <strong>{jar.name}</strong>
+        <em>{jar.kind}</em>
       </span>
     </article>
   )
