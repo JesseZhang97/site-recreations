@@ -12,6 +12,7 @@ function JarCard({ jar, place }: { jar: Jar; place: "prev" | "current" | "next" 
   return (
     <article
       className={`bruma-jar is-${place}`}
+      data-slug={jar.slug}
       style={{
         ["--fill" as string]: jar.fill,
         ["--label" as string]: jar.label,
@@ -19,14 +20,20 @@ function JarCard({ jar, place }: { jar: Jar; place: "prev" | "current" | "next" 
         ["--band" as string]: jar.band,
       }}
     >
-      <span className="bruma-lid" aria-hidden="true" />
+      <span className="bruma-lid" aria-hidden="true">
+        <span className="bruma-lid-top" />
+        <span className="bruma-lid-wall" />
+      </span>
+      <span className="bruma-neck" aria-hidden="true" />
       <span className="bruma-glass">
         <span className="bruma-fill" />
+        <span className="bruma-chunks" aria-hidden="true" />
         <span className="bruma-label">
           <small>Bruma Yard</small>
           <strong>{jar.name}</strong>
           <em>{jar.kind}</em>
         </span>
+        <span className="bruma-shine" aria-hidden="true" />
       </span>
     </article>
   )
@@ -123,9 +130,8 @@ function Home() {
         <p className="bruma-kicker">The west slope</p>
         <h1>Figs and olives, kept in a small yard.</h1>
         <p>
-          Bruma Yard is a fictional hillside pantry. The fruit, the jars, and the
-          story are written for this study. They are not a substitute for another
-          farm’s pictures or name.
+          Bruma Yard keeps a small pantry on a west-facing slope. The figs,
+          olives, and quince go into the jars in season.
         </p>
         <p>
           {current.name}: {current.line}
@@ -181,8 +187,7 @@ function Making() {
       <h1>How the fruit is kept.</h1>
       <p>
         The figs go into the pan late in the day. The olives rest in oil. The
-        quince is cut when the kitchen starts to smell of it. Nothing here is
-        taken from another pantry’s method or photographs.
+        quince is cut when the kitchen starts to smell of it.
       </p>
     </article>
   )
@@ -194,8 +199,8 @@ function Visit() {
       <p className="bruma-kicker">Visit</p>
       <h1>The slope in season.</h1>
       <p>
-        This is a learning recreation. There is no real yard to book, and no
-        ticket to buy. The place exists only as a story for this study.
+        The yard is open in season, by letter. There is no ticket to buy, and
+        no booking behind this page.
       </p>
     </article>
   )
@@ -207,8 +212,8 @@ function About() {
       <p className="bruma-kicker">The yard</p>
       <h1>A west-facing hillside, invented for the work.</h1>
       <p>
-        Bruma Yard keeps figs, olives, quince, and herbs. The climate, the
-        family, and the pictures are our own.
+        Bruma Yard keeps figs, olives, quince, and herbs on a west-facing
+        hillside. The climate and the family live only in this story.
       </p>
     </article>
   )
@@ -220,8 +225,8 @@ function Letter() {
       <p className="bruma-kicker">A letter</p>
       <h1>Write to the yard.</h1>
       <p>
-        This is a learning recreation. There is no inbox behind this page, and no
-        form to submit.
+        Write to the yard if you want a jar later. This room does not take
+        orders, and nothing entered here is sent.
       </p>
     </article>
   )
