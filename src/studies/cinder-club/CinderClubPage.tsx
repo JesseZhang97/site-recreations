@@ -1,10 +1,10 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 import { Link, Route, Routes } from "react-router-dom"
 import "@fontsource/archivo-black/400.css"
 import "@fontsource/bricolage-grotesque/700.css"
 import "@fontsource/bricolage-grotesque/800.css"
-import { DecadeDeck, PosterArt, RunnerBleed, StickerField } from "./CinderArt"
-import { gsap, useStudioLenis, useStudioScroll } from "../studioMotion"
+import { DecadeBolt, DecadeDeck, GridMarks, PosterArt, RunnerBleed, StickerField } from "./CinderArt"
+import { gsap, prefersReducedMotion, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./CinderClubPage.css"
 
 function Home() {
@@ -130,18 +130,7 @@ function Home() {
       </section>
 
       <section className="cc-grid-field" aria-hidden="true">
-        <svg className="cc-grid-marks" viewBox="0 0 1440 700">
-          <circle cx="980" cy="320" r="58" fill="#111" />
-          <circle cx="972" cy="306" r="58" fill="#f08a32" stroke="#111" strokeWidth="8" />
-          <g fill="#111">
-            <rect x="944" y="286" width="18" height="6" transform="rotate(28 953 289)" />
-            <rect x="986" y="318" width="16" height="6" transform="rotate(-30 994 321)" />
-            <rect x="960" y="336" width="14" height="5" transform="rotate(12 967 338)" />
-            <rect x="1000" y="274" width="12" height="5" transform="rotate(50 1006 276)" />
-          </g>
-          <path d="M430 470 470 510M470 470 430 510" fill="none" stroke="#111" strokeWidth="8" strokeLinecap="square" />
-          <path d="M430 470 470 510M470 470 430 510" fill="none" stroke="#f7f1e8" strokeWidth="3" strokeLinecap="square" />
-        </svg>
+        <GridMarks />
       </section>
 
       <section className="cc-decade">
@@ -151,111 +140,187 @@ function Home() {
           <span>weekend yet</span>
         </h1>
         <DecadeDeck />
-        <svg className="cc-decade-bolt" viewBox="0 0 110 204" aria-hidden="true">
-          <path d="M42 8 90 8 54 92 96 92 8 188 42 112 6 112Z" fill="#111" transform="translate(8 10)" />
-          <path d="M42 8 90 8 54 92 96 92 8 188 42 112 6 112Z" fill="#efe44a" stroke="#111" strokeWidth="6" strokeLinejoin="round" />
-        </svg>
+        <DecadeBolt />
       </section>
     </div>
   )
 }
 
+
+function useRoomMotion(rootRef: RefObject<HTMLElement | null>) {
+  useStudioScroll(rootRef, () => {
+    const root = rootRef.current
+    if (!root) return
+    gsap.fromTo(
+      root.querySelectorAll(".cc-room-art"),
+      { y: 12 },
+      {
+        y: -28,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.7,
+        },
+      },
+    )
+  }, [])
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.from(".cc-room-art", {
+        y: 36,
+        scale: 1.04,
+        duration: 1.15,
+        ease: "power2.out",
+      })
+      gsap.from(".cc-room-copy > *", {
+        y: 22,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.08,
+        ease: "power2.out",
+        delay: 0.1,
+      })
+    }, root)
+    return () => ctx.revert()
+  }, [rootRef])
+}
+
 function Kit() {
+  const rootRef = useRef<HTMLElement>(null)
+  useRoomMotion(rootRef)
   return (
-    <article className="cc-page cc-kit">
-      <p className="cc-kicker">The capsule</p>
-      <h1>Court cotton and weekend kit for six starts.</h1>
-      <ol className="cc-kit-list">
-        <li>
-          <span>01</span>
-          Warm-up top in cinder red
-        </li>
-        <li>
-          <span>02</span>
-          Track shorts with a white bar
-        </li>
-        <li>
-          <span>03</span>
-          A club bag, not a shop cart
-        </li>
-      </ol>
+    <article ref={rootRef} className="cc-page cc-kit is-room">
+      <div className="cc-room-copy">
+        <p className="cc-kicker">The capsule</p>
+        <h1>Court cotton and weekend kit for six starts.</h1>
+        <ol className="cc-kit-list">
+          <li>
+            <span>01</span>
+            Warm-up top in cinder red
+          </li>
+          <li>
+            <span>02</span>
+            Track shorts with a white bar
+          </li>
+          <li>
+            <span>03</span>
+            A club bag, not a shop cart
+          </li>
+        </ol>
+      </div>
+      <div className="cc-room-art" aria-hidden="true">
+        <RunnerBleed />
+      </div>
     </article>
   )
 }
 
 function Season() {
+  const rootRef = useRef<HTMLElement>(null)
+  useRoomMotion(rootRef)
   return (
-    <article className="cc-page cc-season">
-      <p className="cc-kicker">The look</p>
-      <h1><span>A season of starts,</span><span>not a retail archive.</span></h1>
-      <p className="cc-lede">Six weekends on the municipal track.</p>
-      <p className="cc-lede is-follow">The colours come from the cinder, the chalk, and the floodlights.</p>
-      <ol className="cc-rule-list">
-        <li>
-          <span>01</span>
-          The cinder
-        </li>
-        <li>
-          <span>02</span>
-          The chalk
-        </li>
-        <li>
-          <span>03</span>
-          The floodlights
-        </li>
-      </ol>
+    <article ref={rootRef} className="cc-page cc-season is-room">
+      <div className="cc-room-art cc-room-bleed" aria-hidden="true">
+        <RunnerBleed />
+      </div>
+      <div className="cc-room-field">
+        <GridMarks />
+        <div className="cc-room-copy">
+          <p className="cc-kicker">The look</p>
+          <h1><span>A season of starts,</span><span>not a retail archive.</span></h1>
+          <p className="cc-lede">Six weekends on the municipal track.</p>
+          <p className="cc-lede is-follow">The colours come from the cinder, the chalk, and the floodlights.</p>
+          <ol className="cc-rule-list">
+            <li>
+              <span>01</span>
+              The cinder
+            </li>
+            <li>
+              <span>02</span>
+              The chalk
+            </li>
+            <li>
+              <span>03</span>
+              The floodlights
+            </li>
+          </ol>
+        </div>
+      </div>
     </article>
   )
 }
 
 function About() {
+  const rootRef = useRef<HTMLElement>(null)
+  useRoomMotion(rootRef)
   return (
-    <article className="cc-page cc-club">
-      <p className="cc-kicker">The club</p>
-      <h1><span>Six weekends on</span><span>the municipal track.</span></h1>
-      <p className="cc-lede">Cinder Club meets in Westfen.</p>
-      <dl className="cc-facts">
-        <div>
-          <dt>Place</dt>
-          <dd>Westfen</dd>
+    <article ref={rootRef} className="cc-page cc-club is-room">
+      <div className="cc-room-art" aria-hidden="true">
+        <div className="cc-poster">
+          <PosterArt />
         </div>
-        <div>
-          <dt>The season</dt>
-          <dd>Six weekends</dd>
-        </div>
-        <div>
-          <dt>On this site</dt>
-          <dd>A letter, not a checkout</dd>
-        </div>
-      </dl>
-      <p className="cc-note">
-        The colours come from the cinder, the chalk, and the floodlights.
-      </p>
+      </div>
+      <div className="cc-room-copy">
+        <p className="cc-kicker">The club</p>
+        <h1><span>Six weekends on</span><span>the municipal track.</span></h1>
+        <p className="cc-lede">Cinder Club meets in Westfen.</p>
+        <dl className="cc-facts">
+          <div>
+            <dt>Place</dt>
+            <dd>Westfen</dd>
+          </div>
+          <div>
+            <dt>The season</dt>
+            <dd>Six weekends</dd>
+          </div>
+          <div>
+            <dt>On this site</dt>
+            <dd>A letter, not a checkout</dd>
+          </div>
+        </dl>
+        <p className="cc-note">
+          The colours come from the cinder, the chalk, and the floodlights.
+        </p>
+      </div>
     </article>
   )
 }
 
 function Letter() {
+  const rootRef = useRef<HTMLElement>(null)
+  useRoomMotion(rootRef)
   return (
-    <article className="cc-page cc-letter">
-      <p className="cc-kicker">A letter</p>
-      <h1>Write to the club.</h1>
-      <p className="cc-lede">Leave a note about a weekend on the track.</p>
-      <dl className="cc-facts">
-        <div>
-          <dt>The note</dt>
-          <dd>A weekend on the track</dd>
+    <article ref={rootRef} className="cc-page cc-letter is-room">
+      <div className="cc-room-art" aria-hidden="true">
+        <DecadeBolt />
+      </div>
+      <div className="cc-room-sheet">
+        <div className="cc-room-copy">
+          <p className="cc-kicker">A letter</p>
+          <h1>Write to the club.</h1>
+          <p className="cc-lede">Leave a note about a weekend on the track.</p>
+          <dl className="cc-facts">
+            <div>
+              <dt>The note</dt>
+              <dd>A weekend on the track</dd>
+            </div>
+            <div>
+              <dt>The shop</dt>
+              <dd>There is no shop</dd>
+            </div>
+            <div>
+              <dt>The form</dt>
+              <dd>No form that sends</dd>
+            </div>
+          </dl>
+          <p className="cc-note">This site has a letter, not a checkout.</p>
         </div>
-        <div>
-          <dt>The shop</dt>
-          <dd>There is no shop</dd>
-        </div>
-        <div>
-          <dt>The form</dt>
-          <dd>No form that sends</dd>
-        </div>
-      </dl>
-      <p className="cc-note">This site has a letter, not a checkout.</p>
+      </div>
     </article>
   )
 }

@@ -108,3 +108,29 @@ export function RunnerBleed(): ReactElement {
 export function DecadeDeck(): ReactElement {
   return <img className="cc-deck-art" src={deckSrc} alt="" />
 }
+
+export function GridMarks(): ReactElement {
+  return (
+    <svg className="cc-grid-marks" viewBox="0 0 1440 700" aria-hidden="true">
+      <circle cx="980" cy="320" r="58" fill="#111" />
+      <circle cx="972" cy="306" r="58" fill="#f08a32" stroke="#111" strokeWidth="8" />
+      <g fill="#111">
+        <rect x="944" y="286" width="18" height="6" transform="rotate(28 953 289)" />
+        <rect x="986" y="318" width="16" height="6" transform="rotate(-30 994 321)" />
+        <rect x="960" y="336" width="14" height="5" transform="rotate(12 967 338)" />
+        <rect x="1000" y="274" width="12" height="5" transform="rotate(50 1006 276)" />
+      </g>
+      <path d="M430 470 470 510M470 470 430 510" fill="none" stroke="#111" strokeWidth="8" strokeLinecap="square" />
+      <path d="M430 470 470 510M470 470 430 510" fill="none" stroke="#f7f1e8" strokeWidth="3" strokeLinecap="square" />
+    </svg>
+  )
+}
+
+export function DecadeBolt(): ReactElement {
+  return (
+    <svg className="cc-decade-bolt" viewBox="0 0 110 204" aria-hidden="true">
+      <path d="M42 8 90 8 54 92 96 92 8 188 42 112 6 112Z" fill="#111" transform="translate(8 10)" />
+      <path d="M42 8 90 8 54 92 96 92 8 188 42 112 6 112Z" fill="#efe44a" stroke="#111" strokeWidth="6" strokeLinejoin="round" />
+    </svg>
+  )
+}

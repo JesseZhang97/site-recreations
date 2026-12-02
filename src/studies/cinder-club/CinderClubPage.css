@@ -685,6 +685,149 @@
   font-size: 0.8rem;
 }
 
+
+.cc-page.is-room {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.cc-kit.is-room {
+  display: grid;
+  grid-template-columns: minmax(22rem, 1fr) minmax(20rem, 42vw);
+  min-height: calc(100svh - 4.2rem);
+}
+
+.cc-kit .cc-room-copy {
+  padding: 4.2rem clamp(1.4rem, 5vw, 4rem) 6rem clamp(1.4rem, 8vw, 7.2rem);
+  align-self: center;
+}
+
+.cc-kit .cc-room-art {
+  min-height: calc(100svh - 4.2rem);
+  overflow: hidden;
+  background: #d7e6f0;
+}
+
+.cc-kit .cc-runner-art {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.cc-season.is-room {
+  background: var(--cc-field);
+  overflow: hidden;
+}
+
+.cc-season .cc-room-bleed {
+  min-height: 72vh;
+  background: #d7e6f0;
+  overflow: hidden;
+  display: grid;
+  align-items: end;
+}
+
+.cc-season .cc-room-bleed .cc-runner-art {
+  width: 100%;
+  height: 72vh;
+  min-height: 72vh;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.cc-season .cc-room-field {
+  position: relative;
+  min-height: 100svh;
+  padding: 5.4rem 1.4rem 8rem;
+  background:
+    linear-gradient(rgb(0 0 0 / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 0 0 / 8%) 1px, transparent 1px),
+    var(--cc-field);
+  background-size: 8rem 8rem, 8rem 8rem, auto;
+  overflow: hidden;
+}
+
+.cc-season .cc-grid-marks {
+  left: 20%;
+  width: 92%;
+  top: 8%;
+  height: 86%;
+}
+
+.cc-season .cc-room-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+  margin: 0 auto 0 clamp(1.4rem, 8vw, 7.2rem);
+}
+
+.cc-club.is-room {
+  display: grid;
+  grid-template-columns: minmax(16rem, 32vw) minmax(0, 1fr);
+  min-height: calc(100svh - 7.6rem);
+  align-items: stretch;
+}
+
+.cc-club .cc-room-art {
+  display: grid;
+  place-items: center;
+  padding: 5.6rem 0 4rem 1.4rem;
+}
+
+.cc-club .cc-room-art .cc-poster {
+  width: min(26rem, 100%);
+}
+
+.cc-club .cc-room-copy {
+  padding: 4.2rem clamp(1.4rem, 8vw, 6rem) 6rem clamp(1.6rem, 4vw, 3.4rem);
+  align-self: center;
+}
+
+.cc-letter.is-room {
+  min-height: calc(100svh - 4.2rem);
+  background:
+    linear-gradient(rgb(0 0 0 / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 0 0 / 8%) 1px, transparent 1px),
+    var(--cc-field);
+  background-size: 8rem 8rem, 8rem 8rem, auto;
+  display: grid;
+  place-items: center;
+  padding: 4.4rem 1.4rem 5rem;
+}
+
+.cc-letter .cc-room-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cc-letter .cc-decade-bolt {
+  left: auto;
+  right: 7%;
+  top: auto;
+  bottom: 9%;
+  width: 5rem;
+}
+
+.cc-letter .cc-room-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(52rem, 100%);
+  background: var(--cc-paper);
+  box-shadow: 6px 6px 0 #111;
+  border: 2px solid #111;
+}
+
+.cc-letter .cc-room-copy {
+  padding: 3.4rem 2rem 3.6rem;
+  max-width: none;
+}
+
 @media (max-width: 800px) {
   .cc-poster {
     width: min(22rem, 78vw);
@@ -692,6 +835,31 @@
 
   .cc-facts {
     grid-template-columns: 1fr;
+  }
+
+  .cc-kit.is-room,
+  .cc-club.is-room {
+    grid-template-columns: 1fr;
+  }
+
+  .cc-kit .cc-room-art,
+  .cc-club .cc-room-art {
+    min-height: 52vh;
+    padding: 0;
+    order: -1;
+  }
+
+  .cc-kit .cc-room-copy,
+  .cc-club .cc-room-copy,
+  .cc-season .cc-room-copy {
+    margin: 0;
+    padding: 3rem 1.4rem 5rem;
+  }
+
+  .cc-letter .cc-decade-bolt {
+    width: 3.6rem;
+    right: 5%;
+    bottom: 5%;
   }
 }
 
@@ -726,7 +894,9 @@
   .cc-deck-art,
   .cc-decade-bolt,
   .cc-decade h1,
-  .cc-decade .cc-kicker {
+  .cc-decade .cc-kicker,
+  .cc-room-art,
+  .cc-room-copy > * {
     transform: none !important;
     opacity: 1 !important;
     will-change: auto;
