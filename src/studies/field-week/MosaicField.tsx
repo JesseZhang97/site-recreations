@@ -1,30 +1,11 @@
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react"
 import * as THREE from "three"
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"
 import { prefersReducedMotion } from "../studioMotion"
 
 const PITCH = 9
 
-const vertexShader = /* glsl */ `
-  varying vec2 vUv;
-
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`
-
-const fragmentShader = /* glsl */ `
-  precision highp float;
-
-  varying vec2 vUv;
-
-  uniform vec2 uCells;
-  uniform float uTime;
-  uniform float uSoft;
-  uniform float uMotion;
-  uniform vec2 uPointer;
-  uniform float uPointerOn;
-
+const tileLogic = /* glsl */ `
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
   }
@@ -63,12 +44,7 @@ const fragmentShader = /* glsl */ `
   }
 
   float ledeWell(vec2 uv, vec2 id) {
-    // Official Chande's lower-left void is a rectangular basin with a
-    // nearly flat top, not an ellipse. Tile dropout on a wide rounded
-    // box — not a new chrome panel.
-    // Box is flush to the bottom and sides so only the top edge reads.
-    // Column-coherent rag stays well under one tile so the top does not
-    // stair-step by 1–2 whole tiles.
+    // Rectangular basin, nearly flat top, sub-tile column rag only.
     vec2 p = uv - vec2(0.50, 0.228);
     vec2 b = vec2(0.72, 0.248);
     float d = roundedBox(p, b, 0.022);
@@ -79,21 +55,17 @@ const fragmentShader = /* glsl */ `
   float softKeep(vec2 id, vec2 uv) {
     float n = hash(id);
     float vertical = clamp(uv.y, 0.0, 1.0);
-    // Official crest is an almost even line: one ragged row, not a
-    // per-tile dip. Keep the wall solid, then a short, column-coherent cut.
     float ridge = 0.70
-      + sin(uv.x * 6.2) * 0.004
-      + (hash(vec2(id.x, 3.1)) - 0.5) * 0.006;
-    float above = (vertical - ridge) / 0.018;
+      + sin(uv.x * 6.2) * 0.003
+      + (hash(vec2(id.x, 3.1)) - 0.5) * 0.004;
+    float above = (vertical - ridge) / 0.016;
     float density;
     if (above < -1.0) {
       density = 1.05;
     } else if (above < 0.0) {
-      density = 0.88;
-    } else if (above < 1.0) {
-      density = 0.16;
-    } else if (above < 1.7) {
-      density = step(0.985, n) * 0.4;
+      density = 0.90;
+    } else if (above < 0.85) {
+      density = 0.10;
     } else {
       density = 0.0;
     }
@@ -104,107 +76,158 @@ const fragmentShader = /* glsl */ `
     float n = hash(id);
     float n2 = hash(id + 17.3);
     float t = uTime;
-    // Official field is a rolling horizontal swell: dark troughs and
-    // lime-to-white crests, not a mottled vertical shimmer.
-    // Phase is anchored so the reduced-motion freeze at t=0.85 still
-    // shows a clear crest just above the lede well.
     float primary = sin(uv.y * 11.0 - uv.x * 0.7 - (t - 0.85) * 1.05 + 1.57);
     float secondary = sin(uv.y * 5.6 + uv.x * 1.15 - (t - 0.85) * 0.48 + 0.4);
     float lateral = sin(uv.x * 2.4 + uv.y * 0.9 + (t - 0.85) * 0.55);
     float wave = primary * 0.62 + secondary * 0.30 + lateral * 0.12;
-    // Widen the crests so the swell reads as a band, not a thin stripe.
     float s = clamp(wave, -1.0, 1.0);
     float crest = pow(max(s, 0.0), 0.68);
     float trough = pow(max(-s, 0.0), 0.90);
     float level = 0.5 + 0.5 * (crest - trough);
-    // Keep most of the field in dark-to-lime; white is crest foam only.
     level = mix(0.03, 0.76, level);
     float scatter = mix(0.04, 0.10, smoothstep(0.36, 0.68, level));
     level += (n - 0.5) * scatter;
 
     if (uSoft > 0.5) {
       float vertical = clamp(uv.y, 0.0, 1.0);
-      // Darker packed foot, rising to lime, then a dense pale foam cap.
       level = mix(0.16, 0.62, pow(smoothstep(0.0, 0.70, vertical), 0.85)) + (n2 - 0.5) * 0.04 + wave * 0.03;
-      // Dense pale cap just under the even crest, not a wide mid-field wash.
       float foamBand = smoothstep(0.52, 0.62, vertical) * (1.0 - smoothstep(0.72, 0.82, vertical));
       level = mix(level, 0.99, foamBand * mix(0.78, 1.0, smoothstep(0.18, 0.50, n)));
     } else {
       float crestAmt = smoothstep(0.42, 0.62, level);
       float cluster = hash(floor(id * 0.5) + 9.1);
-      // Official brightest bands are densely pale, with lime flecks, not sparse white.
       float foam = crestAmt * mix(0.80, 1.0, smoothstep(0.22, 0.62, n)) * mix(0.92, 1.0, cluster);
       level = mix(min(level, 0.80), 1.0, foam);
     }
 
     return clamp(level, 0.0, 1.0);
   }
+`
+
+const vertexShader = /* glsl */ `
+  precision highp float;
+
+  attribute vec2 aCell;
+
+  uniform vec2 uCells;
+  uniform float uTime;
+  uniform float uSoft;
+  uniform float uMotion;
+  uniform vec2 uPointer;
+  uniform float uPointerOn;
+
+  varying vec3 vNormal;
+  varying vec3 vAlbedo;
+  varying vec2 vTopUv;
+  varying float vAlive;
+  varying float vLevel;
+
+  ${tileLogic}
 
   void main() {
-    vec2 cells = max(uCells, vec2(1.0));
-    vec2 p = vUv * cells;
-    vec2 id = floor(p);
-    vec2 f = fract(p);
-    vec2 uv = (id + 0.5) / cells;
+    vec2 id = aCell;
+    vec2 uv = (id + 0.5) / max(uCells, vec2(1.0));
     float level = tileLevel(id, uv);
-    float wellPix = uSoft < 0.5 ? ledeWell(vUv, id) : 0.0;
     float wellTile = uSoft < 0.5 ? ledeWell(uv, id) : 0.0;
     level *= mix(1.0, 0.06, wellTile);
 
-    vec2 q = f - 0.5;
     float hole = 0.0;
+    vec2 holeDir = vec2(0.0);
     if (uSoft < 0.5 && uMotion > 0.5 && uPointerOn > 0.5) {
       vec2 delta = uv - uPointer;
       float dist = length(delta);
       float reach = 0.07;
       if (dist < reach) {
         hole = 1.0 - dist / reach;
-        vec2 dir = delta / max(dist, 1e-5);
-        q -= dir * hole * 0.48;
+        holeDir = delta / max(dist, 1e-5);
       }
     }
 
-    float gutter = 0.1;
-    float halfSpan = 0.5 - gutter;
-    float pop = mix(0.0, 0.028, smoothstep(0.45, 0.95, level));
-    halfSpan += pop;
-    halfSpan *= mix(1.0, 0.08, smoothstep(0.45, 0.82, hole));
-    // Whole tiles only drop when they sit deep in the basin. The top
-    // edge is clipped per pixel below so it stays nearly flat.
-    halfSpan *= mix(1.0, 0.0, smoothstep(0.88, 0.99, wellTile));
-    if (uSoft > 0.5 && softKeep(id, uv) < 0.5) {
-      halfSpan = 0.0;
-    }
-    vec3 fieldBack = vec3(0.047, 0.071, 0.055);
-    vec3 creamBack = vec3(0.953, 0.937, 0.902);
-    if (halfSpan < 0.04) {
-      gl_FragColor = vec4(mix(uSoft > 0.5 ? creamBack : fieldBack, fieldBack, wellPix), 1.0);
-      return;
-    }
-    float radius = mix(0.1, 0.17, smoothstep(0.2, 0.95, level)) * halfSpan * 2.0;
-    float d = roundedBox(q, vec2(halfSpan), radius);
-    float aa = max(fwidth(d), 0.002);
-    float inside = 1.0 - smoothstep(0.0, aa, d);
+    float alive = 1.0;
+    if (wellTile > 0.88) alive = 0.0;
+    if (uSoft > 0.5 && softKeep(id, uv) < 0.5) alive = 0.0;
 
-    vec3 backdrop = uSoft > 0.5 ? creamBack : fieldBack;
-    backdrop = mix(backdrop, fieldBack, smoothstep(0.0, 0.55, hole));
-    if (inside <= 0.001) {
-      gl_FragColor = vec4(mix(backdrop, fieldBack, wellPix), 1.0);
+    // Tall enough that even dark tiles keep a visible lip under a slight tilt.
+    float height = mix(0.46, 1.08, pow(level, 0.75)) * alive;
+    height *= mix(1.0, 0.06, smoothstep(0.42, 0.86, hole));
+    float span = mix(0.84, 0.90, smoothstep(0.2, 0.95, level));
+    span *= mix(1.0, 0.12, smoothstep(0.45, 0.82, hole));
+
+    if (alive < 0.5 || height < 0.03 || span < 0.08) {
+      vAlive = 0.0;
+      vNormal = vec3(0.0, 1.0, 0.0);
+      vAlbedo = vec3(0.0);
+      vTopUv = vec2(0.0);
+      vLevel = 0.0;
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
 
-    vec2 tileUv = vec2(q.x / max(halfSpan, 1e-4) * 0.5 + 0.5, q.y / max(halfSpan, 1e-4) * 0.5 + 0.5);
-    float shade = clamp(0.5 + dot(tileUv - 0.5, vec2(0.85, -0.8)), 0.0, 1.0);
-    float bevelAmt = mix(0.04, 0.55, pow(smoothstep(0.18, 0.96, level), 1.35));
-    float inset = smoothstep(0.02, -halfSpan * 0.55, d);
-    vec3 color = uSoft > 0.5 ? rampSoft(level) : rampField(level);
-    color *= mix(1.0, mix(0.72, 1.2, shade), bevelAmt);
-    color *= mix(1.0, 0.9, inset * (1.0 - level * 0.45) * 0.8);
-    color += pow(shade, 9.0) * bevelAmt * 0.12 * vec3(0.9, 1.0, 0.75);
+    vec3 p = position;
+    p.x *= span;
+    p.z *= span;
+    p.y = (position.y + 0.5) * height;
 
-    vec3 outCol = mix(backdrop, color, inside);
-    outCol = mix(outCol, fieldBack, wellPix);
-    gl_FragColor = vec4(outCol, 1.0);
+    p.x += id.x + 0.5 - uCells.x * 0.5;
+    p.z += id.y + 0.5 - uCells.y * 0.5;
+    p.x += holeDir.x * hole * 0.45;
+    p.z += holeDir.y * hole * 0.45;
+
+    vec3 nrm = normal;
+    nrm.x /= max(span, 1e-4);
+    nrm.z /= max(span, 1e-4);
+    nrm.y /= max(height, 1e-4);
+    vNormal = normalize(nrm);
+    vAlbedo = uSoft > 0.5 ? rampSoft(level) : rampField(level);
+    vTopUv = position.xz + 0.5;
+    vAlive = 1.0;
+    vLevel = level;
+
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }
+`
+
+const fragmentShader = /* glsl */ `
+  precision highp float;
+
+  varying vec3 vNormal;
+  varying vec3 vAlbedo;
+  varying vec2 vTopUv;
+  varying float vAlive;
+  varying float vLevel;
+
+  float roundedBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+  }
+
+  void main() {
+    if (vAlive < 0.5) discard;
+
+    vec3 N = normalize(vNormal);
+    vec3 L = normalize(vec3(-0.55, 0.82, 0.42));
+    float ndl = clamp(dot(N, L), 0.0, 1.0);
+    vec3 color = vAlbedo * mix(0.48, 1.14, ndl);
+
+    float isTop = smoothstep(0.45, 0.75, N.y);
+    float isSide = 1.0 - isTop;
+    // Real side faces read darker and a little cooler so the block has mass.
+    color *= mix(1.0, mix(0.22, 0.55, ndl), isSide);
+    color = mix(color, color * vec3(0.72, 0.86, 0.80), isSide * 0.7);
+    color *= mix(1.0, 0.84, isSide * (1.0 - vLevel * 0.2));
+
+    if (isTop > 0.5) {
+      vec2 q = vTopUv * 2.0 - 1.0;
+      float inset = roundedBox(q, vec2(0.58), 0.16);
+      float rim = 1.0 - smoothstep(-0.04, 0.10, inset);
+      // Inset square on the top face, like the official blocks, not a painted bevel.
+      color *= mix(0.80, 1.0, rim);
+      color += vAlbedo * pow(clamp(1.0 - abs(inset + 0.01) / 0.08, 0.0, 1.0), 2.0) * 0.10;
+      vec2 hl = vTopUv - vec2(0.28, 0.68);
+      color += vec3(0.10, 0.12, 0.07) * pow(max(0.0, 1.0 - length(hl) * 2.2), 3.0) * vLevel * 0.8;
+    }
+
+    gl_FragColor = vec4(color, 1.0);
   }
 `
 
@@ -241,16 +264,132 @@ export function MosaicField({ variant = "field" }: { variant?: "field" | "soft" 
     }
 
     const scene = new THREE.Scene()
-    const camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10)
-    camera.position.z = 1
+    const camera = new THREE.OrthographicCamera(-20, 20, 20, -20, 0.1, 200)
+    // Grid stays in XZ. A small camera offset (not a rolled rig) shows the
+    // right and bottom sides while keeping the well and crest horizontal.
+    const rig = new THREE.Group()
+    scene.add(rig)
+
+    const floorMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uCells: uniforms.uCells,
+        uSoft: uniforms.uSoft,
+        uPointer: uniforms.uPointer,
+        uPointerOn: uniforms.uPointerOn,
+        uMotion: uniforms.uMotion,
+      },
+      vertexShader: `
+        varying vec2 vXZ;
+        void main() {
+          vec4 world = modelMatrix * vec4(position, 1.0);
+          vXZ = world.xz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying vec2 vXZ;
+        uniform vec2 uCells;
+        uniform float uSoft;
+        uniform vec2 uPointer;
+        uniform float uPointerOn;
+        uniform float uMotion;
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float roundedBox(vec2 p, vec2 b, float r) {
+          vec2 q = abs(p) - b + r;
+          return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+        }
+        float ledeWell(vec2 uv, vec2 id) {
+          vec2 pt = uv - vec2(0.50, 0.228);
+          float d = roundedBox(pt, vec2(0.72, 0.248), 0.022);
+          d += (hash(vec2(id.x, 11.0)) - 0.5) * 0.005;
+          return 1.0 - smoothstep(-0.003, 0.010, d);
+        }
+        void main() {
+          vec2 cells = max(uCells, vec2(1.0));
+          vec2 uv = (vXZ + cells * 0.5) / cells;
+          vec3 cream = vec3(0.953, 0.937, 0.902);
+          vec3 gutter = uSoft > 0.5 ? cream : vec3(0.62, 0.64, 0.58);
+          vec3 wellCol = vec3(0.047, 0.071, 0.055);
+          float well = 0.0;
+          if (uSoft < 0.5) {
+            vec2 id = floor(uv * cells);
+            well = ledeWell(uv, id);
+          }
+          vec3 base = mix(gutter, wellCol, well);
+          if (uSoft < 0.5 && uMotion > 0.5 && uPointerOn > 0.5) {
+            float dist = length(uv - uPointer);
+            float hole = dist < 0.07 ? 1.0 - dist / 0.07 : 0.0;
+            base = mix(base, wellCol, smoothstep(0.0, 0.7, hole));
+          }
+          gl_FragColor = vec4(base, 1.0);
+        }
+      `,
+      toneMapped: false,
+    })
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), floorMat)
+    floor.rotation.x = -Math.PI / 2
+    floor.position.y = -0.02
+    rig.add(floor)
+
     const material = new THREE.ShaderMaterial({
       uniforms,
       vertexShader,
       fragmentShader,
       toneMapped: false,
     })
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
-    scene.add(mesh)
+
+    let mesh: THREE.InstancedMesh | null = null
+    let geometry: THREE.BufferGeometry | null = null
+
+    const layoutCamera = (viewCols: number, viewRows: number) => {
+      const dist = Math.max(viewCols, viewRows) * 2.4
+      // Look from slightly left and toward the top of the field.
+      camera.position.set(-dist * Math.tan(0.15), dist, dist * Math.tan(0.19))
+      camera.up.set(0, 0, 1)
+      camera.lookAt(0, 0, 0)
+      // Underscan a hair so padded tiles fill the pane after the tilt.
+      const over = 0.99
+      camera.left = -(viewCols / 2) * over
+      camera.right = (viewCols / 2) * over
+      camera.top = (viewRows / 2) * over
+      camera.bottom = -(viewRows / 2) * over
+      camera.near = 0.1
+      camera.far = dist * 4
+      camera.updateProjectionMatrix()
+      floor.scale.set(viewCols * 2.2, viewRows * 2.2, 1)
+    }
+
+    const PAD = 8
+    const rebuild = (viewCols: number, viewRows: number) => {
+      const cols = viewCols + PAD * 2
+      const rows = viewRows + PAD * 2
+      const count = cols * rows
+      if (mesh) {
+        rig.remove(mesh)
+        mesh.dispose()
+        geometry?.dispose()
+        mesh = null
+        geometry = null
+      }
+      geometry = new RoundedBoxGeometry(1, 1, 1, 2, 0.16)
+      const cells = new Float32Array(count * 2)
+      for (let i = 0; i < count; i++) {
+        cells[i * 2] = (i % cols) - PAD
+        cells[i * 2 + 1] = Math.floor(i / cols) - PAD
+      }
+      geometry.setAttribute("aCell", new THREE.InstancedBufferAttribute(cells, 2))
+      mesh = new THREE.InstancedMesh(geometry, material, count)
+      mesh.frustumCulled = false
+      const identity = new THREE.Matrix4()
+      for (let i = 0; i < count; i++) mesh.setMatrixAt(i, identity)
+      mesh.instanceMatrix.needsUpdate = true
+      rig.add(mesh)
+      uniforms.uCells.value.set(viewCols, viewRows)
+      layoutCamera(viewCols, viewRows)
+    }
 
     const setSize = () => {
       const width = Math.max(1, root.clientWidth)
@@ -258,10 +397,11 @@ export function MosaicField({ variant = "field" }: { variant?: "field" | "soft" 
       const ratio = Math.min(window.devicePixelRatio || 1, 2)
       renderer.setPixelRatio(ratio)
       renderer.setSize(width, height, false)
-      uniforms.uCells.value.set(
-        Math.max(16, Math.round(width / PITCH)),
-        Math.max(10, Math.round(height / PITCH)),
-      )
+      const cols = Math.max(16, Math.round(width / PITCH))
+      const rows = Math.max(10, Math.round(height / PITCH))
+      const cur = uniforms.uCells.value
+      if (!mesh || cur.x !== cols || cur.y !== rows) rebuild(cols, rows)
+      else layoutCamera(cols, rows)
     }
 
     setSize()
@@ -298,9 +438,14 @@ export function MosaicField({ variant = "field" }: { variant?: "field" | "soft" 
       window.cancelAnimationFrame(frame)
       media.removeEventListener("change", syncMotion)
       observer.disconnect()
-      scene.remove(mesh)
-      mesh.geometry.dispose()
+      if (mesh) {
+        rig.remove(mesh)
+        mesh.dispose()
+      }
+      geometry?.dispose()
       material.dispose()
+      floor.geometry.dispose()
+      floorMat.dispose()
       renderer.dispose()
       canvas.remove()
     }
