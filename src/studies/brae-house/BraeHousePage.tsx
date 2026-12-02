@@ -1,7 +1,7 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 import { Link, Route, Routes } from "react-router-dom"
 import { FigMark, HouseScene } from "./BraeHouseArt"
-import { gsap, useStudioLenis, useStudioScroll } from "../studioMotion"
+import { gsap, prefersReducedMotion, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./BraeHousePage.css"
 
 function Home() {
@@ -121,74 +121,148 @@ function Home() {
   )
 }
 
+function useRoomMotion(rootRef: RefObject<HTMLElement | null>) {
+  useStudioScroll(rootRef, () => {
+    const root = rootRef.current
+    if (!root) return
+    gsap.fromTo(
+      root.querySelectorAll(".bh-room-art"),
+      { y: 12 },
+      {
+        y: -28,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.7,
+        },
+      },
+    )
+  }, [])
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.from(".bh-room-art", {
+        y: 36,
+        scale: 1.04,
+        duration: 1.15,
+        ease: "power2.out",
+      })
+      gsap.from(".bh-room-copy > *", {
+        y: 22,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.08,
+        ease: "power2.out",
+        delay: 0.1,
+      })
+    }, root)
+    return () => ctx.revert()
+  }, [rootRef])
+}
+
 function Rooms() {
+  const rootRef = useRef<HTMLElement>(null)
+  useRoomMotion(rootRef)
   return (
-    <article className="bh-page">
-      <p className="bh-kicker">The rooms</p>
-      <h1>A west room, a kitchen, and a path of stone.</h1>
-      <p className="bh-lede">A west room for the evening, and a kitchen that opens to the path.</p>
-      <dl className="bh-facts">
-        <div>
-          <dt>West room</dt>
-          <dd>For the evening</dd>
+    <article ref={rootRef} className="bh-page is-room is-rooms">
+      <div className="bh-room-bleed">
+        <div className="bh-room-art bh-crop-rooms" aria-hidden="true">
+          <HouseScene night={false} />
         </div>
-        <div>
-          <dt>Kitchen</dt>
-          <dd>Opens to the path</dd>
+        <div className="bh-room-copy">
+          <p className="bh-kicker">The rooms</p>
+          <h1>A west room, a kitchen, and a path of stone.</h1>
+          <p className="bh-lede">A west room for the evening, and a kitchen that opens to the path.</p>
         </div>
-        <div>
-          <dt>The floor</dt>
-          <dd>Stone that holds the day’s heat</dd>
-        </div>
-      </dl>
+      </div>
+      <div className="bh-room-field">
+        <dl className="bh-facts">
+          <div>
+            <dt>West room</dt>
+            <dd>For the evening</dd>
+          </div>
+          <div>
+            <dt>Kitchen</dt>
+            <dd>Opens to the path</dd>
+          </div>
+          <div>
+            <dt>The floor</dt>
+            <dd>Stone that holds the day’s heat</dd>
+          </div>
+        </dl>
+      </div>
     </article>
   )
 }
 
 function Approach() {
+  const rootRef = useRef<HTMLElement>(null)
+  useRoomMotion(rootRef)
   return (
-    <article className="bh-page">
-      <p className="bh-kicker">The path</p>
-      <h1>The approach climbs the last of the hill.</h1>
-      <p className="bh-lede">A short path of pale stone, with a fig tree at the turn.</p>
-      <dl className="bh-facts">
-        <div>
-          <dt>The climb</dt>
-          <dd>The last of the hill</dd>
+    <article ref={rootRef} className="bh-page is-room is-path">
+      <div className="bh-room-bleed">
+        <div className="bh-room-art bh-crop-path" aria-hidden="true">
+          <HouseScene night={false} />
         </div>
-        <div>
-          <dt>The path</dt>
-          <dd>Pale stone</dd>
+        <div className="bh-room-copy">
+          <p className="bh-kicker">The path</p>
+          <h1>The approach climbs the last of the hill.</h1>
+          <p className="bh-lede">A short path of pale stone, with a fig tree at the turn.</p>
         </div>
-        <div>
-          <dt>The turn</dt>
-          <dd>A fig tree</dd>
-        </div>
-      </dl>
+      </div>
+      <div className="bh-room-field">
+        <FigMark />
+        <dl className="bh-facts">
+          <div>
+            <dt>The climb</dt>
+            <dd>The last of the hill</dd>
+          </div>
+          <div>
+            <dt>The path</dt>
+            <dd>Pale stone</dd>
+          </div>
+          <div>
+            <dt>The turn</dt>
+            <dd>A fig tree</dd>
+          </div>
+        </dl>
+      </div>
     </article>
   )
 }
 
 function Letter() {
+  const rootRef = useRef<HTMLElement>(null)
+  useRoomMotion(rootRef)
   return (
-    <article className="bh-page">
-      <p className="bh-kicker">A letter</p>
-      <h1>Write to the house.</h1>
-      <p className="bh-lede">Write a letter to the house, and we will write back.</p>
-      <dl className="bh-facts">
-        <div>
-          <dt>The note</dt>
-          <dd>A letter to the house</dd>
-        </div>
-        <div>
-          <dt>The shop</dt>
-          <dd>There is no shop</dd>
-        </div>
-        <div>
-          <dt>The form</dt>
-          <dd>No form that sends</dd>
-        </div>
-      </dl>
+    <article ref={rootRef} className="bh-page is-room is-letter">
+      <div className="bh-room-copy">
+        <FigMark />
+        <p className="bh-kicker">A letter</p>
+        <h1>Write to the house.</h1>
+        <p className="bh-lede">Write a letter to the house, and we will write back.</p>
+        <dl className="bh-facts">
+          <div>
+            <dt>The note</dt>
+            <dd>A letter to the house</dd>
+          </div>
+          <div>
+            <dt>The shop</dt>
+            <dd>There is no shop</dd>
+          </div>
+          <div>
+            <dt>The form</dt>
+            <dd>No form that sends</dd>
+          </div>
+        </dl>
+      </div>
+      <div className="bh-room-art bh-letter-frame bh-frame bh-crop-letter" aria-hidden="true">
+        <HouseScene night={true} />
+      </div>
     </article>
   )
 }
