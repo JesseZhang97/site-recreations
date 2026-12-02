@@ -6,16 +6,20 @@ import "@fontsource-variable/source-sans-3/wght.css"
 import "@fontsource-variable/source-serif-4/wght.css"
 import roomSrc from "./assets/room.jpg"
 import middeskSrc from "./assets/middesk.jpg"
+import neardeskSrc from "./assets/neardesk.jpg"
 import deskSrc from "./assets/desk.jpg"
 import floorSrc from "./assets/floor.jpg"
 import midplanSrc from "./assets/midplan.jpg"
+import riseplanSrc from "./assets/riseplan.jpg"
 import planSrc from "./assets/plan.jpg"
 import massingSrc from "./assets/massing.jpg"
 import roomsSrc from "./assets/rooms.jpg"
 import midmarkSrc from "./assets/midmark.jpg"
+import roofmarkSrc from "./assets/roofmark.jpg"
 import markSrc from "./assets/mark.jpg"
 import pullSrc from "./assets/pull.jpg"
 import midtableSrc from "./assets/midtable.jpg"
+import widentableSrc from "./assets/widentable.jpg"
 import tableSrc from "./assets/table.jpg"
 import { LongTake } from "./LongTake"
 import { cards } from "./beats"
@@ -25,16 +29,20 @@ import "./VellumPage.css"
 const sources: Record<string, string> = {
   room: roomSrc,
   middesk: middeskSrc,
+  neardesk: neardeskSrc,
   desk: deskSrc,
   floor: floorSrc,
   midplan: midplanSrc,
+  riseplan: riseplanSrc,
   plan: planSrc,
   massing: massingSrc,
   rooms: roomsSrc,
   midmark: midmarkSrc,
+  roofmark: roofmarkSrc,
   mark: markSrc,
   pull: pullSrc,
   midtable: midtableSrc,
+  widentable: widentableSrc,
   table: tableSrc,
 }
 
