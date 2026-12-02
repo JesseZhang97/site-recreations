@@ -1187,7 +1187,19 @@ void main(){
     state.openDir = 0;
     state.openDone = false;
     stage.classList.add("pending-open");
-    waitCache(item.key, 60000).then(startTimeline);
+    waitCache(item.key, 60000).then(async (ok) => {
+      if (ok || item.cacheReady) {
+        startTimeline();
+        return;
+      }
+      // Still no frames after the open-wait: retry the clip once before skipping the spin.
+      try {
+        cacheJobs.delete(item.key);
+        kickCache(item);
+        await waitCache(item.key, 20000);
+      } catch (_) {}
+      startTimeline();
+    });
   }
 
   function beginClose() {
@@ -1717,7 +1729,7 @@ void main(){
         frames.set(layer, copy);
       };
 
-      const timer = setTimeout(finish, 20000);
+      const timer = setTimeout(finish, 12000);
       video.addEventListener("ended", finish, { once: true });
 
       if (typeof video.requestVideoFrameCallback === "function") {
@@ -1857,7 +1869,7 @@ void main(){
       for (let attempt = 1; attempt <= 5; attempt++) {
         frames = await capturePass(video, canv, new Map());
         if (frames.size > 0) break;
-        if (attempt < 5) await delay(1500 * attempt);
+        if (attempt < 5) await delay(400 * attempt);
       }
       item.cacheFromPlay = frames.size;
       if (frames.size < LAYERS) {
@@ -1936,8 +1948,26 @@ void main(){
     const item = vessels.find((v) => v.key === key);
     if (item && item.cacheReady) return Promise.resolve(true);
     return new Promise((resolve) => {
-      const timer = setTimeout(() => resolve(!!(item && item.cacheReady)), ms);
-      const wrap = (ok) => { clearTimeout(timer); resolve(ok); };
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        resolve(ok);
+      };
+      const timer = setTimeout(() => {
+        if (item && item.cacheReady) {
+          finish(true);
+          return;
+        }
+        // Do not skip the spin while a capture job is still running.
+        const running = cacheJobs.get(key);
+        if (running) {
+          running.then((ok) => finish(!!(item && item.cacheReady) || !!ok), () => finish(!!(item && item.cacheReady)));
+          return;
+        }
+        finish(!!(item && item.cacheReady));
+      }, ms);
+      const wrap = (ok) => { clearTimeout(timer); finish(ok); };
       const arr = cacheWaiters.get(key) || [];
       arr.push(wrap);
       cacheWaiters.set(key, arr);
