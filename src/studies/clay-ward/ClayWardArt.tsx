@@ -11,6 +11,7 @@ type HillProps = {
   motion?: boolean
   pins?: PinRefMap
   panZoom?: PanZoomRefs
+  focus?: string | null
 }
 
 export function HillWorld({
@@ -20,11 +21,12 @@ export function HillWorld({
   motion = true,
   pins,
   panZoom,
+  focus = null,
 }: HillProps) {
   if (variant === "map" && pins && panZoom) {
     return (
       <div className={`cw-hill is-map ${night ? "is-night" : "is-day"} ${then ? "is-then" : ""}`} aria-hidden="true">
-        <HillScene night={night} then={then} motion={motion} pins={pins} panZoom={panZoom} />
+        <HillScene night={night} then={then} motion={motion} pins={pins} panZoom={panZoom} focus={focus} />
       </div>
     )
   }

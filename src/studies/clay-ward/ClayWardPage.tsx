@@ -44,7 +44,7 @@ export function ClayWardPage() {
     if (!open || !board) return
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
-      const next = Math.min(2.2, Math.max(0.7, zoomRef.current + (event.deltaY < 0 ? 0.08 : -0.08)))
+      const next = Math.min(2.6, Math.max(0.7, zoomRef.current + (event.deltaY < 0 ? 0.08 : -0.08)))
       zoomRef.current = next
       setZoom(next)
     }
@@ -158,6 +158,7 @@ export function ClayWardPage() {
                 motion={motion}
                 pins={pinRefs}
                 panZoom={panZoom}
+                focus={active?.slug ?? null}
               />
               {places.map((place) => (
                 <button
@@ -175,7 +176,7 @@ export function ClayWardPage() {
               ))}
             </div>
           </div>
-          <p className="cw-hint">Drag the map. Scroll to zoom.</p>
+          <p className="cw-hint">Drag to look and walk. Scroll to come down to the street.</p>
           {active ? (
             <aside className="cw-card">
               <p className="cw-kicker">{then ? "Then" : "Now"}</p>
