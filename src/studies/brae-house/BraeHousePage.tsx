@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { Link, Route, Routes } from "react-router-dom"
-import { FigMark, HouseScene } from "./BraeHouseArt"
+import { FigMark, HouseScene, RoomPlate, roomsSrc, pathSrc, letterSrc } from "./BraeHouseArt"
 import { gsap, prefersReducedMotion, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./BraeHousePage.css"
 
@@ -170,8 +170,8 @@ function Rooms() {
   return (
     <article ref={rootRef} className="bh-page is-room is-rooms">
       <div className="bh-room-bleed">
-        <div className="bh-room-art bh-crop-rooms" aria-hidden="true">
-          <HouseScene night={false} />
+        <div className="bh-room-art bh-crop-rooms">
+          <RoomPlate src={roomsSrc} />
         </div>
         <div className="bh-room-copy">
           <p className="bh-kicker">The rooms</p>
@@ -205,8 +205,8 @@ function Approach() {
   return (
     <article ref={rootRef} className="bh-page is-room is-path">
       <div className="bh-room-bleed">
-        <div className="bh-room-art bh-crop-path" aria-hidden="true">
-          <HouseScene night={false} />
+        <div className="bh-room-art bh-crop-path">
+          <RoomPlate src={pathSrc} />
         </div>
         <div className="bh-room-copy">
           <p className="bh-kicker">The path</p>
@@ -260,8 +260,8 @@ function Letter() {
           </div>
         </dl>
       </div>
-      <div className="bh-room-art bh-letter-frame bh-frame bh-crop-letter" aria-hidden="true">
-        <HouseScene night={true} />
+      <div className="bh-room-art bh-letter-frame bh-frame bh-crop-letter">
+        <RoomPlate src={letterSrc} />
       </div>
     </article>
   )

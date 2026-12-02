@@ -1,5 +1,8 @@
 import daySrc from "./assets/brae-day.jpg"
 import nightSrc from "./assets/brae-night.jpg"
+import roomsSrc from "./assets/brae-rooms.jpg"
+import pathSrc from "./assets/brae-path.jpg"
+import letterSrc from "./assets/brae-letter.jpg"
 
 export function FigMark() {
   return (
@@ -23,6 +26,16 @@ export function HouseScene({ night }: { night: boolean }) {
     <div className={`bh-scene-art ${night ? "is-night" : "is-day"}`} aria-hidden="true">
       <img className="bh-scene-photo is-day" src={daySrc} alt="" />
       <img className="bh-scene-photo is-night" src={nightSrc} alt="" />
+    </div>
+  )
+}
+
+export { roomsSrc, pathSrc, letterSrc }
+
+export function RoomPlate({ src }: { src: string }) {
+  return (
+    <div className="bh-scene-art bh-plate" aria-hidden="true">
+      <img className="bh-scene-photo" src={src} alt="" />
     </div>
   )
 }

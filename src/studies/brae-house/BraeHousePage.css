@@ -674,20 +674,20 @@
   max-width: 26rem;
 }
 
+.bh-plate .bh-scene-photo {
+  opacity: 1;
+}
+
 .bh-crop-rooms .bh-scene-photo {
-  object-position: 46% 84%;
-  transform: scale(1.42);
-  transform-origin: 42% 76%;
+  object-position: 36% 58%;
 }
 
 .bh-crop-path .bh-scene-photo {
-  object-position: 4% 92%;
-  transform: scale(1.2);
-  transform-origin: 8% 94%;
+  object-position: 30% 72%;
 }
 
 .bh-crop-letter .bh-scene-photo {
-  object-position: 52% 64%;
+  object-position: 58% 78%;
 }
 
 .bh-room-field {
