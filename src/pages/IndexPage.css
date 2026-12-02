@@ -13,21 +13,16 @@
 }
 
 @media (min-width: 801px) {
-  .index-studies,
-  .index-more {
-    box-sizing: border-box;
-    min-height: 100svh;
-  }
-
   .index-studies {
-    padding-bottom: 3.25rem;
+    box-sizing: border-box;
+    /* Cap at 900px so tall windows do not grow a second band of paper after Vellum,
+       while 1440×900 still closes on the fold instead of peeking a rule. */
+    min-height: min(100svh, 900px);
+    padding-bottom: 4.5rem;
   }
 
   .index-more {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 5rem 0;
+    padding: 3.25rem 0 5.5rem;
   }
 }
 
@@ -104,7 +99,8 @@
 }
 
 .index-row:focus-visible {
-  outline: 1px solid transparent;
+  outline: 1px solid color-mix(in srgb, var(--ink) 58%, transparent);
+  outline-offset: 3px;
 }
 
 .index-enter {
