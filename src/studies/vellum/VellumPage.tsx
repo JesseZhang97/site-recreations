@@ -6,15 +6,18 @@ import "@fontsource-variable/source-sans-3/wght.css"
 import "@fontsource-variable/source-serif-4/wght.css"
 import roomSrc from "./assets/room.jpg"
 import middeskSrc from "./assets/middesk.jpg"
+import stepdeskSrc from "./assets/stepdesk.jpg"
 import neardeskSrc from "./assets/neardesk.jpg"
 import deskSrc from "./assets/desk.jpg"
 import floorSrc from "./assets/floor.jpg"
 import midplanSrc from "./assets/midplan.jpg"
+import eaveplanSrc from "./assets/eaveplan.jpg"
 import riseplanSrc from "./assets/riseplan.jpg"
 import planSrc from "./assets/plan.jpg"
 import massingSrc from "./assets/massing.jpg"
 import roomsSrc from "./assets/rooms.jpg"
 import midmarkSrc from "./assets/midmark.jpg"
+import lidmarkSrc from "./assets/lidmark.jpg"
 import roofmarkSrc from "./assets/roofmark.jpg"
 import markSrc from "./assets/mark.jpg"
 import pullSrc from "./assets/pull.jpg"
@@ -29,15 +32,18 @@ import "./VellumPage.css"
 const sources: Record<string, string> = {
   room: roomSrc,
   middesk: middeskSrc,
+  stepdesk: stepdeskSrc,
   neardesk: neardeskSrc,
   desk: deskSrc,
   floor: floorSrc,
   midplan: midplanSrc,
+  eaveplan: eaveplanSrc,
   riseplan: riseplanSrc,
   plan: planSrc,
   massing: massingSrc,
   rooms: roomsSrc,
   midmark: midmarkSrc,
+  lidmark: lidmarkSrc,
   roofmark: roofmarkSrc,
   mark: markSrc,
   pull: pullSrc,

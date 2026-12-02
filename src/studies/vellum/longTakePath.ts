@@ -157,6 +157,18 @@ const cameraKeys: readonly CameraKey[] = [
     fov: 35,
   },
   {
+    p: 0.22,
+    look: [
+      { photo: "stepdesk", at: "center", w: 0.68 },
+      { photo: "stepdesk", at: "anchor", w: 0.32 },
+    ],
+    dist: [{ photo: "stepdesk", fill: 1.155, w: 1 }],
+    yaw: 0.0165,
+    pitch: 0.023,
+    roll: -0.0045,
+    fov: 34.9,
+  },
+  {
     p: 0.23,
     look: [
       { photo: "neardesk", at: "center", w: 0.65 },
@@ -214,6 +226,15 @@ const cameraKeys: readonly CameraKey[] = [
     fov: 33.9,
   },
   {
+    p: 0.47,
+    look: [{ photo: "eaveplan", at: "anchor", w: 1 }],
+    dist: [{ photo: "eaveplan", fill: 1.13, w: 1 }],
+    yaw: 0.0275,
+    pitch: 0.0355,
+    roll: -0.002,
+    fov: 33.8,
+  },
+  {
     p: 0.48,
     look: [{ photo: "riseplan", at: "anchor", w: 1 }],
     dist: [{ photo: "riseplan", fill: 1.13, w: 1 }],
@@ -260,6 +281,18 @@ const cameraKeys: readonly CameraKey[] = [
     pitch: 0.042,
     roll: -0.002,
     fov: 32.9,
+  },
+  {
+    p: 0.81,
+    look: [
+      { photo: "lidmark", at: "anchor", w: 0.75 },
+      { photo: "lidmark", at: "center", w: 0.25 },
+    ],
+    dist: [{ photo: "lidmark", fill: 1.125, w: 1 }],
+    yaw: 0.01,
+    pitch: 0.044,
+    roll: -0.003,
+    fov: 32.8,
   },
   {
     p: 0.82,
