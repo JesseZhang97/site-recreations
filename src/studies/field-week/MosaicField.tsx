@@ -63,21 +63,34 @@ const fragmentShader = /* glsl */ `
   }
 
   float ledeWell(vec2 uv, vec2 id) {
-    // Official Chande keeps the lower-left lede on a dark field.
-    // Soft elliptical basin with a tile dissolve — not a new chrome panel.
-    float e = length(vec2(uv.x / 0.58, uv.y / 0.44));
-    e += (hash(id) - 0.5) * 0.06;
-    return 1.0 - smoothstep(0.68, 1.05, e);
+    // Official Chande's lower-left void is a rectangular basin with a
+    // nearly flat top, not an ellipse. Tile dropout on a wide rounded
+    // box — not a new chrome panel.
+    // Box is flush to the bottom and sides so only the top edge reads.
+    vec2 p = uv - vec2(0.50, 0.228);
+    vec2 b = vec2(0.72, 0.248);
+    float d = roundedBox(p, b, 0.028);
+    d += (hash(id) - 0.5) * 0.022;
+    return 1.0 - smoothstep(-0.006, 0.030, d);
   }
 
   float softKeep(vec2 id, vec2 uv) {
     float n = hash(id);
     float n2 = hash(id + 17.3);
     float vertical = clamp(uv.y, 0.0, 1.0);
-    // Dense packed foot, dissolving upward into the cream title pane.
-    float density = mix(1.05, -0.08, pow(vertical, 1.55));
-    density += (n2 - 0.5) * mix(0.06, 0.28, vertical);
-    density += sin((uv.x + n) * 20.0) * mix(0.02, 0.10, vertical);
+    // Official packs a low wall beside the title portrait, then a short
+    // dissolve. Almost no stray tiles in the cream above the crest.
+    float ridge = 0.70
+      + (n2 - 0.5) * 0.02
+      + sin(uv.x * 9.0 + n * 3.0) * 0.014;
+    float density;
+    if (vertical < ridge - 0.05) {
+      density = 1.05;
+    } else {
+      density = 1.0 - smoothstep(ridge - 0.05, ridge + 0.10, vertical);
+      // A few single tiles just above the wall, not a spray.
+      density += step(0.97, n) * (1.0 - smoothstep(ridge, ridge + 0.16, vertical)) * 0.35;
+    }
     return step(hash(id + 4.7), density);
   }
 
@@ -85,31 +98,36 @@ const fragmentShader = /* glsl */ `
     float n = hash(id);
     float n2 = hash(id + 17.3);
     float t = uTime;
-    float w1 = sin(uv.x * 5.2 + uv.y * 1.45 - t * 2.08);
-    float w2 = sin(uv.x * 1.25 - uv.y * 3.05 + t * 1.32);
-    float w3 = sin((uv.x + uv.y) * 2.2 - t * 0.92);
-    float basin = sin(uv.x * 2.05 + uv.y * 0.58 + t * 0.28) * 0.34
-      + sin(uv.x * 0.52 - uv.y * 1.65 + 0.4 + t * 0.22) * 0.28;
-    float wave = w1 * 0.46 + w2 * 0.3 + w3 * 0.16 + basin;
-    float level = wave * 0.5 + 0.5;
-    // Keep most of the field in dark-to-lime; white is scatter only.
-    level = level * 0.7 + 0.04;
-    float scatter = mix(0.1, 0.28, smoothstep(0.42, 0.78, level));
+    // Official field is a rolling horizontal swell: dark troughs and
+    // lime-to-white crests, not a mottled vertical shimmer.
+    // Phase is anchored so the reduced-motion freeze at t=0.85 still
+    // shows a clear crest just above the lede well.
+    float primary = sin(uv.y * 11.0 - uv.x * 0.7 - (t - 0.85) * 1.05 + 1.57);
+    float secondary = sin(uv.y * 5.6 + uv.x * 1.15 - (t - 0.85) * 0.48 + 0.4);
+    float lateral = sin(uv.x * 2.4 + uv.y * 0.9 + (t - 0.85) * 0.55);
+    float wave = primary * 0.62 + secondary * 0.30 + lateral * 0.12;
+    // Widen the crests so the swell reads as a band, not a thin stripe.
+    float s = clamp(wave, -1.0, 1.0);
+    float crest = pow(max(s, 0.0), 0.72);
+    float trough = pow(max(-s, 0.0), 0.90);
+    float level = 0.5 + 0.5 * (crest - trough);
+    // Keep most of the field in dark-to-lime; white is crest foam only.
+    level = mix(0.03, 0.72, level);
+    float scatter = mix(0.04, 0.12, smoothstep(0.36, 0.68, level));
     level += (n - 0.5) * scatter;
 
     if (uSoft > 0.5) {
       float vertical = clamp(uv.y, 0.0, 1.0);
-      // Foot stays mid-lime; the crest foams white before tiles drop out.
-      level = mix(0.22, 0.68, pow(vertical, 0.9)) + (n2 - 0.5) * 0.16 + wave * 0.08;
-      float foamBand = smoothstep(0.42, 0.60, vertical) * (1.0 - smoothstep(0.82, 1.0, vertical));
-      if (n > 0.58) {
-        level = mix(level, 0.98, foamBand * smoothstep(0.58, 0.82, n));
-      }
-    } else if (level > 0.58 && n > 0.74) {
-      float foam = smoothstep(0.58, 0.74, level) * smoothstep(0.74, 0.92, n);
-      level = mix(min(level, 0.84), 1.0, foam);
+      // Darker packed foot, rising to lime, then a white foam cap.
+      level = mix(0.16, 0.62, pow(smoothstep(0.0, 0.70, vertical), 0.85)) + (n2 - 0.5) * 0.07 + wave * 0.03;
+      float foamBand = smoothstep(0.48, 0.62, vertical) * (1.0 - smoothstep(0.78, 0.90, vertical));
+      level = mix(level, 0.98, foamBand * smoothstep(0.48, 0.78, n));
+    } else if (level > 0.50 && n > 0.50) {
+      float cluster = hash(floor(id * 0.5) + 9.1);
+      float foam = smoothstep(0.50, 0.68, level) * smoothstep(0.50, 0.84, n) * mix(0.55, 1.0, cluster);
+      level = mix(min(level, 0.78), 1.0, foam);
     } else {
-      level = min(level, 0.84);
+      level = min(level, 0.82);
     }
 
     return clamp(level, 0.0, 1.0);
