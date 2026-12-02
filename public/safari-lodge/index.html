@@ -855,6 +855,7 @@
     if (n && !dollyCache.firstFrameAt) dollyCache.firstFrameAt = performance.now();
     if (n >= 120 && !dollyCache.completeAt) dollyCache.completeAt = performance.now();
     publishDollyStats("count");
+    if (typeof dollyCache.onUpdate === "function") dollyCache.onUpdate();
     return n;
   }
 
@@ -1883,6 +1884,14 @@
       return null;
     }
 
+    function paintCurrent() {
+      posterImg = dollyCache.posterImg || posterImg;
+      const fr = nearestFrame(proxy.f);
+      if (fr) paintFrame(fr, false);
+      else if (posterImg) paintFrame(posterImg, true);
+    }
+    dollyCache.onUpdate = paintCurrent;
+
     gsap.to(proxy, {
       f: 119,
       snap: "f",
@@ -2112,7 +2121,9 @@
     const overCanvas = document.querySelector(".intro-over canvas");
     const overLayers = [
       { type: "image", key: "hills", src: imgHills, cut: 0.003, stabilizeHighlights: { knee: 80, amount: 0.62, cut: 0.003 }, config: { x: 0, y: "40%", width: "100%", height: "60%", blackPoint: reduce ? 45 : 25, whitePoint: reduce ? 175 : 200, xSquares: 200, ySquares: 150 } },
-      { type: "image", key: "huts", src: imgHuts, thicken: 1, cut: 0.02, uv: { x: 0.018, y: 0.270, w: 0.964, h: 0.460 }, config: { x: "56%", y: "66%", width: "14%", height: "12%", blackPoint: reduce ? 75 : 25, whitePoint: reduce ? 150 : 200, xSquares: desk ? 80 : 42, ySquares: desk ? 80 : 48 } }
+      { type: "image", key: "huts", src: imgHuts, thicken: 1, cut: 0.02, uv: { x: 0.018, y: 0.270, w: 0.964, h: 0.460 }, config: desk
+        ? { x: "56%", y: "66%", width: "14%", height: "12%", blackPoint: reduce ? 75 : 25, whitePoint: reduce ? 150 : 200, xSquares: 80, ySquares: 80 }
+        : { x: "50%", y: "34%", width: "44%", height: "30%", blackPoint: reduce ? 75 : 18, whitePoint: reduce ? 150 : 215, xSquares: 80, ySquares: 70 } }
     ];
     if (desk) {
       overLayers.push({ type: "image", key: "acacia", src: imgAcacia, thicken: 1, config: { x: "70%", y: "42%", width: "43.5%", height: "52%", blackPoint: 55, whitePoint: 175, xSquares: 150, ySquares: 100 } });
