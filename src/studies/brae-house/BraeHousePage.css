@@ -782,3 +782,64 @@
     will-change: auto;
   }
 }
+
+.bh-room-bleed .bh-room-copy {
+  pointer-events: none;
+}
+
+.bh-room-art.bh-live,
+.bh-letter-frame.bh-live {
+  inset: 0;
+}
+
+.bh-live,
+.bh-live canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.bh-hint {
+  margin: 0.8rem 0 0;
+  max-width: 26rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  opacity: 0.88;
+}
+
+.bh-page.is-letter .bh-hint {
+  margin-bottom: 1.6rem;
+}
+
+.bh-page.is-letter .bh-letter-frame {
+  height: min(40rem, 74vh);
+}
+
+.bh-desk {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #d7c7a8;
+}
+
+.bh-desk-field {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-live canvas {
+    display: block;
+    opacity: 1;
+  }
+}

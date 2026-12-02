@@ -1,8 +1,21 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { Link, Route, Routes } from "react-router-dom"
-import { FigMark, HouseScene, RoomPlate, roomsSrc, pathSrc, letterSrc } from "./BraeHouseArt"
+import { FigMark, HouseScene } from "./BraeHouseArt"
+import { HouseWorld } from "./HouseWorld"
+import { LetterDesk } from "./LetterDesk"
 import { gsap, prefersReducedMotion, useStudioLenis, useStudioScroll } from "../studioMotion"
 import "./BraeHousePage.css"
+
+function useMotion() {
+  const [motion, setMotion] = useState(() => !prefersReducedMotion())
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const onChange = () => setMotion(!mq.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+  return motion
+}
 
 function Home() {
   const [night, setNight] = useState(false)
@@ -125,6 +138,7 @@ function useRoomMotion(rootRef: RefObject<HTMLElement | null>) {
   useStudioScroll(rootRef, () => {
     const root = rootRef.current
     if (!root) return
+    if (root.querySelector(".bh-live")) return
     gsap.fromTo(
       root.querySelectorAll(".bh-room-art"),
       { y: 12 },
@@ -166,17 +180,19 @@ function useRoomMotion(rootRef: RefObject<HTMLElement | null>) {
 
 function Rooms() {
   const rootRef = useRef<HTMLElement>(null)
+  const motion = useMotion()
   useRoomMotion(rootRef)
   return (
     <article ref={rootRef} className="bh-page is-room is-rooms">
       <div className="bh-room-bleed">
-        <div className="bh-room-art bh-crop-rooms">
-          <RoomPlate src={roomsSrc} />
+        <div className="bh-room-art bh-live">
+          <HouseWorld start="rooms" motion={motion} />
         </div>
         <div className="bh-room-copy">
           <p className="bh-kicker">The rooms</p>
           <h1>A west room, a kitchen, and a path of stone.</h1>
           <p className="bh-lede">A west room for the evening, and a kitchen that opens to the path.</p>
+          <p className="bh-hint">Drag to look. Walk or scroll to move through the rooms.</p>
         </div>
       </div>
       <div className="bh-room-field">
@@ -201,17 +217,19 @@ function Rooms() {
 
 function Approach() {
   const rootRef = useRef<HTMLElement>(null)
+  const motion = useMotion()
   useRoomMotion(rootRef)
   return (
     <article ref={rootRef} className="bh-page is-room is-path">
       <div className="bh-room-bleed">
-        <div className="bh-room-art bh-crop-path">
-          <RoomPlate src={pathSrc} />
+        <div className="bh-room-art bh-live">
+          <HouseWorld start="path" motion={motion} />
         </div>
         <div className="bh-room-copy">
           <p className="bh-kicker">The path</p>
           <h1>The approach climbs the last of the hill.</h1>
           <p className="bh-lede">A short path of pale stone, with a fig tree at the turn.</p>
+          <p className="bh-hint">Drag to look. Walk or scroll the path.</p>
         </div>
       </div>
       <div className="bh-room-field">
@@ -237,6 +255,7 @@ function Approach() {
 
 function Letter() {
   const rootRef = useRef<HTMLElement>(null)
+  const motion = useMotion()
   useRoomMotion(rootRef)
   return (
     <article ref={rootRef} className="bh-page is-room is-letter">
@@ -245,6 +264,7 @@ function Letter() {
         <p className="bh-kicker">A letter</p>
         <h1>Write to the house.</h1>
         <p className="bh-lede">Write a letter to the house, and we will write back.</p>
+        <p className="bh-hint">Click the notebook to write. The letter stays on the desk.</p>
         <dl className="bh-facts">
           <div>
             <dt>The note</dt>
@@ -260,8 +280,8 @@ function Letter() {
           </div>
         </dl>
       </div>
-      <div className="bh-room-art bh-letter-frame bh-frame bh-crop-letter">
-        <RoomPlate src={letterSrc} />
+      <div className="bh-room-art bh-letter-frame bh-frame bh-live">
+        <LetterDesk motion={motion} />
       </div>
     </article>
   )
