@@ -76,20 +76,24 @@ const fragmentShader = /* glsl */ `
 
   float softKeep(vec2 id, vec2 uv) {
     float n = hash(id);
-    float n2 = hash(id + 17.3);
     float vertical = clamp(uv.y, 0.0, 1.0);
-    // Official packs a low wall beside the title portrait, then a short
-    // dissolve. Almost no stray tiles in the cream above the crest.
+    // Official crest is an almost even line: one ragged row, not a
+    // per-tile dip. Keep the wall solid, then a short, column-coherent cut.
     float ridge = 0.70
-      + (n2 - 0.5) * 0.02
-      + sin(uv.x * 9.0 + n * 3.0) * 0.014;
+      + sin(uv.x * 6.2) * 0.006
+      + (hash(vec2(id.x, 3.1)) - 0.5) * 0.012;
+    float above = (vertical - ridge) / 0.026;
     float density;
-    if (vertical < ridge - 0.05) {
+    if (above < -1.0) {
       density = 1.05;
+    } else if (above < 0.0) {
+      density = 0.88;
+    } else if (above < 1.0) {
+      density = 0.16;
+    } else if (above < 1.7) {
+      density = step(0.985, n) * 0.4;
     } else {
-      density = 1.0 - smoothstep(ridge - 0.05, ridge + 0.10, vertical);
-      // A few single tiles just above the wall, not a spray.
-      density += step(0.97, n) * (1.0 - smoothstep(ridge, ridge + 0.16, vertical)) * 0.35;
+      density = 0.0;
     }
     return step(hash(id + 4.7), density);
   }
@@ -108,26 +112,26 @@ const fragmentShader = /* glsl */ `
     float wave = primary * 0.62 + secondary * 0.30 + lateral * 0.12;
     // Widen the crests so the swell reads as a band, not a thin stripe.
     float s = clamp(wave, -1.0, 1.0);
-    float crest = pow(max(s, 0.0), 0.72);
+    float crest = pow(max(s, 0.0), 0.68);
     float trough = pow(max(-s, 0.0), 0.90);
     float level = 0.5 + 0.5 * (crest - trough);
     // Keep most of the field in dark-to-lime; white is crest foam only.
-    level = mix(0.03, 0.72, level);
-    float scatter = mix(0.04, 0.12, smoothstep(0.36, 0.68, level));
+    level = mix(0.03, 0.76, level);
+    float scatter = mix(0.04, 0.10, smoothstep(0.36, 0.68, level));
     level += (n - 0.5) * scatter;
 
     if (uSoft > 0.5) {
       float vertical = clamp(uv.y, 0.0, 1.0);
-      // Darker packed foot, rising to lime, then a white foam cap.
-      level = mix(0.16, 0.62, pow(smoothstep(0.0, 0.70, vertical), 0.85)) + (n2 - 0.5) * 0.07 + wave * 0.03;
-      float foamBand = smoothstep(0.48, 0.62, vertical) * (1.0 - smoothstep(0.78, 0.90, vertical));
-      level = mix(level, 0.98, foamBand * smoothstep(0.48, 0.78, n));
-    } else if (level > 0.50 && n > 0.50) {
-      float cluster = hash(floor(id * 0.5) + 9.1);
-      float foam = smoothstep(0.50, 0.68, level) * smoothstep(0.50, 0.84, n) * mix(0.55, 1.0, cluster);
-      level = mix(min(level, 0.78), 1.0, foam);
+      // Darker packed foot, rising to lime, then a dense pale foam cap.
+      level = mix(0.16, 0.62, pow(smoothstep(0.0, 0.70, vertical), 0.85)) + (n2 - 0.5) * 0.06 + wave * 0.03;
+      float foamBand = smoothstep(0.44, 0.58, vertical) * (1.0 - smoothstep(0.74, 0.86, vertical));
+      level = mix(level, 0.99, foamBand * mix(0.55, 1.0, smoothstep(0.28, 0.72, n)));
     } else {
-      level = min(level, 0.82);
+      float crestAmt = smoothstep(0.46, 0.64, level);
+      float cluster = hash(floor(id * 0.5) + 9.1);
+      // Official brightest bands are densely pale, with lime flecks, not sparse white.
+      float foam = crestAmt * mix(0.72, 1.0, smoothstep(0.22, 0.62, n)) * mix(0.88, 1.0, cluster);
+      level = mix(min(level, 0.80), 1.0, foam);
     }
 
     return clamp(level, 0.0, 1.0);
