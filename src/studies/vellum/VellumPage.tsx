@@ -5,13 +5,17 @@ import "lenis/dist/lenis.css"
 import "@fontsource-variable/source-sans-3/wght.css"
 import "@fontsource-variable/source-serif-4/wght.css"
 import roomSrc from "./assets/room.jpg"
+import middeskSrc from "./assets/middesk.jpg"
 import deskSrc from "./assets/desk.jpg"
 import floorSrc from "./assets/floor.jpg"
+import midplanSrc from "./assets/midplan.jpg"
 import planSrc from "./assets/plan.jpg"
 import massingSrc from "./assets/massing.jpg"
 import roomsSrc from "./assets/rooms.jpg"
+import midmarkSrc from "./assets/midmark.jpg"
 import markSrc from "./assets/mark.jpg"
 import pullSrc from "./assets/pull.jpg"
+import midtableSrc from "./assets/midtable.jpg"
 import tableSrc from "./assets/table.jpg"
 import { LongTake } from "./LongTake"
 import { cards } from "./beats"
@@ -20,13 +24,17 @@ import "./VellumPage.css"
 
 const sources: Record<string, string> = {
   room: roomSrc,
+  middesk: middeskSrc,
   desk: deskSrc,
   floor: floorSrc,
+  midplan: midplanSrc,
   plan: planSrc,
   massing: massingSrc,
   rooms: roomsSrc,
+  midmark: midmarkSrc,
   mark: markSrc,
   pull: pullSrc,
+  midtable: midtableSrc,
   table: tableSrc,
 }
 

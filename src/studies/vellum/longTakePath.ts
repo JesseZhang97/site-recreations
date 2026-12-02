@@ -115,18 +115,42 @@ const cameraKeys: readonly CameraKey[] = [
     roll: 0,
     fov: 35.5,
   },
-  // Prefer each still's native framing so the two differently posed figures
-  // do not have to register during the brief room-to-desk morph.
   {
-    p: 0.18,
+    p: 0.13,
     look: [
-      { photo: "room", at: "center", w: 0.35 },
-      { photo: "desk", at: "center", w: 0.65 },
+      { photo: "room", at: "center", w: 0.7 },
+      { photo: "room", at: "anchor", w: 0.3 },
+    ],
+    dist: [{ photo: "room", fill: 1.16, w: 1 }],
+    yaw: 0.012,
+    pitch: 0.016,
+    roll: 0,
+    fov: 35.5,
+  },
+  // Prefer each still's native framing. middesk splits the room-to-desk
+  // pose jump so the two figures do not have to register in one morph.
+  {
+    p: 0.16,
+    look: [
+      { photo: "room", at: "center", w: 0.4 },
+      { photo: "middesk", at: "center", w: 0.6 },
     ],
     dist: [
-      { photo: "room", fill: 1.2, w: 0.3 },
-      { photo: "desk", fill: 1.14, w: 0.7 },
+      { photo: "room", fill: 1.18, w: 0.35 },
+      { photo: "middesk", fill: 1.16, w: 0.65 },
     ],
+    yaw: 0.014,
+    pitch: 0.018,
+    roll: -0.002,
+    fov: 35.2,
+  },
+  {
+    p: 0.2,
+    look: [
+      { photo: "middesk", at: "center", w: 0.7 },
+      { photo: "middesk", at: "anchor", w: 0.3 },
+    ],
+    dist: [{ photo: "middesk", fill: 1.16, w: 1 }],
     yaw: 0.016,
     pitch: 0.022,
     roll: -0.004,
@@ -170,18 +194,12 @@ const cameraKeys: readonly CameraKey[] = [
   },
   {
     p: 0.44,
-    look: [
-      { photo: "floor", at: "anchor", w: 0.5 },
-      { photo: "plan", at: "anchor", w: 0.5 },
-    ],
-    dist: [
-      { photo: "floor", fill: 1.13, w: 0.45 },
-      { photo: "plan", fill: 1.13, w: 0.55 },
-    ],
-    yaw: 0.028,
-    pitch: 0.036,
-    roll: -0.002,
-    fov: 33.8,
+    look: [{ photo: "midplan", at: "anchor", w: 1 }],
+    dist: [{ photo: "midplan", fill: 1.13, w: 1 }],
+    yaw: 0.026,
+    pitch: 0.035,
+    roll: -0.003,
+    fov: 33.9,
   },
   {
     p: 0.51,
@@ -213,18 +231,14 @@ const cameraKeys: readonly CameraKey[] = [
   {
     p: 0.78,
     look: [
-      { photo: "rooms", at: "anchor", w: 0.45 },
-      { photo: "mark", at: "anchor", w: 0.3 },
-      { photo: "mark", at: "mark", w: 0.25 },
+      { photo: "midmark", at: "anchor", w: 0.75 },
+      { photo: "midmark", at: "center", w: 0.25 },
     ],
-    dist: [
-      { photo: "rooms", fill: 1.14, w: 0.4 },
-      { photo: "mark", fill: 1.12, w: 0.6 },
-    ],
-    yaw: 0.01,
-    pitch: 0.045,
-    roll: -0.004,
-    fov: 32.8,
+    dist: [{ photo: "midmark", fill: 1.13, w: 1 }],
+    yaw: 0.016,
+    pitch: 0.042,
+    roll: -0.002,
+    fov: 32.9,
   },
   {
     p: 0.83,
@@ -266,19 +280,20 @@ const cameraKeys: readonly CameraKey[] = [
     roll: -0.002,
     fov: 34.2,
   },
-  // Bias early to the table framing so the mid-distance still recedes
-  // onto the wider desk rather than sitting as a mid-framed ghost.
+  // midtable splits the pull-to-table scale jump so the closer still
+  // does not linger as a mid-framed rectangle on the wider desk.
   {
-    p: 0.93,
+    p: 0.925,
     look: [
-      { photo: "table", at: "anchor", w: 0.45 },
-      { photo: "table", at: "center", w: 0.55 },
+      { photo: "midtable", at: "center", w: 0.55 },
+      { photo: "midtable", at: "anchor", w: 0.3 },
+      { photo: "midtable", at: "mark", w: 0.15 },
     ],
-    dist: [{ photo: "table", fill: 1.16, w: 1 }],
+    dist: [{ photo: "midtable", fill: 1.14, w: 1 }],
     yaw: 0.006,
-    pitch: 0.022,
-    roll: 0,
-    fov: 35.2,
+    pitch: 0.024,
+    roll: -0.001,
+    fov: 34.8,
   },
   {
     p: 0.95,
