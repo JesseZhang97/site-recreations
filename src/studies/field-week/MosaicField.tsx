@@ -67,11 +67,13 @@ const fragmentShader = /* glsl */ `
     // nearly flat top, not an ellipse. Tile dropout on a wide rounded
     // box — not a new chrome panel.
     // Box is flush to the bottom and sides so only the top edge reads.
+    // Column-coherent rag stays well under one tile so the top does not
+    // stair-step by 1–2 whole tiles.
     vec2 p = uv - vec2(0.50, 0.228);
     vec2 b = vec2(0.72, 0.248);
-    float d = roundedBox(p, b, 0.028);
-    d += (hash(id) - 0.5) * 0.022;
-    return 1.0 - smoothstep(-0.006, 0.030, d);
+    float d = roundedBox(p, b, 0.022);
+    d += (hash(vec2(id.x, 11.0)) - 0.5) * 0.005;
+    return 1.0 - smoothstep(-0.003, 0.010, d);
   }
 
   float softKeep(vec2 id, vec2 uv) {
@@ -80,9 +82,9 @@ const fragmentShader = /* glsl */ `
     // Official crest is an almost even line: one ragged row, not a
     // per-tile dip. Keep the wall solid, then a short, column-coherent cut.
     float ridge = 0.70
-      + sin(uv.x * 6.2) * 0.006
-      + (hash(vec2(id.x, 3.1)) - 0.5) * 0.012;
-    float above = (vertical - ridge) / 0.026;
+      + sin(uv.x * 6.2) * 0.004
+      + (hash(vec2(id.x, 3.1)) - 0.5) * 0.006;
+    float above = (vertical - ridge) / 0.018;
     float density;
     if (above < -1.0) {
       density = 1.05;
@@ -123,14 +125,15 @@ const fragmentShader = /* glsl */ `
     if (uSoft > 0.5) {
       float vertical = clamp(uv.y, 0.0, 1.0);
       // Darker packed foot, rising to lime, then a dense pale foam cap.
-      level = mix(0.16, 0.62, pow(smoothstep(0.0, 0.70, vertical), 0.85)) + (n2 - 0.5) * 0.06 + wave * 0.03;
-      float foamBand = smoothstep(0.44, 0.58, vertical) * (1.0 - smoothstep(0.74, 0.86, vertical));
-      level = mix(level, 0.99, foamBand * mix(0.55, 1.0, smoothstep(0.28, 0.72, n)));
+      level = mix(0.16, 0.62, pow(smoothstep(0.0, 0.70, vertical), 0.85)) + (n2 - 0.5) * 0.04 + wave * 0.03;
+      // Dense pale cap just under the even crest, not a wide mid-field wash.
+      float foamBand = smoothstep(0.52, 0.62, vertical) * (1.0 - smoothstep(0.72, 0.82, vertical));
+      level = mix(level, 0.99, foamBand * mix(0.78, 1.0, smoothstep(0.18, 0.50, n)));
     } else {
-      float crestAmt = smoothstep(0.46, 0.64, level);
+      float crestAmt = smoothstep(0.42, 0.62, level);
       float cluster = hash(floor(id * 0.5) + 9.1);
       // Official brightest bands are densely pale, with lime flecks, not sparse white.
-      float foam = crestAmt * mix(0.72, 1.0, smoothstep(0.22, 0.62, n)) * mix(0.88, 1.0, cluster);
+      float foam = crestAmt * mix(0.80, 1.0, smoothstep(0.22, 0.62, n)) * mix(0.92, 1.0, cluster);
       level = mix(min(level, 0.80), 1.0, foam);
     }
 
@@ -144,8 +147,9 @@ const fragmentShader = /* glsl */ `
     vec2 f = fract(p);
     vec2 uv = (id + 0.5) / cells;
     float level = tileLevel(id, uv);
-    float well = uSoft < 0.5 ? ledeWell(uv, id) : 0.0;
-    level *= mix(1.0, 0.06, well);
+    float wellPix = uSoft < 0.5 ? ledeWell(vUv, id) : 0.0;
+    float wellTile = uSoft < 0.5 ? ledeWell(uv, id) : 0.0;
+    level *= mix(1.0, 0.06, wellTile);
 
     vec2 q = f - 0.5;
     float hole = 0.0;
@@ -165,14 +169,16 @@ const fragmentShader = /* glsl */ `
     float pop = mix(0.0, 0.028, smoothstep(0.45, 0.95, level));
     halfSpan += pop;
     halfSpan *= mix(1.0, 0.08, smoothstep(0.45, 0.82, hole));
-    halfSpan *= mix(1.0, 0.0, smoothstep(0.40, 0.90, well));
+    // Whole tiles only drop when they sit deep in the basin. The top
+    // edge is clipped per pixel below so it stays nearly flat.
+    halfSpan *= mix(1.0, 0.0, smoothstep(0.88, 0.99, wellTile));
     if (uSoft > 0.5 && softKeep(id, uv) < 0.5) {
       halfSpan = 0.0;
     }
     vec3 fieldBack = vec3(0.047, 0.071, 0.055);
     vec3 creamBack = vec3(0.953, 0.937, 0.902);
     if (halfSpan < 0.04) {
-      gl_FragColor = vec4(uSoft > 0.5 ? creamBack : fieldBack, 1.0);
+      gl_FragColor = vec4(mix(uSoft > 0.5 ? creamBack : fieldBack, fieldBack, wellPix), 1.0);
       return;
     }
     float radius = mix(0.1, 0.17, smoothstep(0.2, 0.95, level)) * halfSpan * 2.0;
@@ -183,7 +189,7 @@ const fragmentShader = /* glsl */ `
     vec3 backdrop = uSoft > 0.5 ? creamBack : fieldBack;
     backdrop = mix(backdrop, fieldBack, smoothstep(0.0, 0.55, hole));
     if (inside <= 0.001) {
-      gl_FragColor = vec4(backdrop, 1.0);
+      gl_FragColor = vec4(mix(backdrop, fieldBack, wellPix), 1.0);
       return;
     }
 
@@ -196,7 +202,9 @@ const fragmentShader = /* glsl */ `
     color *= mix(1.0, 0.9, inset * (1.0 - level * 0.45) * 0.8);
     color += pow(shade, 9.0) * bevelAmt * 0.12 * vec3(0.9, 1.0, 0.75);
 
-    gl_FragColor = vec4(mix(backdrop, color, inside), 1.0);
+    vec3 outCol = mix(backdrop, color, inside);
+    outCol = mix(outCol, fieldBack, wellPix);
+    gl_FragColor = vec4(outCol, 1.0);
   }
 `
 
