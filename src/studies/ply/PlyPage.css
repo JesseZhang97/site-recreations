@@ -210,8 +210,12 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   pointer-events: none;
+}
+
+.ply-close img,
+.ply-contact-sky {
+  object-fit: cover;
 }
 
 .ply-hero-img {
@@ -220,7 +224,31 @@
   inset: auto 0 0 0;
   top: -13%;
   height: 120%;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.ply-hero-img img,
+.ply-hero-img canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.ply-hero-img img {
+  object-fit: cover;
   object-position: 50% 48%;
+}
+
+.ply-hero-img canvas {
+  opacity: 0;
+}
+
+.ply-hero-img.is-live canvas {
+  opacity: 1;
 }
 
 .ply-hero {
@@ -230,8 +258,6 @@
   column-gap: 0.8rem;
   padding: var(--chrome) var(--edge) var(--meter);
 }
-
-.ply-hero-img { z-index: 0; }
 
 .ply-about > .ply-crosses,
 .ply-work > .ply-crosses,
@@ -1154,5 +1180,9 @@
     transform: none !important;
     opacity: 1 !important;
     will-change: auto;
+  }
+
+  .ply-hero-img canvas {
+    display: none;
   }
 }

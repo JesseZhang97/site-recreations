@@ -5,7 +5,7 @@ import "@fontsource/ibm-plex-mono/500.css"
 import "@fontsource/archivo-black"
 import "@fontsource/bricolage-grotesque/400.css"
 import "@fontsource/bricolage-grotesque/700.css"
-import nowSrc from "./assets/now.jpg"
+import { NowHero } from "./NowLive"
 import skySrc from "./assets/sky.jpg"
 import portraitSrc from "./assets/portrait.jpg"
 import burstSrc from "./assets/burst.jpg"
@@ -589,12 +589,7 @@ function Home({
       <Meter x={xy.x} y={xy.y} clock={clock} />
 
       <section id="top" className="ply-hero">
-        <img
-          className="ply-hero-img"
-          src={nowSrc}
-          alt=""
-          onLoad={finishBoot}
-        />
+        <NowHero onReady={finishBoot} />
         <Crosshairs />
         {theme === "B" && <Stickers />}
         <CursorMark cursorRef={cursorRef} armed={cursorArmed} />
