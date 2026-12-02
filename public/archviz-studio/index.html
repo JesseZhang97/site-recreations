@@ -659,6 +659,243 @@
       return out;
     }
 
+    // Hand-drawn Ionic capital (front elevation) for the column morph.
+    // Original construction: circular outer rolls, a canal under a square
+    // abacus, an inward two-stroke volute spiral, and a seven-egg echinus.
+    // Not sampled from the official still; proportions follow the Ionic order
+    // already described in the column image (two volutes, egg-and-dart,
+    // square abacus, beaded neck).
+    function sampleIonicCapital(count, minX, minY, maxX, maxY, s, cx, cy) {
+      const boxW = Math.max(1, maxX - minX);
+      const boxH = Math.max(1, maxY - minY);
+      const aspect = boxH / boxW;
+      const TY = 0.155;
+      const W = 1100;
+      const H = Math.max(8, Math.round(W * aspect * TY));
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      function toPx(x, ty) {
+        return [x * W, (ty / TY) * H];
+      }
+      function strokePoly(pts, width, style) {
+        if (pts.length < 2) return;
+        ctx.beginPath();
+        const p0 = toPx(pts[0][0], pts[0][1]);
+        ctx.moveTo(p0[0], p0[1]);
+        for (let i = 1; i < pts.length; i++) {
+          const p = toPx(pts[i][0], pts[i][1]);
+          ctx.lineTo(p[0], p[1]);
+        }
+        ctx.strokeStyle = style || "#fff";
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      function fillPoly(pts, style) {
+        if (pts.length < 3) return;
+        ctx.beginPath();
+        const p0 = toPx(pts[0][0], pts[0][1]);
+        ctx.moveTo(p0[0], p0[1]);
+        for (let i = 1; i < pts.length; i++) {
+          const p = toPx(pts[i][0], pts[i][1]);
+          ctx.lineTo(p[0], p[1]);
+        }
+        ctx.closePath();
+        ctx.fillStyle = style || "rgba(255,255,255,0.2)";
+        ctx.fill();
+      }
+      function strokeCircle(x, ty, r, width, style) {
+        const p = toPx(x, ty);
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], r * W, 0, Math.PI * 2);
+        ctx.strokeStyle = style || "#fff";
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      function fillCircle(x, ty, r, style) {
+        const p = toPx(x, ty);
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], r * W, 0, Math.PI * 2);
+        ctx.fillStyle = style || "rgba(255,255,255,0.2)";
+        ctx.fill();
+      }
+
+      const abX0 = 0.078, abX1 = 0.922, abY0 = 0.003, abY1 = 0.027;
+      const eyeY = 0.081, eyeXL = 0.218, eyeXR = 0.782;
+      const eyeR = 0.033, outerR = 0.214;
+      const canY0 = 0.026, canY1 = 0.049;
+      const mass = "rgba(255,255,255,0.10)";
+      const ink = "#fff";
+      const inkMid = "rgba(255,255,255,0.72)";
+
+      // Stone mass first, so carved strokes sit on a sandstone volume.
+      fillPoly([
+        [abX0, abY0], [abX1, abY0], [abX1, abY1], [abX0, abY1],
+      ], mass);
+      fillPoly([
+        [abX0, abY0], [abX0 + 0.012, abY0 - 0.008],
+        [abX1 - 0.012, abY0 - 0.008], [abX1, abY0],
+      ], mass);
+      fillPoly([
+        [eyeXL + 0.03, canY0], [eyeXR - 0.03, canY0],
+        [eyeXR - 0.03, canY1], [eyeXL + 0.03, canY1],
+      ], mass);
+
+      function eggOutline(cx, y0, y1, rx, steps) {
+        const pts = [];
+        const h = y1 - y0;
+        const n = steps || 72;
+        for (let i = 0; i <= n; i++) {
+          const a = i / n * Math.PI * 2;
+          const taper = 1 - 0.20 * Math.pow((1 - Math.cos(a)) / 2, 1.15);
+          pts.push([
+            cx + rx * Math.sin(a) * taper,
+            y0 + (1 - Math.cos(a)) / 2 * h,
+          ]);
+        }
+        return pts;
+      }
+
+      // Eggs behind the volute rims (side eggs tuck under the rolls).
+      const eggY0 = 0.050, eggY1 = 0.112;
+      const eggX0 = 0.348, eggX1 = 0.652;
+      const nEggs = 7;
+      const slot = (eggX1 - eggX0) / nEggs;
+      const eggRx = slot * 0.38;
+      strokePoly([[eggX0 - 0.01, eggY0], [eggX1 + 0.01, eggY0]], 4, ink);
+      for (let i = 0; i < nEggs; i++) {
+        const ecx = eggX0 + slot * (i + 0.5);
+        strokePoly(eggOutline(ecx, eggY0 + 0.001, eggY1, eggRx), 4.5, ink);
+        strokePoly([[ecx, eggY0 + 0.006], [ecx, eggY1 - 0.005]], 2, inkMid);
+        strokePoly(eggOutline(ecx, eggY0 + 0.010, eggY1 - 0.010, eggRx * 0.52), 2, inkMid);
+        if (i < nEggs - 1) {
+          const dx = eggX0 + slot * (i + 1);
+          const hw = slot * 0.09;
+          strokePoly([
+            [dx - hw, eggY0 + 0.010],
+            [dx, eggY1 - 0.008],
+            [dx + hw, eggY0 + 0.010],
+          ], 2, ink);
+        }
+      }
+      strokePoly([[0.30, eggY1 + 0.003], [0.70, eggY1 + 0.003]], 4, ink);
+      strokePoly([[0.30, eggY1 + 0.007], [0.70, eggY1 + 0.007]], 2, inkMid);
+
+      const shaftX0 = 0.262, shaftX1 = 0.738;
+      const beadY = 0.128, beadR = 0.009;
+      for (let i = 0; i < 9; i++) {
+        const t = (i + 0.5) / 9;
+        const bx = shaftX0 + t * (shaftX1 - shaftX0);
+        strokeCircle(bx, beadY, beadR, 2, ink);
+        fillCircle(bx, beadY, beadR * 0.35, inkMid);
+      }
+      strokePoly([[shaftX0, 0.136], [shaftX0, TY]], 4, ink);
+      strokePoly([[shaftX1, 0.136], [shaftX1, TY]], 4, ink);
+
+      function spiralPts(eyeX, eyeY, r0, r1, turns, th0, thDir, n, exp) {
+        const pts = [];
+        const th1 = th0 + thDir * turns * Math.PI * 2;
+        const nn = n || 520;
+        const e = exp == null ? 1.42 : exp;
+        for (let i = 0; i < nn; i++) {
+          const t = i / (nn - 1);
+          const th = th0 + t * (th1 - th0);
+          const u = Math.pow(t, e);
+          const r = r0 * (1 - u) + r1 * u;
+          pts.push([eyeX + r * Math.cos(th), eyeY + (r / aspect) * Math.sin(th)]);
+        }
+        return pts;
+      }
+
+      function drawVolute(eyeX, side) {
+        fillCircle(eyeX, eyeY, outerR, mass);
+        const n = 260;
+        const outer = [];
+        const rim = [];
+        for (let i = 0; i <= n; i++) {
+          const th = -Math.PI + i / n * Math.PI * 2;
+          outer.push([eyeX + outerR * Math.cos(th), eyeY + (outerR / aspect) * Math.sin(th)]);
+          const rr = outerR * 0.915;
+          rim.push([eyeX + rr * Math.cos(th), eyeY + (rr / aspect) * Math.sin(th)]);
+        }
+        strokePoly(outer, 9, ink);
+        strokePoly(rim, 3, inkMid);
+        const th0 = -0.50 * Math.PI;
+        const thDir = side < 0 ? 1 : -1;
+        strokePoly(spiralPts(eyeX, eyeY, outerR * 0.86, eyeR * 1.28, 2.08, th0, thDir), 5, ink);
+        strokePoly(spiralPts(eyeX, eyeY, outerR * 0.76, eyeR * 0.92, 2.08, th0, thDir), 3.5, ink);
+        strokeCircle(eyeX, eyeY, eyeR, 5, ink);
+        strokeCircle(eyeX, eyeY, eyeR * 0.58, 3, inkMid);
+        fillCircle(eyeX, eyeY, eyeR * 0.20, ink);
+      }
+
+      drawVolute(eyeXL, -1);
+      drawVolute(eyeXR, 1);
+
+      // Canal and abacus on top, so the slab and roll read as a cap.
+      strokePoly([[abX0 + 0.03, abY1], [abX1 - 0.03, abY1]], 4, ink);
+      strokePoly([[eyeXL + 0.04, (canY0 + canY1) / 2], [eyeXR - 0.04, (canY0 + canY1) / 2]], 3, inkMid);
+      strokePoly([[eyeXL + 0.04, canY1], [eyeXR - 0.04, canY1]], 5, ink);
+      strokePoly([
+        [abX0, abY0], [abX1, abY0], [abX1, abY1], [abX0, abY1], [abX0, abY0],
+      ], 6, ink);
+      strokePoly([
+        [abX0, abY0], [abX0 + 0.012, abY0 - 0.008],
+        [abX1 - 0.012, abY0 - 0.008], [abX1, abY0],
+      ], 4, ink);
+
+      const { data } = ctx.getImageData(0, 0, W, H);
+      const xs = [], ys = [], lum = [], cdf = [];
+      let acc = 0;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const a = data[(y * W + x) * 4];
+          if (a < 6) continue;
+          const L = a / 255;
+          // Almost all weight on carved strokes so grooves stay open
+          // in the point cloud; fill is only a faint sandstone body.
+          const w = L < 0.45 ? 0.015 + L * 0.05 : 0.2 + L * L * 8.5;
+          xs.push(x);
+          ys.push(y);
+          lum.push(L);
+          acc += w;
+          cdf.push(acc);
+        }
+      }
+      if (!cdf.length || acc <= 0) throw new Error("Ionic capital drawing produced no ink");
+
+      function pick(r) {
+        let lo = 0, hi = cdf.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (cdf[mid] < r) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      }
+
+      const out = new Float32Array(count * 3);
+      for (let p = 0; p < count; p++) {
+        const idx = pick(Math.random() * acc);
+        const sx = xs[idx] + Math.random();
+        const sy = ys[idx] + Math.random();
+        const L = lum[idx];
+        const px = minX + (sx / W) * boxW;
+        const py = minY + (sy / H) * (TY * boxH);
+        out[p * 3] = (px - cx) * s;
+        out[p * 3 + 1] = -(py - cy) * s;
+        const lx = sx / W;
+        const lit = 0.48 + (1 - lx) * 0.16 + L * 0.12;
+        out[p * 3 + 2] = (lit - 0.55) * 0.4 + (Math.random() - 0.5) * 0.12;
+      }
+      return out;
+    }
+
     function imagePositions(img, count, size, opts) {
       const W = img.naturalWidth || img.width;
       const H = img.naturalHeight || img.height;
@@ -780,6 +1017,31 @@
         out[p * 3] = (px - cx) * s;
         out[p * 3 + 1] = -(py - cy) * s;
         out[p * 3 + 2] = (L - 0.55) * 0.5 + (Math.random() - 0.5) * 0.18;
+      }
+      if (opts && opts.detail === "column") {
+        const capTy = 0.155;
+        const capIdx = [];
+        for (let p = 0; p < count; p++) {
+          const py = cy - out[p * 3 + 1] / s;
+          const ty = (py - minY) / boxH;
+          if (ty < capTy) capIdx.push(p);
+        }
+        const capCount = Math.max(capIdx.length, Math.round(count * 0.22));
+        const drawn = sampleIonicCapital(capCount, minX, minY, maxX, maxY, s, cx, cy);
+        const order = capIdx.length >= capCount
+          ? capIdx
+          : capIdx.concat(
+              Array.from({ length: count }, (_, i) => i)
+                .filter((i) => capIdx.indexOf(i) < 0)
+                .sort((a, b) => out[b * 3 + 1] - out[a * 3 + 1])
+                .slice(0, capCount - capIdx.length),
+            );
+        for (let i = 0; i < capCount; i++) {
+          const p = order[i];
+          out[p * 3] = drawn[i * 3];
+          out[p * 3 + 1] = drawn[i * 3 + 1];
+          out[p * 3 + 2] = drawn[i * 3 + 2];
+        }
       }
       return { positions: out, sampled: cdf.length, bbox: [minX, minY, maxX, maxY], size: [W, H] };
     }
