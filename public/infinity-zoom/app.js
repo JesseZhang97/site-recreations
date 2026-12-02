@@ -235,14 +235,14 @@
     float cheb = max(abs(uv.x - 0.5), abs(uv.y - 0.5));
     float ring = smoother((cheb - 0.25) / 0.03) * (1.0 - smoother((cheb - 0.47) / 0.03));
     if (ring <= 0.0) return uv;
-    /* Horizontal ripples stay under one screen pixel, as specified ("a fraction
-       of a pixel"), with a faint travelling glint. Amplitude is close to 1 px so
-       the breath is visible without substituting a new water image. */
+    /* Horizontal ripples stay about one screen pixel, as specified (a
+       fraction of a pixel to ~1 px), with a faint travelling glint. Slightly
+       thicker than a still can show, without substituting a new water image. */
     float wave = sin(uv.y * 172.0 + uTime * 0.70) * 0.60
                + sin(uv.y * 294.0 - uTime * 1.05 + 1.3) * 0.40;
     float px = 1.0 / max(sizePx, 1.0);
-    uv.x += wave * ring * 0.90 * px;
-    glint = ring * smoother(wave * 0.5 + 0.5) * 0.09;
+    uv.x += wave * ring * 1.15 * px;
+    glint = ring * smoother(wave * 0.5 + 0.5) * 0.13;
     return uv;
   }
 
@@ -1490,6 +1490,7 @@
     },
     setT(t) {
       state.T = t;
+      state.speed = 0;
       for (const L of layers) {
         L.index = -1;
         L.a = null;
@@ -1499,6 +1500,13 @@
       }
       abortStaleSharp();
       cancelStaleSharpUploads();
+      const cur = wrapIndex(Math.floor(state.T));
+      for (const d of [0, 1, -1, 2, -2]) {
+        const idx = wrapIndex(cur + d);
+        if (!images[1024][idx] && !failed.has(idx + ":1024")) {
+          ensureImage(idx, 1024).catch(() => {});
+        }
+      }
       scheduleTextures();
       updateUI();
     },
