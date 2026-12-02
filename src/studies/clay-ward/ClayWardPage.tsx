@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import "@fontsource/archivo-black/400.css"
 import { HillWorld } from "./ClayWardArt"
@@ -14,19 +14,50 @@ export function ClayWardPage() {
   const [zoom, setZoom] = useState(1)
   const [pos, setPos] = useState<Point>({ x: 0, y: 0 })
   const [active, setActive] = useState<Place | null>(null)
+  const [motion, setMotion] = useState(() =>
+    typeof window === "undefined" ? true : !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  )
   const drag = useRef<{ start: Point; origin: Point } | null>(null)
   const velocity = useRef<Point>({ x: 0, y: 0 })
   const lastMove = useRef<{ point: Point; time: number } | null>(null)
   const coast = useRef(0)
+  const posRef = useRef(pos)
+  const zoomRef = useRef(zoom)
+  const pinRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const boardRef = useRef<HTMLDivElement>(null)
+  const panZoom = useMemo(() => ({ pos: posRef, zoom: zoomRef }), [])
+  posRef.current = pos
+  zoomRef.current = zoom
 
   useEffect(() => () => window.cancelAnimationFrame(coast.current), [])
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const sync = () => setMotion(!media.matches)
+    sync()
+    media.addEventListener("change", sync)
+    return () => media.removeEventListener("change", sync)
+  }, [])
+
+  useEffect(() => {
+    const board = boardRef.current
+    if (!open || !board) return
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      const next = Math.min(2.2, Math.max(0.7, zoomRef.current + (event.deltaY < 0 ? 0.08 : -0.08)))
+      zoomRef.current = next
+      setZoom(next)
+    }
+    board.addEventListener("wheel", onWheel, { passive: false })
+    return () => board.removeEventListener("wheel", onWheel)
+  }, [open])
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId)
     window.cancelAnimationFrame(coast.current)
     velocity.current = { x: 0, y: 0 }
     lastMove.current = { point: { x: event.clientX, y: event.clientY }, time: performance.now() }
-    drag.current = { start: { x: event.clientX, y: event.clientY }, origin: pos }
+    drag.current = { start: { x: event.clientX, y: event.clientY }, origin: { ...posRef.current } }
   }
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return
@@ -40,10 +71,12 @@ export function ClayWardPage() {
       }
     }
     lastMove.current = { point: { x: event.clientX, y: event.clientY }, time: now }
-    setPos({
+    const next = {
       x: drag.current.origin.x + event.clientX - drag.current.start.x,
       y: drag.current.origin.y + event.clientY - drag.current.start.y,
-    })
+    }
+    posRef.current = next
+    setPos(next)
   }
   const onPointerUp = () => {
     drag.current = null
@@ -58,10 +91,12 @@ export function ClayWardPage() {
         y: velocity.current.y * 0.9,
       }
       if (Math.hypot(velocity.current.x, velocity.current.y) < 0.25) return
-      setPos((value) => ({
-        x: value.x + velocity.current.x,
-        y: value.y + velocity.current.y,
-      }))
+      const next = {
+        x: posRef.current.x + velocity.current.x,
+        y: posRef.current.y + velocity.current.y,
+      }
+      posRef.current = next
+      setPos(next)
       coast.current = window.requestAnimationFrame(tick)
     }
     coast.current = window.requestAnimationFrame(tick)
@@ -108,27 +143,30 @@ export function ClayWardPage() {
       ) : (
         <section className="cw-map">
           <div
+            ref={boardRef}
             className="cw-board"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            onWheel={(event) => {
-              event.preventDefault()
-              setZoom((value) => Math.min(2.2, Math.max(0.7, value + (event.deltaY < 0 ? 0.08 : -0.08))))
-            }}
           >
-            <div
-              className="cw-world"
-              style={{ transform: `translate(${pos.x}px, ${pos.y}px) scale(${zoom})` }}
-            >
-              <HillWorld variant="map" night={night} then={then} />
+            <div className="cw-world">
+              <HillWorld
+                variant="map"
+                night={night}
+                then={then}
+                motion={motion}
+                pins={pinRefs}
+                panZoom={panZoom}
+              />
               {places.map((place) => (
                 <button
                   key={place.slug}
                   type="button"
                   className={`cw-pin ${active?.slug === place.slug ? "is-on" : ""}`}
-                  style={{ left: `${place.x}%`, top: `${place.y}%` }}
+                  ref={(node) => {
+                    pinRefs.current[place.slug] = node
+                  }}
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={() => setActive(place)}
                 >

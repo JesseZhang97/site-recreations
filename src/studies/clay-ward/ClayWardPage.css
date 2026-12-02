@@ -137,7 +137,7 @@
   top: 6%;
   width: 80%;
   height: 88%;
-  transform-origin: center center;
+  overflow: hidden;
 }
 
 .cw-ground {
@@ -203,6 +203,7 @@
 .cw-pin {
   position: absolute;
   transform: translate(-50%, -50%);
+  visibility: hidden;
   border: 0;
   background: #16120e;
   color: #efe8dc;
@@ -310,7 +311,17 @@
 }
 
 .cw-world {
-  position: relative;
+  position: absolute;
+}
+
+.cw-world .cw-hill.is-map,
+.cw-scene,
+.cw-world canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .cw-pin {
