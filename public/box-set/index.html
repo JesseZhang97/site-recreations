@@ -1817,15 +1817,15 @@ function makeCase(coverTex, innerTex) {
 
   // shallow lid rim so the open cover has a visible lip
   const lidRim = new THREE.Mesh(
-    extrudeShape(frameShape(lidW, lidH, lidW - 0.068, lidH - 0.068, rBody, 0.048), 0.052, 0.0025),
+    extrudeShape(frameShape(lidW, lidH, lidW - 0.044, lidH - 0.044, rBody, 0.04), 0.052, 0.0025),
     clearLid
   );
   lidRim.position.set(lidW / 2, 0, -0.024);
   lidGroup.add(lidRim);
 
   // square paper booklet inside the lid: art2 outside, art4 inside, with paper thickness
-  // Tight clear margin: a jewel-case booklet under the lid, not a matted print
-  const bookW = lidW * 0.94, bookH = lidH * 0.935, bookThick = 0.022;
+  // Fill the lid face so a closed cover reads as a jewel-case front, not a matted frame
+  const bookW = lidW * 0.978, bookH = lidH * 0.972, bookThick = 0.022;
   const paperMat = new THREE.MeshPhysicalMaterial({
     color: 0xf3f1ea,
     roughness: 0.78,
