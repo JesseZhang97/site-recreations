@@ -1,7 +1,34 @@
 .index {
   width: min(68rem, calc(100% - 4rem));
   margin: 0 auto;
-  padding: 1.1rem 0 0.7rem;
+  padding: 0;
+}
+
+.index-studies {
+  padding: 1.1rem 0 3.25rem;
+}
+
+.index-more {
+  padding: 2.5rem 0 5.5rem;
+}
+
+@media (min-width: 801px) {
+  .index-studies,
+  .index-more {
+    box-sizing: border-box;
+    min-height: 100svh;
+  }
+
+  .index-studies {
+    padding-bottom: 3.25rem;
+  }
+
+  .index-more {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5rem 0;
+  }
 }
 
 .index-mark {
@@ -63,16 +90,21 @@
 
 .index-row:hover .index-num,
 .index-row:hover .index-name,
+.index-row:hover .index-en,
 .index-row:hover .index-enter,
 .index-row:focus-visible .index-num,
 .index-row:focus-visible .index-name,
+.index-row:focus-visible .index-en,
 .index-row:focus-visible .index-enter {
   color: var(--ink);
 }
 
+.index-row:focus {
+  outline: none;
+}
+
 .index-row:focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: 0.35rem;
+  outline: 1px solid transparent;
 }
 
 .index-enter {
@@ -133,7 +165,15 @@
 @media (max-width: 800px) {
   .index {
     width: calc(100% - 2.4rem);
+  }
+
+  .index-studies {
     padding-top: 2rem;
+    padding-bottom: 2.2rem;
+  }
+
+  .index-more {
+    padding: 1.8rem 0 3.6rem;
   }
 
   .index-row {
@@ -152,7 +192,7 @@
 }
 
 .index-sub {
-  margin: 0.85rem 0 0;
+  margin: 0;
   font-family: var(--sans);
   font-size: 0.72rem;
   font-weight: 500;
@@ -178,8 +218,7 @@
 .index-title,
 .index-lead,
 .index-note,
-.index-sub,
-.index-list li {
+.index-studies .index-list li {
   animation: index-in 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -187,9 +226,22 @@
 .index-title { animation-delay: 0.08s; }
 .index-lead { animation-delay: 0.14s; }
 .index-note { animation-delay: 0.2s; }
-.index-list li { animation-delay: calc(0.26s + var(--i, 0) * 0.045s); }
-.index-sub { animation-delay: 0.78s; }
-.index-also li { animation-delay: calc(0.84s + var(--i, 0) * 0.05s); }
+.index-studies .index-list li { animation-delay: calc(0.26s + var(--i, 0) * 0.045s); }
+
+.index-more.is-pending .index-sub,
+.index-more.is-pending .index-also li {
+  animation: none;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.index-more.is-in .index-sub,
+.index-more.is-in .index-also li {
+  animation: index-in 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.index-more.is-in .index-sub { animation-delay: 0.04s; }
+.index-more.is-in .index-also li { animation-delay: calc(0.1s + var(--i, 0) * 0.05s); }
 
 @keyframes index-in {
   from { opacity: 0; transform: translateY(10px); }
@@ -206,6 +258,12 @@
     animation: none;
   }
 
+  .index-more.is-pending .index-sub,
+  .index-more.is-pending .index-also li {
+    opacity: 1;
+    transform: none;
+  }
+
   .index-num,
   .index-name,
   .index-en,
@@ -214,4 +272,3 @@
     transition: none;
   }
 }
-

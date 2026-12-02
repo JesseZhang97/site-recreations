@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
 import "./IndexPage.css"
 
@@ -138,50 +139,73 @@ const alsoHere = [
   },
 ] as const
 
-
 export function IndexPage() {
+  const moreRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const el = moreRef.current
+    if (!el) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    el.classList.add("is-pending")
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        el.classList.add("is-in")
+        el.classList.remove("is-pending")
+        io.disconnect()
+      },
+      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   return (
     <main className="index">
-      <p className="index-mark">Site Recreations</p>
-      <h1 className="index-title">Eleven studies after recent sites.</h1>
-      <p className="index-lead">
-        Each study follows the structure and interaction of its reference.
-        Copy, brand, images, and type are our own.
-      </p>
-      <p className="index-note">
-        Learning recreations, not impersonations or award entries.
-      </p>
-      <ol className="index-list">
-        {studies.map((study, i) => (
-          <li key={study.to} style={{ ["--i" as string]: i }}>
-            <Link className="index-row" to={study.to}>
-              <span className="index-num">{study.num}</span>
-              <span className="index-name">
-                {study.name}
-                <span className="index-zh">{study.zh}</span>
-              </span>
-              <span className="index-en">{study.en}</span>
-              <span className="index-enter">Enter</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-      <h2 className="index-sub">Also in this repository</h2>
-      <ul className="index-list index-also">
-        {alsoHere.map((item, i) => (
-          <li key={item.href} style={{ ["--i" as string]: i }}>
-            <a className="index-row" href={item.href}>
-              <span className="index-num" aria-hidden="true" />
-              <span className="index-name">
-                {item.name}
-                <span className="index-zh">{item.zh}</span>
-              </span>
-              <span className="index-en">{item.en}</span>
-              <span className="index-enter">Enter</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <section className="index-studies">
+        <p className="index-mark">Site Recreations</p>
+        <h1 className="index-title">Eleven studies after recent sites.</h1>
+        <p className="index-lead">
+          Each study follows the structure and interaction of its reference.
+          Copy, brand, images, and type are our own.
+        </p>
+        <p className="index-note">
+          Learning recreations, not impersonations or award entries.
+        </p>
+        <ol className="index-list">
+          {studies.map((study, i) => (
+            <li key={study.to} style={{ ["--i" as string]: i }}>
+              <Link className="index-row" to={study.to}>
+                <span className="index-num">{study.num}</span>
+                <span className="index-name">
+                  {study.name}
+                  <span className="index-zh">{study.zh}</span>
+                </span>
+                <span className="index-en">{study.en}</span>
+                <span className="index-enter">Enter</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="index-more" ref={moreRef}>
+        <h2 className="index-sub">Also in this repository</h2>
+        <ul className="index-list index-also">
+          {alsoHere.map((item, i) => (
+            <li key={item.href} style={{ ["--i" as string]: i }}>
+              <a className="index-row" href={item.href}>
+                <span className="index-num" aria-hidden="true" />
+                <span className="index-name">
+                  {item.name}
+                  <span className="index-zh">{item.zh}</span>
+                </span>
+                <span className="index-en">{item.en}</span>
+                <span className="index-enter">Enter</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   )
 }
