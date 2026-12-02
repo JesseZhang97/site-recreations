@@ -1,307 +1,363 @@
-import { useEffect, useRef } from "react"
-import nowSrc from "./assets/now.jpg"
-import maskSrc from "./assets/now-mask.png"
+import { Canvas, useFrame, useThree } from "@react-three/fiber"
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react"
+import * as THREE from "three"
+import skySrc from "./assets/sky-hero.jpg"
 
-const VERT = `
-attribute vec2 aPos;
-void main() {
-  gl_Position = vec4(aPos, 0.0, 1.0);
+const PX = 0.01
+const CX = 800
+const CY = 470
+
+type PathSpec = {
+  pts: [number, number][]
+  closed?: boolean
+  radius?: number
+  tip?: number
+  z?: number
 }
-`
 
-const FRAG = `
-precision highp float;
-uniform sampler2D uTex;
-uniform sampler2D uMask;
-uniform vec2 uRes;
-uniform float uTime;
+const PATHS: PathSpec[] = [
+  {
+    pts: [
+      [308, 500], [292, 522], [286, 548], [300, 572], [328, 586], [358, 580],
+      [380, 555], [394, 518], [402, 470], [406, 420], [406, 375],
+    ],
+    radius: 0.36,
+    tip: 0.22,
+  },
+  {
+    pts: [
+      [406, 375], [400, 340], [412, 305], [442, 285], [474, 288], [494, 315],
+      [492, 348], [470, 370], [438, 378], [412, 368], [406, 350],
+    ],
+    closed: true,
+    radius: 0.34,
+    z: 0.08,
+  },
+  {
+    pts: [
+      [406, 350], [412, 395], [408, 448], [418, 502], [448, 542], [488, 558],
+      [528, 548], [562, 512],
+    ],
+    radius: 0.35,
+  },
+  {
+    pts: [
+      [562, 512], [598, 450], [628, 380], [658, 328], [700, 298], [745, 286], [790, 300],
+    ],
+    radius: 0.33,
+  },
+  {
+    pts: [
+      [745, 286], [708, 308], [682, 352], [670, 405], [676, 458], [700, 508],
+      [745, 542], [795, 550], [842, 532], [872, 490], [885, 440], [878, 388],
+      [850, 338], [808, 300], [770, 286], [745, 286],
+    ],
+    closed: true,
+    radius: 0.36,
+  },
+  {
+    pts: [
+      [808, 300], [835, 272], [870, 262], [905, 275], [922, 305], [915, 338], [888, 348], [860, 335],
+    ],
+    radius: 0.3,
+    tip: 0.2,
+    z: 0.16,
+  },
+  {
+    pts: [
+      [885, 400], [905, 350], [940, 305], [980, 288], [1018, 300], [1040, 355],
+      [1052, 425], [1060, 495], [1085, 535], [1125, 528],
+    ],
+    radius: 0.33,
+  },
+  {
+    pts: [
+      [1125, 528], [1140, 470], [1148, 390], [1155, 320], [1178, 272], [1215, 260],
+      [1248, 285], [1262, 345], [1268, 410], [1272, 480], [1280, 530],
+    ],
+    radius: 0.34,
+  },
+  {
+    pts: [
+      [1280, 530], [1288, 570], [1308, 605], [1340, 622], [1372, 615], [1390, 585],
+      [1390, 548], [1370, 520], [1340, 518], [1318, 535],
+    ],
+    radius: 0.32,
+    tip: 0.2,
+  },
+]
 
-vec2 coverUv(vec2 frag) {
-  float boxAspect = uRes.x / max(uRes.y, 1.0);
-  float texAspect = 1600.0 / 900.0;
+function pxToWorld(x: number, y: number, z = 0) {
+  return new THREE.Vector3((x - CX) * PX, (CY - y) * PX, z)
+}
+
+function tubeGeometry(spec: PathSpec) {
+  const z = spec.z ?? 0
+  const points = spec.pts.map(([x, y]) => pxToWorld(x, y, z))
+  const closed = Boolean(spec.closed)
+  const curve = new THREE.CatmullRomCurve3(points, closed, "catmullrom", 0.18)
+  const radius = spec.radius ?? 0.33
+  const tubular = Math.max(120, Math.round(curve.getLength() * 42))
+  const geometry = new THREE.TubeGeometry(curve, tubular, radius, 36, closed)
+  geometry.computeVertexNormals()
+  return { geometry, curve, radius, closed }
+}
+
+function coverOffset(aspect: number, planeW = 16, planeH = 9) {
+  const boxAspect = aspect
+  const texAspect = planeW / planeH
   if (boxAspect > texAspect) {
-    float h = texAspect / boxAspect;
-    float y0 = (1.0 - h) * 0.48;
-    return vec2(frag.x, y0 + frag.y * h);
+    const visibleH = planeW / boxAspect
+    const y0 = (planeH - visibleH) * (0.48 - 0.5)
+    return { width: planeW, height: visibleH, y: y0 }
   }
-  float w = boxAspect / texAspect;
-  float x0 = (1.0 - w) * 0.5;
-  return vec2(x0 + frag.x * w, frag.y);
+  const visibleW = planeH * boxAspect
+  return { width: visibleW, height: planeH, y: 0 }
 }
 
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+function NowMaterial({ env }: { env: THREE.Texture | null }) {
+  return (
+    <meshPhysicalMaterial
+      color="#edf6ff"
+      roughness={0.08}
+      metalness={0.08}
+      clearcoat={1}
+      clearcoatRoughness={0.06}
+      iridescence={1}
+      iridescenceIOR={1.2}
+      iridescenceThicknessRange={[80, 520]}
+      envMap={env}
+      envMapIntensity={1.55}
+      sheen={0.35}
+      sheenColor="#9fd0ff"
+      specularIntensity={1}
+      specularColor="#ffffff"
+      reflectivity={0.85}
+      toneMapped
+    />
+  )
 }
 
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
-    f.y
-  );
-}
+function NowWord({
+  env,
+  motion,
+  pointer,
+}: {
+  env: THREE.Texture | null
+  motion: boolean
+  pointer: MutableRefObject<{ x: number; y: number }>
+}) {
+  const group = useRef<THREE.Group>(null)
+  const tubes = useMemo(() => PATHS.map((spec) => tubeGeometry(spec)), [])
 
-float fbm(vec2 p) {
-  return noise(p) + 0.5 * noise(p * 2.03) + 0.25 * noise(p * 4.11);
-}
+  useEffect(() => () => tubes.forEach((tube) => tube.geometry.dispose()), [tubes])
 
-vec3 lumaOf(vec3 c) {
-  return vec3(dot(c, vec3(0.2126, 0.7152, 0.0722)));
-}
-
-vec3 rotateChroma(vec3 color, float angle) {
-  float y = dot(color, vec3(0.299, 0.587, 0.114));
-  float i = dot(color, vec3(0.596, -0.274, -0.322));
-  float q = dot(color, vec3(0.211, -0.523, 0.312));
-  float ca = cos(angle);
-  float sa = sin(angle);
-  float ri = i * ca - q * sa;
-  float rq = i * sa + q * ca;
-  return vec3(
-    y + 0.956 * ri + 0.621 * rq,
-    y - 0.272 * ri - 0.647 * rq,
-    y - 1.107 * ri + 1.704 * rq
-  );
-}
-
-float shafts(vec2 uv, float t) {
-  vec2 origin = vec2(-0.08, -0.22);
-  vec2 rel = uv - origin;
-  float ang = atan(rel.x, rel.y);
-  float dist = length(rel);
-  float fall = smoothstep(1.35, 0.12, dist);
-  float sum = 0.0;
-  for (int n = 0; n < 6; n += 1) {
-    float center = 0.18 + 0.11 * float(n);
-    float wobble = 0.018 * sin(t * 0.23 + float(n) * 1.7);
-    float shaft = pow(max(0.0, cos((ang - center - wobble) * 18.0)), 28.0);
-    sum += shaft * (0.72 + 0.28 * sin(t * 0.31 + float(n) * 0.9));
-  }
-  return sum * fall;
-}
-
-void main() {
-  vec2 frag = vec2(gl_FragCoord.x / uRes.x, 1.0 - gl_FragCoord.y / uRes.y);
-  vec2 uv = coverUv(frag);
-  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-    gl_FragColor = vec4(0.78, 0.88, 0.96, 1.0);
-    return;
-  }
-
-  float t = uTime;
-  vec2 light = normalize(vec2(0.62, 0.78));
-  vec4 pack = texture2D(uMask, uv);
-  float body = smoothstep(0.18, 0.7, pack.r);
-  float highlight = smoothstep(0.12, 0.78, pack.g);
-
-  float n1 = fbm(uv * 3.2 + vec2(t * 0.04, -t * 0.028));
-  float n2 = fbm(uv * 5.6 + vec2(-t * 0.05, t * 0.033));
-
-  vec3 base = texture2D(uTex, uv).rgb;
-  vec3 live = base;
-
-  float irid = 0.28 * sin(t * 0.36) + 0.12 * sin(t * 0.15 + uv.x * 2.1);
-  live = mix(live, rotateChroma(live, irid), body * 0.7);
-
-  float crawl = sin(dot(uv, light) * 14.0 - t * 0.55);
-  float gate = smoothstep(0.08, 0.82, crawl);
-  vec2 hiShift = light * 0.006 * crawl * highlight;
-  vec3 slid = texture2D(uTex, uv - hiShift).rgb;
-  live = mix(live, slid, highlight * (0.18 + 0.4 * gate));
-  live += highlight * gate * vec3(0.04, 0.05, 0.06);
-
-  float caustic = (n1 * 0.6 + n2 * 0.4 - 0.5);
-  live += body * caustic * vec3(0.028, 0.034, 0.042);
-
-  float spark = step(0.994, hash(floor(uv * 150.0) + floor(t * 1.4)));
-  spark *= step(0.62, highlight);
-  live += spark * 0.11 * vec3(0.9, 0.95, 1.0);
-
-  float sky = 1.0 - smoothstep(0.12, 0.62, pack.r);
-  vec2 rayDir = normalize(vec2(0.42, 0.91));
-  float drift = 0.0045 * sin(t * 0.22);
-  vec3 skyShift = texture2D(uTex, uv + rayDir * drift).rgb;
-  live = mix(live, skyShift, sky * 0.35);
-  float beam = shafts(uv, t);
-  live += sky * beam * vec3(0.04, 0.045, 0.055) * (0.8 + 0.2 * sin(t * 0.18));
-
-  live = mix(base, live, 0.88);
-  gl_FragColor = vec4(clamp(live, 0.0, 1.0), 1.0);
-}
-`
-
-function compile(gl: WebGLRenderingContext, type: number, src: string) {
-  const shader = gl.createShader(type)
-  if (!shader) return null
-  gl.shaderSource(shader, src)
-  gl.compileShader(shader)
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    gl.deleteShader(shader)
-    return null
-  }
-  return shader
-}
-
-function loadTexture(gl: WebGLRenderingContext, url: string) {
-  return new Promise<WebGLTexture>((resolve, reject) => {
-    const image = new Image()
-    image.decoding = "async"
-    image.onload = () => {
-      const texture = gl.createTexture()
-      if (!texture) {
-        reject(new Error("texture"))
-        return
-      }
-      gl.bindTexture(gl.TEXTURE_2D, texture)
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-      resolve(texture)
-    }
-    image.onerror = () => reject(new Error(url))
-    image.src = url
+  useFrame((state) => {
+    const g = group.current
+    if (!g) return
+    const px = pointer.current.x
+    const py = pointer.current.y
+    const time = state.clock.elapsedTime
+    const targetY = motion ? px * 0.16 + Math.sin(time * 0.22) * 0.03 : 0
+    const targetX = motion ? -py * 0.1 + Math.cos(time * 0.18) * 0.02 : 0.08
+    g.rotation.y += (targetY - g.rotation.y) * 0.06
+    g.rotation.x += (targetX - g.rotation.x) * 0.06
   })
+
+  return (
+    <group ref={group} rotation={[0.14, -0.16, 0.03]} scale={0.97}>
+      {tubes.map((tube, index) => (
+        <group key={index}>
+          <mesh geometry={tube.geometry} frustumCulled={false}>
+            <NowMaterial env={env} />
+          </mesh>
+          {tube.closed
+            ? null
+            : [0, 1].map((end) => {
+                const t = end
+                const p = tube.curve.getPointAt(t)
+                return (
+                  <mesh key={end} position={p} frustumCulled={false}>
+                    <sphereGeometry args={[tube.radius, 28, 20]} />
+                    <NowMaterial env={env} />
+                  </mesh>
+                )
+              })}
+        </group>
+      ))}
+    </group>
+  )
 }
 
-type NowHeroProps = {
-  onReady?: () => void
+function Sky({ texture }: { texture: THREE.Texture }) {
+  return (
+    <mesh position={[0, 0, -2.4]} renderOrder={0}>
+      <planeGeometry args={[16, 9]} />
+      <meshBasicMaterial map={texture} depthWrite={false} toneMapped={false} />
+    </mesh>
+  )
 }
 
-export function NowHero({ onReady }: NowHeroProps) {
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+function Lights({ motion }: { motion: boolean }) {
+  const key = useRef<THREE.DirectionalLight>(null)
+  useFrame((state) => {
+    if (!motion || !key.current) return
+    const t = state.clock.elapsedTime
+    key.current.position.set(-6 + Math.sin(t * 0.17) * 0.8, 7.5, 4.2 + Math.cos(t * 0.15) * 0.6)
+  })
+  return (
+    <>
+      <hemisphereLight args={[0xc5e2ff, 0xe8d8c4, 0.55]} />
+      <ambientLight intensity={0.14} color={0xf4fbff} />
+      <directionalLight ref={key} position={[-6, 7.5, 4.2]} intensity={2.15} color={0xfff3dc} />
+      <directionalLight position={[6.5, 2.2, 5]} intensity={0.7} color={0xb7d7ff} />
+      <directionalLight position={[0, -3, 6]} intensity={0.22} color={0xffe8d8} />
+      <pointLight position={[-4.5, 3.8, 3.2]} intensity={2.4} distance={18} color={0xfff7ea} />
+      <directionalLight position={[-7, 1.2, 3]} intensity={0.55} color={0x5ec8ff} />
+      <directionalLight position={[7.5, 2.4, 2.5]} intensity={0.42} color={0xff96c8} />
+    </>
+  )
+}
+
+function CameraRig({ motion, pointer }: { motion: boolean; pointer: MutableRefObject<{ x: number; y: number }> }) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
+  const size = useThree((s) => s.size)
+  const target = useMemo(() => new THREE.Vector3(0, 0.12, 0), [])
+
+  useFrame(() => {
+    const aspect = size.width / Math.max(size.height, 1)
+    const fov = 28
+    camera.fov = fov
+    const fovR = (fov * Math.PI) / 180
+    const cover = coverOffset(aspect)
+    const distH = cover.height / 2 / Math.tan(fovR / 2)
+    const distW = cover.width / 2 / (Math.tan(fovR / 2) * aspect)
+    const dist = Math.min(distH, distW) * 0.98
+    const yaw = motion ? pointer.current.x * 0.04 : 0
+    const pitch = 0.1 + (motion ? pointer.current.y * 0.03 : 0)
+    camera.position.set(
+      target.x + Math.sin(yaw) * dist,
+      target.y + Math.sin(pitch) * dist * 0.25 + 0.15,
+      target.z + Math.cos(yaw) * dist,
+    )
+    camera.lookAt(target.x, target.y + cover.y * 0.15, target.z)
+    camera.near = 0.2
+    camera.far = 80
+    camera.updateProjectionMatrix()
+  })
+  return null
+}
+
+function Scene({
+  motion,
+  pointer,
+}: {
+  motion: boolean
+  pointer: MutableRefObject<{ x: number; y: number }>
+}) {
+  const gl = useThree((s) => s.gl)
+  const [pack, setPack] = useState<{ sky: THREE.Texture; env: THREE.Texture } | null>(null)
 
   useEffect(() => {
-    const wrap = wrapRef.current
-    const canvas = canvasRef.current
-    if (!wrap || !canvas) return
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduced) return
-
-    const gl = canvas.getContext("webgl", {
-      alpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      premultipliedAlpha: false,
-      powerPreference: "high-performance",
-    })
-    if (!gl) return
-
-    const vs = compile(gl, gl.VERTEX_SHADER, VERT)
-    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG)
-    if (!vs || !fs) return
-    const program = gl.createProgram()
-    if (!program) return
-    gl.attachShader(program, vs)
-    gl.attachShader(program, fs)
-    gl.bindAttribLocation(program, 0, "aPos")
-    gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return
-    gl.useProgram(program)
-
-    const buffer = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-    gl.enableVertexAttribArray(0)
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-
-    const uTex = gl.getUniformLocation(program, "uTex")
-    const uMask = gl.getUniformLocation(program, "uMask")
-    const uRes = gl.getUniformLocation(program, "uRes")
-    const uTime = gl.getUniformLocation(program, "uTime")
-    gl.uniform1i(uTex, 0)
-    gl.uniform1i(uMask, 1)
-
-    let texMain: WebGLTexture | null = null
-    let texMask: WebGLTexture | null = null
-    let raf = 0
-    let running = true
-    let visible = true
-    let start = 0
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = Math.max(1, Math.round(wrap.clientWidth * dpr))
-      const h = Math.max(1, Math.round(wrap.clientHeight * dpr))
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w
-        canvas.height = h
-      }
-      gl.viewport(0, 0, w, h)
-      gl.uniform2f(uRes, w, h)
-    }
-
-    const frame = (now: number) => {
-      if (!running) return
-      if (!visible || document.hidden) {
-        raf = window.requestAnimationFrame(frame)
+    let cancelled = false
+    const loader = new THREE.TextureLoader()
+    const held: THREE.Texture[] = []
+    loader.load(skySrc, (texture) => {
+      if (cancelled) {
+        texture.dispose()
         return
       }
-      if (!start) start = now
-      gl.uniform1f(uTime, (now - start) / 1000)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
-      raf = window.requestAnimationFrame(frame)
-    }
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting
-      },
-      { rootMargin: "40px" },
-    )
-    io.observe(wrap)
-    const ro = new ResizeObserver(resize)
-    ro.observe(wrap)
-
-    let cancelled = false
-    Promise.all([loadTexture(gl, nowSrc), loadTexture(gl, maskSrc)])
-      .then(([main, mask]) => {
-        if (cancelled) {
-          gl.deleteTexture(main)
-          gl.deleteTexture(mask)
-          return
-        }
-        texMain = main
-        texMask = mask
-        gl.activeTexture(gl.TEXTURE0)
-        gl.bindTexture(gl.TEXTURE_2D, main)
-        gl.activeTexture(gl.TEXTURE1)
-        gl.bindTexture(gl.TEXTURE_2D, mask)
-        resize()
-        wrap.classList.add("is-live")
-        start = 0
-        raf = window.requestAnimationFrame(frame)
-      })
-      .catch(() => {})
-
+      texture.colorSpace = THREE.SRGBColorSpace
+      texture.anisotropy = 8
+      texture.minFilter = THREE.LinearMipmapLinearFilter
+      texture.magFilter = THREE.LinearFilter
+      texture.needsUpdate = true
+      const pmrem = new THREE.PMREMGenerator(gl)
+      const envScene = new THREE.Scene()
+      envScene.background = new THREE.Color(0x8eb8e6)
+      const skyBall = new THREE.Mesh(
+        new THREE.SphereGeometry(12, 24, 16),
+        new THREE.MeshBasicMaterial({ map: texture, side: THREE.BackSide }),
+      )
+      envScene.add(skyBall)
+      const sun = new THREE.Mesh(
+        new THREE.SphereGeometry(1.8, 16, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfff6e4 }),
+      )
+      sun.position.set(-8, 7, -4)
+      envScene.add(sun)
+      const env = pmrem.fromScene(envScene, 0.03).texture
+      pmrem.dispose()
+      skyBall.geometry.dispose()
+      sun.geometry.dispose()
+      held.push(texture, env)
+      setPack({ sky: texture, env })
+    })
     return () => {
       cancelled = true
-      running = false
-      window.cancelAnimationFrame(raf)
-      io.disconnect()
-      ro.disconnect()
-      wrap.classList.remove("is-live")
-      if (texMain) gl.deleteTexture(texMain)
-      if (texMask) gl.deleteTexture(texMask)
-      gl.deleteBuffer(buffer)
-      gl.deleteProgram(program)
-      gl.deleteShader(vs)
-      gl.deleteShader(fs)
+      for (const texture of held) texture.dispose()
+    }
+  }, [gl])
+
+  if (!pack) return null
+
+  return (
+    <>
+      <CameraRig motion={motion} pointer={pointer} />
+      <Lights motion={motion} />
+      <Sky texture={pack.sky} />
+      <NowWord env={pack.env} motion={motion} pointer={pointer} />
+    </>
+  )
+}
+
+export function NowHero({ onReady }: { onReady?: () => void }) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const pointer = useRef({ x: 0, y: 0 })
+  const [motion, setMotion] = useState(() =>
+    typeof window === "undefined" ? true : !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  )
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const sync = () => setMotion(!media.matches)
+    sync()
+    media.addEventListener("change", sync)
+    const onMove = (event: PointerEvent) => {
+      const wrap = wrapRef.current
+      if (!wrap || media.matches) return
+      const box = wrap.getBoundingClientRect()
+      pointer.current.x = THREE.MathUtils.clamp((event.clientX - box.left) / Math.max(box.width, 1) * 2 - 1, -1, 1)
+      pointer.current.y = THREE.MathUtils.clamp((event.clientY - box.top) / Math.max(box.height, 1) * 2 - 1, -1, 1)
+    }
+    window.addEventListener("pointermove", onMove, { passive: true })
+    return () => {
+      media.removeEventListener("change", sync)
+      window.removeEventListener("pointermove", onMove)
     }
   }, [])
 
   return (
-    <div ref={wrapRef} className="ply-hero-img">
-      <img src={nowSrc} alt="" onLoad={() => onReady?.()} />
-      <canvas ref={canvasRef} aria-hidden="true" />
+    <div ref={wrapRef} className="ply-hero-img is-live">
+      <img src={skySrc} alt="" onLoad={() => onReady?.()} />
+      <Canvas
+        className="ply-now-scene"
+        camera={{ fov: 28, near: 0.2, far: 80, position: [0, 0.4, 10] }}
+        dpr={[1, 1.75]}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.08,
+        }}
+        onCreated={({ gl }) => {
+          gl.outputColorSpace = THREE.SRGBColorSpace
+          gl.setClearColor(0xcfe6f6, 1)
+        }}
+      >
+        <Scene motion={motion} pointer={pointer} />
+      </Canvas>
     </div>
   )
 }

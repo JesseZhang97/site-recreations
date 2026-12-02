@@ -1182,7 +1182,9 @@
     will-change: auto;
   }
 
+  /* The 3D word must still read as a volume when motion is reduced. */
   .ply-hero-img canvas {
-    display: none;
+    display: block;
+    opacity: 1;
   }
 }
