@@ -10,3 +10,10 @@ target/
 *.log
 .env
 .env.*
+
+# Vite / local
+dist-ssr
+*.local
+.vscode/*
+!.vscode/extensions.json
+.idea

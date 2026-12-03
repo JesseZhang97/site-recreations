@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gloop Studio · Art Toys</title>
+  <link rel="preload" href="https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSfdnoLg.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="https://fonts.gstatic.com/s/intertight/v9/NGSwv5HMAFg6IuGlBNMjxLsH8ag.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: "Archivo";
+      src: url("https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSfdnoLg.woff2") format("woff2");
+      font-weight: 100 900;
+      font-stretch: 62% 125%;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter Tight";
+      src: url("https://fonts.gstatic.com/s/intertight/v9/NGSwv5HMAFg6IuGlBNMjxLsH8ag.woff2") format("woff2");
+      font-weight: 300 600;
+      font-display: swap;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      height: 100dvh;
+    }
+
+    :root { --u: 1px; --bg: #CC6E8F; }
+
+    body {
+      background-color: var(--bg);
+      transition: background-color 0.9s cubic-bezier(.25, .1, .25, 1);
+      color: #fff;
+      font-family: "Inter Tight", sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    .filters {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .hero {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .hero.dragging { cursor: grabbing; }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: radial-gradient(120% 90% at 50% 45%, rgba(255,255,255,.07), transparent 55%, rgba(40,0,30,.16) 100%);
+    }
+
+    .frame {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(1440 * var(--u));
+      height: calc(900 * var(--u));
+      transform: translate(-50%, -50%);
+    }
+
+    body.portrait .frame {
+      top: 0;
+      width: calc(390 * var(--u));
+      height: calc(844 * var(--u));
+      transform: translateX(-50%);
+    }
+
+    /* Nav */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(96 * var(--u));
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 0 calc(50 * var(--u));
+      z-index: 20;
+    }
+
+    body.short-land .nav {
+      height: max(52px, calc(96 * var(--u)));
+    }
+
+    body.portrait .nav {
+      left: calc(50% - 195 * var(--u));
+      right: auto;
+      width: calc(390 * var(--u));
+      height: auto;
+      padding: calc(22 * var(--u)) calc(20 * var(--u)) 0;
+    }
+
+    .brand {
+      font-size: max(15px, calc(30 * var(--u)));
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    body.portrait .brand {
+      font-size: max(15px, calc(24 * var(--u)));
+    }
+
+    .links {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      margin-left: calc(48 * var(--u));
+      gap: calc(46 * var(--u));
+      font-size: max(12px, calc(17 * var(--u)));
+      font-weight: 300;
+    }
+
+    body.portrait .brand { order: 0; }
+    body.portrait .icons { order: 1; }
+    body.portrait .links {
+      order: 2;
+      flex: 1 0 100%;
+      margin: calc(12 * var(--u)) 0 0 calc(-10 * var(--u));
+      gap: calc(4 * var(--u));
+      font-size: max(11px, calc(14 * var(--u)));
+    }
+
+    .nav-link {
+      position: relative;
+      padding: calc(8 * var(--u)) calc(12 * var(--u));
+      opacity: 0.88;
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: opacity 0.25s;
+    }
+
+    body.portrait .nav-link {
+      padding: calc(6 * var(--u)) calc(10 * var(--u));
+    }
+
+    .nav-link:hover { opacity: 1; }
+
+    .nav-link.active {
+      opacity: 1;
+      font-weight: 400;
+    }
+
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: calc(12 * var(--u));
+      right: calc(12 * var(--u));
+      top: calc(50% + 0.36em + 6 * var(--u));
+      height: 1.5px;
+      background: #fff;
+      pointer-events: none;
+    }
+
+    body.portrait .nav-link.active::after {
+      left: calc(10 * var(--u));
+      right: calc(10 * var(--u));
+      top: calc(50% + 0.36em + 2 * var(--u));
+    }
+
+    .icons {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: calc(15 * var(--u));
+    }
+
+    body.portrait .icons { gap: calc(10 * var(--u)); }
+
+    .icon {
+      width: max(36px, calc(53 * var(--u)));
+      height: max(36px, calc(53 * var(--u)));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), background 0.25s;
+    }
+
+    body.portrait .icon {
+      width: max(28px, calc(42 * var(--u)));
+      height: max(28px, calc(42 * var(--u)));
+    }
+
+    .icon svg {
+      width: 42%;
+      height: 42%;
+      display: block;
+    }
+
+    .icon.search {
+      background: transparent;
+      border: 1.3px solid rgba(255,255,255,.85);
+    }
+
+    .icon.cart {
+      background: #fff;
+      color: #4a1d33;
+    }
+
+    .icon:hover { transform: scale(1.07); }
+
+    .icon.cart.bump {
+      animation: cart-bump 0.7s cubic-bezier(.34,1.4,.64,1);
+    }
+
+    @keyframes cart-bump {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    /* Headlines */
+    .word {
+      position: absolute;
+      font-family: "Archivo", sans-serif;
+      font-weight: 900;
+      font-stretch: 62%;
+      font-variation-settings: "wdth" 62, "wght" 900;
+      line-height: 0.74;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      font-synthesis: none;
+      font-kerning: normal;
+      text-rendering: geometricPrecision;
+      background: linear-gradient(to bottom, rgba(255,255,255,.97) 0%, rgba(255,255,255,.86) 55%, rgba(255,236,244,.72) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      opacity: 0;
+    }
+
+    .art {
+      left: calc(117 * var(--u));
+      top: calc(186 * var(--u));
+      font-size: calc(277 * var(--u));
+      z-index: 1;
+    }
+
+    .toys {
+      left: calc(744 * var(--u));
+      top: calc(432 * var(--u));
+      font-size: calc(300 * var(--u));
+      letter-spacing: 0.004em;
+      z-index: 6;
+    }
+
+    body.portrait .art {
+      left: calc(18 * var(--u));
+      top: max(calc(224 * var(--u)), 170px);
+      font-size: calc(150 * var(--u));
+    }
+
+    body.portrait .toys {
+      left: auto;
+      right: calc(18 * var(--u));
+      top: calc(478 * var(--u));
+      font-size: calc(156 * var(--u));
+    }
+
+    /* Shadow */
+    .shadow {
+      position: absolute;
+      left: calc(737 * var(--u));
+      top: calc(662 * var(--u));
+      width: calc(380 * var(--u));
+      height: calc(40 * var(--u));
+      transform: translateX(-50%) scaleX(0.55);
+      transform-origin: 50% 50%;
+      background: radial-gradient(closest-side, rgba(60,10,40,.28), transparent);
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.portrait .shadow {
+      left: calc(240 * var(--u));
+      top: calc(590 * var(--u));
+      width: calc(220 * var(--u));
+      height: calc(24 * var(--u));
+    }
+
+    /* Figures */
+    .figure {
+      position: absolute;
+      background-repeat: no-repeat;
+      transform-origin: 50% 100%;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .figure.main {
+      z-index: 4;
+      filter: drop-shadow(0 calc(18 * var(--u)) calc(22 * var(--u)) rgba(60,10,40,.22));
+    }
+
+    .figure.sidekick { z-index: 3; }
+
+    /* Variant block */
+    .variant {
+      position: absolute;
+      left: calc(1050 * var(--u));
+      top: calc(122 * var(--u));
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    body.portrait .variant {
+      left: calc(20 * var(--u));
+      top: max(calc(112 * var(--u)), 94px);
+    }
+
+    body.short-land .variant {
+      left: auto;
+      right: calc(40 * var(--u));
+      top: calc(150 * var(--u));
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: max(11px, calc(14 * var(--u)));
+      padding: calc(7 * var(--u)) calc(18 * var(--u));
+      border-radius: 999px;
+      background: rgba(255,255,255,.17);
+      font-weight: 400;
+    }
+
+    body.portrait .pill {
+      font-size: max(11px, calc(12 * var(--u)));
+      padding: calc(5 * var(--u)) calc(14 * var(--u));
+    }
+
+    .variant-copy { margin: 0; }
+
+    .name {
+      font-size: calc(38 * var(--u));
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin-top: calc(8 * var(--u));
+      white-space: nowrap;
+    }
+
+    body.portrait .name { font-size: calc(30 * var(--u)); }
+
+    .spec {
+      font-size: max(11px, calc(19 * var(--u)));
+      font-weight: 300;
+      opacity: 0.86;
+      margin-top: calc(4 * var(--u));
+      white-space: nowrap;
+    }
+
+    body.portrait .spec { font-size: max(11px, calc(14 * var(--u))); }
+
+    /* Description */
+    .desc {
+      position: absolute;
+      left: calc(53 * var(--u));
+      top: calc(597 * var(--u));
+      width: calc(335 * var(--u));
+      z-index: 8;
+      font-size: max(11px, calc(19 * var(--u)));
+      line-height: 1.22;
+      font-weight: 300;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.portrait .desc {
+      left: calc(20 * var(--u));
+      top: calc(662 * var(--u));
+      width: calc(350 * var(--u));
+      font-size: max(11px, calc(14.5 * var(--u)));
+    }
+
+    body.short-land .desc {
+      top: calc(500 * var(--u));
+      width: calc(380 * var(--u));
+    }
+
+    /* Arrows */
+    .arrows {
+      position: absolute;
+      left: calc(690 * var(--u));
+      top: calc(728 * var(--u));
+      display: flex;
+      gap: calc(14 * var(--u));
+      z-index: 8;
+    }
+
+    body.portrait .arrows {
+      left: calc(198 * var(--u));
+      top: calc(610 * var(--u));
+      gap: calc(12 * var(--u));
+    }
+
+    body.short-land .arrows {
+      left: auto;
+      right: calc(40 * var(--u));
+      top: calc(330 * var(--u));
+    }
+
+    body.short-land .bar {
+      height: auto;
+      min-height: max(40px, calc(56 * var(--u)));
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+
+    body.short-land .stepper {
+      margin-right: max(24px, calc(80 * var(--u)));
+    }
+
+    .arrow {
+      width: max(32px, calc(40 * var(--u)));
+      height: max(32px, calc(40 * var(--u)));
+      border-radius: 50%;
+      background: rgba(255,255,255,.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), background 0.25s;
+    }
+
+    body.portrait .arrow {
+      width: max(30px, calc(36 * var(--u)));
+      height: max(30px, calc(36 * var(--u)));
+    }
+
+    .arrow svg {
+      width: 46%;
+      height: 46%;
+      display: block;
+    }
+
+    .arrow:hover {
+      transform: scale(1.1);
+      background: rgba(255,255,255,.26);
+    }
+
+    .arrow:active { transform: scale(0.94); }
+
+    /* Bottom bar */
+    .bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(40 * var(--u));
+      height: calc(56 * var(--u));
+      padding: 0 calc(50 * var(--u));
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      z-index: 20;
+    }
+
+    body.portrait .bar {
+      left: calc(50% - 195 * var(--u));
+      right: auto;
+      width: calc(390 * var(--u));
+      top: calc(744 * var(--u));
+      bottom: auto;
+      height: auto;
+      padding: 0 calc(20 * var(--u));
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      row-gap: calc(12 * var(--u));
+    }
+
+    .auth {
+      display: flex;
+      align-items: center;
+      gap: calc(18 * var(--u));
+    }
+
+    body.portrait .auth {
+      grid-area: 2 / 1;
+      gap: calc(10 * var(--u));
+    }
+
+    .ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: max(34px, calc(50 * var(--u)));
+      padding: 0 calc(27 * var(--u));
+      font-size: max(12px, calc(17 * var(--u)));
+      font-weight: 400;
+      line-height: 1;
+      background: rgba(255,255,255,.16);
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), background 0.25s;
+    }
+
+    .ghost:hover {
+      background: rgba(255,255,255,.24);
+      transform: scale(1.05);
+    }
+
+    body.portrait .ghost {
+      height: max(30px, calc(44 * var(--u)));
+      padding: 0 calc(20 * var(--u));
+      font-size: max(12px, calc(15 * var(--u)));
+    }
+
+    .price {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: max(20px, calc(46 * var(--u)));
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      font-variant-numeric: lining-nums tabular-nums;
+      white-space: nowrap;
+    }
+
+    body.portrait .price {
+      position: static;
+      transform: none;
+      left: auto;
+      top: auto;
+      grid-area: 1 / 1;
+      font-size: calc(32 * var(--u));
+    }
+
+    .commerce {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+    }
+
+    body.portrait .commerce { display: contents; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+      margin-right: calc(150 * var(--u));
+      gap: calc(20 * var(--u));
+    }
+
+    body.portrait .stepper {
+      margin-left: 0;
+      margin-right: 0;
+      grid-area: 1 / 2;
+      gap: calc(12 * var(--u));
+    }
+
+    .step {
+      width: max(30px, calc(50 * var(--u)));
+      height: max(30px, calc(50 * var(--u)));
+      border-radius: 50%;
+      background: rgba(255,255,255,.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), background 0.25s;
+    }
+
+    .step svg {
+      width: 44%;
+      height: 44%;
+      display: block;
+    }
+
+    body.portrait .step {
+      width: max(28px, calc(40 * var(--u)));
+      height: max(28px, calc(40 * var(--u)));
+    }
+
+    .step:hover {
+      transform: scale(1.1);
+      background: rgba(255,255,255,.26);
+    }
+
+    .qty {
+      font-size: max(18px, calc(34 * var(--u)));
+      font-weight: 400;
+      line-height: 1;
+      font-variant-numeric: lining-nums tabular-nums;
+      min-width: 1ch;
+      text-align: center;
+    }
+
+    body.portrait .qty { font-size: calc(26 * var(--u)); }
+
+    .buy {
+      background: #fff;
+      color: #3A1830;
+      height: max(36px, calc(55 * var(--u)));
+      padding: 0 calc(31 * var(--u));
+      font-size: max(12px, calc(17 * var(--u)));
+      font-weight: 500;
+      line-height: 1;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), background 0.25s;
+    }
+
+    .buy:hover { transform: scale(1.05); }
+
+    .buy:disabled { cursor: default; }
+
+    body.portrait .buy {
+      grid-area: 2 / 2;
+      height: max(30px, calc(44 * var(--u)));
+      padding: 0 calc(20 * var(--u));
+      font-size: max(12px, calc(15 * var(--u)));
+    }
+
+    .flyer {
+      position: fixed;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 40;
+      transform-origin: 50% 50%;
+    }
+
+    body.pre .word,
+    body.pre .desc,
+    body.pre .rise { opacity: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      body,
+      .nav-link,
+      .icon,
+      .arrow,
+      .ghost,
+      .step,
+      .buy {
+        transition: none !important;
+      }
+      .icon.cart.bump { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="pre">
+  <svg class="filters" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="vb0" x="-20%" y="-40%" width="140%" height="180%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="0 0"/>
+      </filter>
+      <filter id="vb1" x="-20%" y="-40%" width="140%" height="180%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="0 0"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <main class="hero" id="hero">
+    <nav class="nav" id="nav">
+      <a class="brand" href="#">Gloop Studio</a>
+      <div class="links rise" id="links">
+        <a class="nav-link active" href="#">Home</a>
+        <a class="nav-link" href="#">Collection</a>
+        <a class="nav-link" href="#">About Us</a>
+        <a class="nav-link" href="#">Contact</a>
+      </div>
+      <div class="icons">
+        <button type="button" class="icon search" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="11" cy="11" r="6.5"/>
+            <line x1="15.6" y1="15.6" x2="20" y2="20"/>
+          </svg>
+        </button>
+        <button type="button" class="icon cart" id="cart" aria-label="Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.1 8.25V6.3a2.9 2.9 0 0 1 5.8 0V8.25"/>
+            <path d="M7.35 8.25h9.3l.55 9.25a1.55 1.55 0 0 1-1.55 1.6H8.35a1.55 1.55 0 0 1-1.55-1.6l.55-9.25z"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div class="frame" id="frame">
+      <div class="word art" id="art">ART</div>
+      <div class="word toys" id="toys">TOYS</div>
+      <div class="shadow" id="shadow"></div>
+      <div class="variant rise" id="variant">
+        <div class="pill">Premium</div>
+        <div class="variant-copy" id="variantCopy">
+          <div class="name" id="name">Sunny Gloop</div>
+          <div class="spec" id="spec">Soft vinyl + Hand painted + 1 of 500</div>
+        </div>
+      </div>
+      <p class="desc" id="desc">Cheerful little monsters with big hearts and even bigger imaginations. Each one and its sidekick bring joy, colour and a little bit of chaos to every shelf.</p>
+      <div class="arrows rise" id="arrows">
+        <button type="button" class="arrow" id="prev" aria-label="Previous toy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 6 l-6 6 6 6"/>
+          </svg>
+        </button>
+        <button type="button" class="arrow" id="next" aria-label="Next toy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.5 6 l6 6 -6 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="bar rise" id="bar">
+      <div class="auth">
+        <a class="ghost" href="#">Log In</a>
+        <a class="ghost" href="#">Sign Up</a>
+      </div>
+      <div class="price">$89.00</div>
+      <div class="commerce">
+        <div class="stepper">
+          <button type="button" class="step" id="minus" aria-label="Decrease quantity">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 12h12"/>
+            </svg>
+          </button>
+          <span class="qty" id="qty" aria-live="polite">2</span>
+          <button type="button" class="step" id="plus" aria-label="Increase quantity">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 12h12"/>
+              <path d="M12 6v12"/>
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="buy" id="buy">Buy Now</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    const SHEET = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_014449_c6946b1d-3184-471e-b032-68e7d79b0e18.png&w=3504&q=85";
+    const SHEET_W = 3504;
+    const SHEET_H = 2336;
+
+    const BOX = {
+      m1: { x: 180, y: 121, w: 920, h: 1214 },
+      s1: { x: 373, y: 1453, w: 531, h: 789 },
+      m2: { x: 1218, y: 197, w: 1046, h: 1138 },
+      s2: { x: 1451, y: 1532, w: 579, h: 695 },
+      m3: { x: 2409, y: 96, w: 901, h: 1239 },
+      s3: { x: 2550, y: 1473, w: 581, h: 766 }
+    };
+
+    const VARIANTS = [
+      { bg: "#CC6E8F", name: "Sunny Gloop", spec: "Soft vinyl + Hand painted + 1 of 500", main: "m1", kick: "s1" },
+      { bg: "#8C78C9", name: "Peachy Fuzz", spec: "Soft vinyl + Pearl gloss + 1 of 300", main: "m2", kick: "s2" },
+      { bg: "#E0915E", name: "Cloud Puff", spec: "Soft vinyl + Cream glaze + 1 of 250", main: "m3", kick: "s3" }
+    ];
+
+    const easings = {
+      out3: t => 1 - (1 - t) ** 3,
+      out4: t => 1 - (1 - t) ** 4,
+      in2: t => t * t,
+      io3: t => t < 0.5 ? 4 * t ** 3 : 1 - ((-2 * t + 2) ** 3) / 2,
+      land: t => 0.55 * Math.sin(t * Math.PI / 2) + 0.45 * (1 - (1 - t) ** 3),
+      io2: t => t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2,
+      in3s: t => 1.6 * t ** 3 - 0.6 * t ** 4
+    };
+
+    const holdParam = new URLSearchParams(location.search).get("hold");
+    const HOLD = holdParam !== null && holdParam !== "" && !Number.isNaN(Number(holdParam))
+      ? Number(holdParam)
+      : 2300;
+
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const hero = document.getElementById("hero");
+    const frame = document.getElementById("frame");
+    const art = document.getElementById("art");
+    const toys = document.getElementById("toys");
+    const shadow = document.getElementById("shadow");
+    const nameEl = document.getElementById("name");
+    const specEl = document.getElementById("spec");
+    const variantCopy = document.getElementById("variantCopy");
+    const desc = document.getElementById("desc");
+    const cart = document.getElementById("cart");
+    const buyBtn = document.getElementById("buy");
+    const qtyEl = document.getElementById("qty");
+    const blurNodes = [
+      document.querySelector("#vb0 feGaussianBlur"),
+      document.querySelector("#vb1 feGaussianBlur")
+    ];
+
+    let U = 1;
+    let layout = { portrait: false, shortLand: false, fw: 1440, fh: 900, frameTop: 0, frameLeft: 0 };
+    let index = 0;
+    let qty = 2;
+    let busy = !reducedMotion;
+    let ready = reducedMotion;
+    let pending = null;
+    let autoplayTimer = null;
+    let shadowOp = 0;
+    let springTween = null;
+    let drag = null;
+
+    const figures = {};
+
+    const tweens = new Set();
+
+    function tween(duration, callback, easing) {
+      const easeFn = typeof easing === "function" ? easing : easings[easing];
+      const tw = { duration, callback, easeFn, start: null, resolve: null, cancelled: false };
+      const p = new Promise(resolve => { tw.resolve = resolve; });
+      p.cancel = () => {
+        tw.cancelled = true;
+        tweens.delete(tw);
+        tw.resolve();
+      };
+      tweens.add(tw);
+      return p;
+    }
+
+    function wait(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function tick(now) {
+      for (const tw of [...tweens]) {
+        if (tw.cancelled) continue;
+        if (tw.start === null) tw.start = now;
+        const raw = tw.duration <= 0 ? 1 : Math.min(1, (now - tw.start) / tw.duration);
+        tw.callback(tw.easeFn(raw), raw);
+        if (raw >= 1) {
+          tweens.delete(tw);
+          tw.resolve();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    function dropShadow() {
+      return `drop-shadow(0 ${18 * U}px ${22 * U}px rgba(60,10,40,.22))`;
+    }
+
+    function applyFilter(fig, blurUnits) {
+      if (fig.kind !== "main") return;
+      const drop = dropShadow();
+      if (blurUnits < 0.4 || fig.blurSlot == null) {
+        fig.el.style.filter = drop;
+        return;
+      }
+      blurNodes[fig.blurSlot].setAttribute("stdDeviation", `0 ${blurUnits * U}`);
+      fig.el.style.filter = `url(#vb${fig.blurSlot}) ${drop}`;
+    }
+
+    function applyFigure(fig) {
+      const s = fig.state;
+      fig.el.style.transform = `translate(${s.x * U}px, ${s.y * U}px) rotate(${s.r}deg) scale(${s.s})`;
+      fig.el.style.opacity = s.opacity;
+    }
+
+    function applyShadow(op) {
+      shadowOp = op;
+      shadow.style.opacity = String(op);
+      shadow.style.transform = `translateX(-50%) scaleX(${0.55 + 0.45 * op})`;
+    }
+
+    function placeOf(kind) {
+      if (layout.portrait) {
+        return kind === "main"
+          ? { cx: 240, base: 600, sc: 0.25 }
+          : { cx: 112, base: 550, sc: 0.225 };
+      }
+      return kind === "main"
+        ? { cx: 737, base: 680, sc: 0.453 }
+        : { cx: 478, base: 578, sc: 0.42 };
+    }
+
+    function layoutFigure(fig) {
+      const p = placeOf(fig.kind);
+      const sc = p.sc * U;
+      const w = fig.box.w * sc;
+      const h = fig.box.h * sc;
+      fig.el.style.width = w + "px";
+      fig.el.style.height = h + "px";
+      fig.el.style.backgroundSize = `${SHEET_W * sc}px ${SHEET_H * sc}px`;
+      fig.el.style.backgroundPosition = `${-fig.box.x * sc}px ${-fig.box.y * sc}px`;
+      fig.el.style.left = (p.cx * U - w / 2) + "px";
+      fig.el.style.top = (p.base * U - h) + "px";
+      applyFigure(fig);
+    }
+
+    function computeLayout() {
+      const portrait = matchMedia("(orientation: portrait) and (max-width: 1100px)").matches;
+      const shortLand = matchMedia("(orientation: landscape) and (max-height: 500px)").matches;
+      const fw = portrait ? 390 : 1440;
+      const fh = portrait ? 844 : 900;
+      U = Math.min(innerWidth / fw, innerHeight / fh);
+      document.documentElement.style.setProperty("--u", U + "px");
+      document.body.classList.toggle("portrait", portrait);
+      document.body.classList.toggle("short-land", shortLand);
+      const frameTopPx = portrait ? 0 : (innerHeight - fh * U) / 2;
+      const frameLeftPx = (innerWidth - fw * U) / 2;
+      layout = { portrait, shortLand, fw, fh, frameTop: frameTopPx / U, frameLeft: frameLeftPx };
+      for (const fig of Object.values(figures)) layoutFigure(fig);
+      applyShadow(shadowOp);
+    }
+
+    function makeFigure(key, kind) {
+      const el = document.createElement("div");
+      el.className = "figure " + kind;
+      el.dataset.key = key;
+      el.style.backgroundImage = `url("${SHEET}")`;
+      frame.appendChild(el);
+      const fig = {
+        el, key, kind, box: BOX[key],
+        state: { x: 0, y: 0, r: 0, s: 1, opacity: 1 },
+        blurSlot: null
+      };
+      figures[key] = fig;
+      return fig;
+    }
+
+    ["m1", "m2", "m3"].forEach(k => makeFigure(k, "main"));
+    ["s1", "s2", "s3"].forEach(k => makeFigure(k, "sidekick"));
+
+    function mainFig(i) { return figures[VARIANTS[i].main]; }
+    function kickFig(i) { return figures[VARIANTS[i].kick]; }
+
+    function hideFig(fig) {
+      fig.el.style.visibility = "hidden";
+      fig.state.x = 0;
+      fig.state.y = 0;
+      fig.state.r = fig.kind === "sidekick" ? -12 : 0;
+      fig.state.s = 1;
+      fig.state.opacity = 1;
+      fig.blurSlot = null;
+      applyFigure(fig);
+      if (fig.kind === "main") applyFilter(fig, 0);
+    }
+
+    function showAtRest(fig) {
+      fig.state.x = 0;
+      fig.state.y = 0;
+      fig.state.r = fig.kind === "sidekick" ? -12 : 0;
+      fig.state.s = 1;
+      fig.state.opacity = 1;
+      fig.el.style.visibility = "visible";
+      applyFigure(fig);
+      if (fig.kind === "main") applyFilter(fig, 0);
+    }
+
+    async function dropIn(fig, duration) {
+      const base = placeOf("main").base;
+      const startY = -(base + layout.frameTop + 40);
+      fig.state.x = 0;
+      fig.state.y = startY;
+      fig.state.r = 0;
+      fig.state.s = 1;
+      fig.state.opacity = 1;
+      fig.blurSlot = fig.key === VARIANTS[index].main || fig.blurSlot === 1 ? 1 : 0;
+      if (fig.blurSlot == null) fig.blurSlot = 1;
+      fig.el.style.visibility = "visible";
+      let lastY = startY;
+      applyFigure(fig);
+      applyFilter(fig, 0);
+      await tween(duration, (eased, raw) => {
+        const y = startY + (0 - startY) * eased;
+        const dy = y - lastY;
+        lastY = y;
+        fig.state.y = y;
+        let blur = Math.min(12, Math.abs(dy) * 0.45);
+        if (raw > 0.6) blur = 0;
+        applyFigure(fig);
+        applyFilter(fig, blur);
+        applyShadow(easings.out3(Math.min(1, raw / 0.9)));
+      }, "land");
+      fig.state.y = 0;
+      fig.blurSlot = null;
+      applyFigure(fig);
+      applyFilter(fig, 0);
+      applyShadow(1);
+    }
+
+    async function fallOut(fig) {
+      const base = placeOf("main").base;
+      const endY = layout.fh + layout.frameTop - base + 760;
+      const startY = fig.state.y;
+      fig.blurSlot = 0;
+      let lastY = startY;
+      await tween(700, (eased, raw) => {
+        const y = startY + (endY - startY) * eased;
+        const dy = y - lastY;
+        lastY = y;
+        fig.state.y = y;
+        applyFigure(fig);
+        applyFilter(fig, Math.min(12, Math.abs(dy) * 0.45));
+        applyShadow(1 - easings.out3(Math.min(1, raw / 0.7)));
+      }, "in3s");
+      hideFig(fig);
+    }
+
+    async function sidekickOut(fig) {
+      const m = placeOf("main");
+      const k = placeOf("sidekick");
+      const sx = m.cx - k.cx;
+      const sy = (m.base - k.base) * 0.4;
+      fig.state.x = sx;
+      fig.state.y = sy;
+      fig.state.r = 0;
+      fig.state.s = 0.86;
+      fig.state.opacity = 1;
+      fig.el.style.visibility = "visible";
+      applyFigure(fig);
+      await tween(850, eased => {
+        fig.state.x = sx + (0 - sx) * eased;
+        fig.state.y = sy + (0 - sy) * eased;
+        fig.state.r = -12 * eased;
+        fig.state.s = 0.86 + 0.14 * eased;
+        applyFigure(fig);
+      }, "out3");
+      fig.state.x = 0;
+      fig.state.y = 0;
+      fig.state.r = -12;
+      fig.state.s = 1;
+      applyFigure(fig);
+    }
+
+    async function sidekickIn(fig) {
+      if (fig.el.style.visibility === "hidden") return;
+      const m = placeOf("main");
+      const k = placeOf("sidekick");
+      const ex = m.cx - k.cx;
+      const ey = (m.base - k.base) * 0.4;
+      const x0 = fig.state.x, y0 = fig.state.y, r0 = fig.state.r, s0 = fig.state.s;
+      await tween(480, eased => {
+        fig.state.x = x0 + (ex - x0) * eased;
+        fig.state.y = y0 + (ey - y0) * eased;
+        fig.state.r = r0 + (0 - r0) * eased;
+        fig.state.s = s0 + (0.86 - s0) * eased;
+        applyFigure(fig);
+      }, "io2");
+      hideFig(fig);
+    }
+
+    async function textSwap(variant) {
+      await tween(320, eased => {
+        variantCopy.style.opacity = String(1 - eased);
+        variantCopy.style.transform = `translateY(${-10 * U * eased}px)`;
+      }, "in2");
+      nameEl.textContent = variant.name;
+      specEl.textContent = variant.spec;
+      variantCopy.style.opacity = "0";
+      variantCopy.style.transform = `translateY(${12 * U}px)`;
+      await tween(650, eased => {
+        variantCopy.style.opacity = String(eased);
+        variantCopy.style.transform = `translateY(${12 * U * (1 - eased)}px)`;
+      }, "out3");
+      variantCopy.style.opacity = "1";
+      variantCopy.style.transform = "";
+    }
+
+    function setBg(color) {
+      document.documentElement.style.setProperty("--bg", color);
+    }
+
+    function cancelSpring() {
+      if (springTween) {
+        springTween.cancel();
+        springTween = null;
+      }
+    }
+
+    function clearAutoplay() {
+      clearTimeout(autoplayTimer);
+      autoplayTimer = null;
+    }
+
+    function armAutoplay() {
+      clearAutoplay();
+      if (reducedMotion) return;
+      autoplayTimer = setTimeout(() => requestSwitch(1), HOLD);
+    }
+
+    function finishBusy() {
+      busy = false;
+      const p = pending;
+      pending = null;
+      if (p === "buy") requestBuy();
+      else if (p === 1 || p === -1) requestSwitch(p);
+      else armAutoplay();
+    }
+
+    function instantSwitch(dir) {
+      const next = (index + dir + VARIANTS.length) % VARIANTS.length;
+      hideFig(mainFig(index));
+      hideFig(kickFig(index));
+      index = next;
+      const v = VARIANTS[index];
+      setBg(v.bg);
+      nameEl.textContent = v.name;
+      specEl.textContent = v.spec;
+      showAtRest(mainFig(index));
+      showAtRest(kickFig(index));
+      applyShadow(1);
+    }
+
+    async function runSwitch(dir) {
+      const next = (index + dir + VARIANTS.length) % VARIANTS.length;
+      const curMain = mainFig(index);
+      const curKick = kickFig(index);
+      const newMain = mainFig(next);
+      const newKick = kickFig(next);
+      newMain.blurSlot = 1;
+      curMain.blurSlot = 0;
+
+      await Promise.all([
+        sidekickIn(curKick),
+        wait(260).then(() => fallOut(curMain)),
+        wait(620).then(() => {
+          setBg(VARIANTS[next].bg);
+          return textSwap(VARIANTS[next]);
+        }),
+        wait(820).then(() => dropIn(newMain, 950))
+      ]);
+      index = next;
+      await wait(350);
+      await sidekickOut(newKick);
+    }
+
+    function requestSwitch(dir) {
+      if (reducedMotion) {
+        instantSwitch(dir);
+        return;
+      }
+      if (busy) {
+        pending = dir;
+        return;
+      }
+      cancelSpring();
+      clearAutoplay();
+      busy = true;
+      runSwitch(dir).then(finishBusy);
+    }
+
+    function quad(a, b, c, t) {
+      const u = 1 - t;
+      return u * u * a + 2 * u * t * b + t * t * c;
+    }
+
+    async function runBuy() {
+      buyBtn.disabled = true;
+      clearAutoplay();
+      const fig = mainFig(index);
+      const kick = kickFig(index);
+      const fr = fig.el.getBoundingClientRect();
+      const flyer = document.createElement("div");
+      flyer.className = "flyer";
+      flyer.style.backgroundImage = fig.el.style.backgroundImage;
+      flyer.style.backgroundSize = fig.el.style.backgroundSize;
+      flyer.style.backgroundPosition = fig.el.style.backgroundPosition;
+      flyer.style.width = fr.width + "px";
+      flyer.style.height = fr.height + "px";
+      flyer.style.left = fr.left + "px";
+      flyer.style.top = fr.top + "px";
+      flyer.style.filter = dropShadow();
+      document.body.appendChild(flyer);
+      fig.el.style.visibility = "hidden";
+
+      const startX = fr.left + fr.width / 2;
+      const startY = fr.top + fr.height / 2;
+      const cr = cart.getBoundingClientRect();
+      const endX = cr.left + cr.width / 2;
+      const endY = cr.top + cr.height / 2;
+      const ctrlX = startX + 0.35 * (endX - startX);
+      const ctrlY = Math.min(startY, endY) - 0.35 * fr.height;
+      const endScale = Math.max(0.05, cr.width * 0.55 / fr.width);
+
+      const flight = tween(1200, (eased, raw) => {
+        const cx = quad(startX, ctrlX, endX, eased);
+        const cy = quad(startY, ctrlY, endY, eased);
+        const sc = 1 + (endScale - 1) * easings.out3(raw);
+        const rot = -16 * eased;
+        const op = raw > 0.9 ? 1 - (raw - 0.9) / 0.1 : 1;
+        flyer.style.opacity = String(op);
+        flyer.style.transform = `translate(${cx - startX}px, ${cy - startY}px) rotate(${rot}deg) scale(${sc})`;
+      }, "io3");
+
+      const tuck = sidekickIn(kick);
+      const sh = tween(300, eased => applyShadow(1 - eased), "out3");
+      await Promise.all([flight, tuck, sh]);
+      flyer.remove();
+
+      cart.classList.remove("bump");
+      void cart.offsetWidth;
+      cart.classList.add("bump");
+      const onEnd = () => cart.classList.remove("bump");
+      cart.addEventListener("animationend", onEnd, { once: true });
+
+      await wait(250);
+      await dropIn(fig, 950);
+      await wait(300);
+      await sidekickOut(kick);
+      buyBtn.disabled = false;
+    }
+
+    function requestBuy() {
+      if (reducedMotion) return;
+      if (busy) {
+        pending = "buy";
+        return;
+      }
+      cancelSpring();
+      clearAutoplay();
+      busy = true;
+      runBuy().then(finishBusy);
+    }
+
+    async function startIntro() {
+      busy = true;
+      const rises = document.querySelectorAll(".rise");
+      rises.forEach(el => {
+        el.style.opacity = "0";
+        el.style.transform = `translateY(${16 * U}px)`;
+      });
+      art.style.opacity = "0";
+      toys.style.opacity = "0";
+      desc.style.opacity = "0";
+      document.body.classList.remove("pre");
+
+      const pRise = tween(800, eased => {
+        rises.forEach(el => {
+          el.style.opacity = String(eased);
+          el.style.transform = `translateY(${16 * U * (1 - eased)}px)`;
+        });
+      }, "out3").then(() => {
+        rises.forEach(el => {
+          el.style.opacity = "1";
+          el.style.transform = "";
+        });
+      });
+
+      const pArt = wait(300).then(() => {
+        const off = -(art.offsetLeft / U + art.offsetWidth / U + 40);
+        art.style.transform = `translateX(${off * U}px)`;
+        return tween(950, (eased, raw) => {
+          art.style.transform = `translateX(${off * U * (1 - eased)}px)`;
+          art.style.opacity = String(Math.min(1, easings.out3(raw) * 1.15));
+        }, "out4");
+      }).then(() => {
+        art.style.transform = "";
+        art.style.opacity = "1";
+      });
+
+      const pToys = wait(1000).then(() => {
+        const rect = toys.getBoundingClientRect();
+        const off = (innerWidth - rect.left) / U + 40;
+        toys.style.transform = `translateX(${off * U}px)`;
+        return tween(950, (eased, raw) => {
+          toys.style.transform = `translateX(${off * U * (1 - eased)}px)`;
+          toys.style.opacity = String(Math.min(0.93, easings.out3(raw) * 1.07));
+        }, "out4");
+      }).then(() => {
+        toys.style.transform = "";
+        toys.style.opacity = "0.93";
+      });
+
+      const pDrop = wait(1000).then(() => {
+        figures.m1.blurSlot = 1;
+        return dropIn(figures.m1, 1000);
+      });
+
+      const pDesc = wait(1500).then(() => {
+        desc.style.opacity = "0";
+        desc.style.transform = `translateY(${10 * U}px)`;
+        return tween(900, eased => {
+          desc.style.opacity = String(0.86 * eased);
+          desc.style.transform = `translateY(${10 * U * (1 - eased)}px)`;
+        }, "out3");
+      }).then(() => {
+        desc.style.opacity = "0.86";
+        desc.style.transform = "";
+      });
+
+      const pKick = wait(2450).then(() => sidekickOut(figures.s1));
+
+      await Promise.all([pRise, pArt, pToys, pDrop, pDesc, pKick]);
+      ready = true;
+      finishBusy();
+    }
+
+    function showReduced() {
+      document.body.classList.remove("pre");
+      art.style.opacity = "1";
+      toys.style.opacity = "0.93";
+      desc.style.opacity = "0.86";
+      document.querySelectorAll(".rise").forEach(el => { el.style.opacity = "1"; });
+      setBg(VARIANTS[0].bg);
+      nameEl.textContent = VARIANTS[0].name;
+      specEl.textContent = VARIANTS[0].spec;
+      showAtRest(figures.m1);
+      showAtRest(figures.s1);
+      applyShadow(1);
+      ready = true;
+    }
+
+    /* Quantity */
+    document.getElementById("minus").addEventListener("click", () => {
+      qty = Math.max(1, qty - 1);
+      qtyEl.textContent = String(qty);
+    });
+    document.getElementById("plus").addEventListener("click", () => {
+      qty = Math.min(9, qty + 1);
+      qtyEl.textContent = String(qty);
+    });
+
+    document.getElementById("prev").addEventListener("click", () => requestSwitch(-1));
+    document.getElementById("next").addEventListener("click", () => requestSwitch(1));
+    buyBtn.addEventListener("click", () => requestBuy());
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); requestSwitch(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); requestSwitch(1); }
+    });
+
+    hero.addEventListener("pointerdown", e => {
+      if (e.target.closest("a, button")) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false };
+    });
+
+    window.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          drag.active = true;
+          hero.classList.add("dragging");
+          clearAutoplay();
+          cancelSpring();
+        } else return;
+      }
+      drag.dx = dx;
+      if (!busy && !reducedMotion) {
+        const units = dx / U;
+        const fig = mainFig(index);
+        fig.state.x = units * 0.35;
+        fig.state.r = units * 0.012;
+        applyFigure(fig);
+      }
+    });
+
+    function endDrag(e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      const dx = drag.dx;
+      const was = drag.active;
+      drag = null;
+      hero.classList.remove("dragging");
+      if (!was) return;
+      if (Math.abs(dx) > 60) {
+        requestSwitch(dx < 0 ? 1 : -1);
+        return;
+      }
+      if (busy || reducedMotion) {
+        if (!busy) {
+          const fig = mainFig(index);
+          fig.state.x = 0;
+          fig.state.r = 0;
+          applyFigure(fig);
+        }
+        return;
+      }
+      const fig = mainFig(index);
+      const x0 = fig.state.x, r0 = fig.state.r;
+      springTween = tween(520, eased => {
+        fig.state.x = x0 * (1 - eased);
+        fig.state.r = r0 * (1 - eased);
+        applyFigure(fig);
+      }, "out3");
+      springTween.then(() => {
+        if (springTween) springTween = null;
+        if (!busy) armAutoplay();
+      });
+    }
+
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    window.addEventListener("resize", computeLayout);
+
+    computeLayout();
+
+    if (reducedMotion) {
+      showReduced();
+    } else {
+      const sheetImg = new Image();
+      sheetImg.src = SHEET;
+      const ready = Promise.all([
+        document.fonts.ready,
+        sheetImg.decode()
+      ]);
+      Promise.race([ready, wait(4000)]).then(startIntro);
+    }
+
+    /* Exposed only for verification scripts */
+    window.__gloop = {
+      get index() { return index; },
+      get U() { return U; },
+      get busy() { return busy; },
+      get ready() { return ready; },
+      requestSwitch,
+      requestBuy
+    };
+  })();
+  </script>
+</body>
+</html>

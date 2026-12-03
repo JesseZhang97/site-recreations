@@ -1,0 +1,536 @@
+.bruma {
+  --bruma-serif: "Source Serif 4", "Source Serif 4 Variable", Georgia, serif;
+  --bruma-sans: "Source Sans 3", "Source Sans 3 Variable", system-ui, sans-serif;
+  --bruma-cream: #f6efe4;
+  --bruma-ink: #2a1c14;
+  --bruma-accent: #8a2e22;
+  --bruma-shape: #6f2430;
+  --bruma-type: #d56a3a;
+  min-height: 100vh;
+  background: var(--bruma-cream);
+  color: var(--bruma-ink);
+  font-family: var(--bruma-serif);
+}
+
+.bruma a:hover,
+.bruma a:focus-visible {
+  color: var(--bruma-accent);
+}
+
+.bruma-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 1.1rem 1.5rem;
+  background: color-mix(in srgb, var(--bruma-cream) 92%, transparent);
+}
+
+.bruma-lang {
+  margin: 0;
+  justify-self: start;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--bruma-accent) 50%, var(--bruma-cream));
+  border-radius: 999px;
+  font-family: var(--bruma-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--bruma-accent);
+}
+
+.bruma-mark {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.9;
+  color: var(--bruma-accent);
+  text-align: center;
+}
+
+.bruma-leaf {
+  width: 1.15rem;
+  height: 1.35rem;
+  margin-bottom: 0.2rem;
+  background: var(--bruma-accent);
+  clip-path: polygon(50% 0, 100% 38%, 78% 100%, 22% 100%, 0 38%);
+}
+
+.bruma-mark-name {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.bruma-mark-yard {
+  font-style: italic;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.bruma-menu-btn,
+.bruma-menu-close {
+  justify-self: end;
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--bruma-ink) 18%, var(--bruma-cream));
+  background: var(--bruma-cream);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  font-family: var(--bruma-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.bruma-menu-btn:hover,
+.bruma-menu-btn:focus-visible,
+.bruma-menu-close:hover,
+.bruma-menu-close:focus-visible {
+  color: var(--bruma-accent);
+}
+
+.bruma-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: color-mix(in srgb, var(--bruma-cream) 96%, white);
+  display: grid;
+  place-items: center;
+}
+
+.bruma-menu-close {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.5rem;
+}
+
+.bruma-menu nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  text-align: center;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+}
+
+.bruma-hero {
+  position: sticky;
+  top: 4.2rem;
+  min-height: calc(100vh - 4.2rem);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.bruma-shape {
+  position: absolute;
+  width: min(62vw, 720px);
+  height: min(62vh, 560px);
+  background: var(--bruma-shape);
+  border-radius: 58% 42% 62% 38% / 42% 58% 36% 64%;
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+}
+
+.bruma-shape p {
+  margin: 0;
+  width: 92%;
+  color: var(--bruma-type);
+  font-size: clamp(4.2rem, 10vw, 8rem);
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  transform: rotate(8deg);
+}
+
+.bruma-row {
+  position: relative;
+  z-index: 1;
+  width: min(92vw, 1100px);
+  height: min(62vh, 540px);
+  display: grid;
+  grid-template-columns: 0.6fr 1fr 1.2fr 1fr 0.6fr;
+  align-items: center;
+}
+
+.bruma-slot {
+  display: flex;
+  justify-content: center;
+  color: inherit;
+}
+
+.bruma-jar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(18.5vw, 228px);
+  filter: drop-shadow(0 18px 16px rgb(40 20 16 / 18%));
+}
+
+.bruma-jar-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 46%;
+  background: #efe7db;
+}
+
+.bruma-jar.is-prev {
+  transform: rotate(-18deg) translate(-8%, 6%) scale(0.96);
+}
+
+.bruma-jar.is-next {
+  transform: rotate(16deg) translate(6%, 14%) scale(0.86);
+}
+
+.bruma-jar.is-current {
+  transform: rotate(-4deg) scale(1.06);
+  z-index: 2;
+}
+
+.bruma-jar.is-edge {
+  transform: rotate(-26deg) translate(-18%, 10%) scale(0.72);
+  opacity: 0.92;
+}
+
+.bruma-row .bruma-slot:last-child .bruma-jar.is-edge {
+  transform: rotate(24deg) translate(12%, 22%) scale(0.7);
+}
+
+.bruma-lid {
+  position: relative;
+  z-index: 3;
+  width: 74%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bruma-lid-top {
+  width: 100%;
+  height: 1.05rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 32%, #fff 0 14%, #e8e6e0 36%, #b8b6b0 68%, #8a8882);
+  box-shadow: 0 1px 0 #fff8, inset 0 -1px 0 #7a7872;
+  margin-bottom: -0.42rem;
+  z-index: 1;
+}
+
+.bruma-lid-wall {
+  width: 100%;
+  height: 1.2rem;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #f0eeea 0 2px,
+      #c8c6c0 2px 4px,
+      #a8a69e 4px 5px,
+      #d8d6d0 5px 7px
+    );
+  border-radius: 0 0 0.2rem 0.2rem;
+  box-shadow: inset 0 -3px 0 #8a8882, inset 0 2px 0 #fff6;
+}
+
+.bruma-neck {
+  width: 58%;
+  height: 0.65rem;
+  margin-top: -0.05rem;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(255 255 255 / 40%),
+      color-mix(in srgb, var(--fill) 22%, #f4efe6) 40%,
+      rgb(255 255 255 / 18%)
+    );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
+}
+
+.bruma-glass {
+  position: relative;
+  width: 82%;
+  height: min(30vh, 248px);
+  overflow: hidden;
+  border-radius: 0.25rem 0.25rem 1.35rem 1.35rem / 0.2rem 0.2rem 1.8rem 1.8rem;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 32%) 0 9%, transparent 20%, transparent 82%, rgb(40 20 16 / 10%)),
+    color-mix(in srgb, var(--fill) 42%, #f4efe6);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 40%),
+    inset 0 -10px 16px rgb(40 20 16 / 12%);
+}
+
+.bruma-fill {
+  position: absolute;
+  inset: 3% 3.5% 3%;
+  border-radius: 0.12rem 0.12rem 1.15rem 1.15rem / 0.08rem 0.08rem 1.5rem 1.5rem;
+  background:
+    radial-gradient(circle at 28% 36%, color-mix(in srgb, var(--fill) 55%, #fff) 0 9%, transparent 11%),
+    radial-gradient(circle at 68% 58%, color-mix(in srgb, var(--fill) 70%, #2a140c) 0 8%, transparent 10%),
+    radial-gradient(circle at 46% 78%, color-mix(in srgb, var(--fill) 60%, #fff) 0 7%, transparent 9%),
+    var(--fill);
+  opacity: 0.92;
+}
+
+.bruma-chunks {
+  position: absolute;
+  inset: 6% 6% 6%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 18% 10% at 30% 42%, color-mix(in srgb, var(--fill) 40%, #fff) 0 40%, transparent 42%),
+    radial-gradient(ellipse 14% 12% at 62% 55%, color-mix(in srgb, var(--fill) 30%, #2a140c) 0 40%, transparent 42%),
+    radial-gradient(ellipse 12% 8% at 44% 72%, color-mix(in srgb, var(--fill) 50%, #fff) 0 40%, transparent 42%);
+  opacity: 0.7;
+}
+
+.bruma-shine {
+  position: absolute;
+  inset: 8% auto 10% 9%;
+  width: 14%;
+  border-radius: 40%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 8%));
+  pointer-events: none;
+}
+
+.bruma-label {
+  width: 100%;
+  margin-top: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+  text-align: center;
+  color: var(--bruma-ink);
+}
+
+.bruma-label small {
+  font-family: var(--bruma-sans);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.bruma-label strong {
+  margin-top: 0.35rem;
+  font-size: 1.15rem;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.bruma-label em {
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+}
+
+.bruma-hero .bruma-jar:not(.is-current) .bruma-label,
+.bruma-jar-page .bruma-label {
+  display: none;
+}
+
+.bruma-scroll {
+  position: absolute;
+  bottom: 1.4rem;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--bruma-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bruma-ink) 70%, var(--bruma-cream));
+}
+
+.bruma-story,
+.bruma-page {
+  position: relative;
+  z-index: 3;
+  background: var(--bruma-cream);
+  padding: 6rem 1.6rem 8rem;
+}
+
+.bruma-home {
+  min-height: 280vh;
+}
+
+.bruma-spacer {
+  height: 170vh;
+}
+
+.bruma-story {
+  width: min(44rem, calc(100% - 3rem));
+  margin: 0 auto;
+}
+
+.bruma-kicker {
+  margin: 0;
+  font-family: var(--bruma-sans);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bruma-accent);
+}
+
+.bruma-story h1,
+.bruma-page h1 {
+  margin: 0.6rem 0 1.1rem;
+  font-size: clamp(2.2rem, 6vw, 4.2rem);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+}
+
+.bruma-story p,
+.bruma-page p {
+  max-width: 36rem;
+  line-height: 1.55;
+  font-size: 1.05rem;
+}
+
+.bruma-page {
+  width: min(52rem, calc(100% - 0.1rem));
+  margin: 0 auto;
+}
+
+.bruma-page:not(.bruma-jar-page) {
+  min-height: calc(100vh - 8rem);
+}
+
+.bruma-lede {
+  margin: 0;
+  max-width: 34rem;
+}
+
+.bruma-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem 1.4rem;
+  max-width: 42rem;
+  margin: 2.3rem 0 0;
+  padding: 1.15rem 0 1.2rem;
+  border-top: 1px solid color-mix(in srgb, var(--bruma-ink) 14%, var(--bruma-cream));
+  border-bottom: 1px solid color-mix(in srgb, var(--bruma-ink) 14%, var(--bruma-cream));
+}
+
+.bruma-facts div {
+  margin: 0;
+}
+
+.bruma-facts dt {
+  margin: 0 0 0.35rem;
+  font-family: var(--bruma-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bruma-accent);
+}
+
+.bruma-facts dd {
+  margin: 0;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.bruma-follow {
+  margin: 1.8rem 0 0;
+  max-width: 36rem;
+}
+
+.bruma-pantry-list {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  max-width: 40rem;
+}
+
+.bruma-pantry-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--bruma-ink) 14%, var(--bruma-cream));
+}
+
+.bruma-jar-page {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2.4rem;
+  align-items: center;
+}
+
+.bruma-feet {
+  padding: 1rem 1.6rem 2rem;
+  font-family: var(--bruma-sans);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 800px) {
+  .bruma-row {
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .bruma-row .bruma-slot:first-child,
+  .bruma-row .bruma-slot:last-child {
+    display: none;
+  }
+
+  .bruma-jar-page {
+    grid-template-columns: 1fr;
+  }
+
+  .bruma-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bruma-menu {
+  animation: bruma-menu-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bruma-menu nav a {
+  animation: bruma-link-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bruma-menu nav a:nth-child(1) { animation-delay: 0.05s; }
+.bruma-menu nav a:nth-child(2) { animation-delay: 0.09s; }
+.bruma-menu nav a:nth-child(3) { animation-delay: 0.13s; }
+.bruma-menu nav a:nth-child(4) { animation-delay: 0.17s; }
+.bruma-menu nav a:nth-child(5) { animation-delay: 0.21s; }
+.bruma-menu nav a:nth-child(6) { animation-delay: 0.25s; }
+
+@keyframes bruma-menu-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bruma-link-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bruma-menu,
+  .bruma-menu nav a {
+    animation: none;
+  }
+
+  .bruma-story .bruma-kicker,
+  .bruma-story h1,
+  .bruma-story .bruma-lede,
+  .bruma-story .bruma-facts,
+  .bruma-story .bruma-follow {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,350 @@
+.cw {
+  --cw-display: "Archivo Black", "Arial Black", sans-serif;
+  --cw-serif: "Source Serif 4", "Times New Roman", serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #efe8dc;
+  color: #16120e;
+  font-family: var(--cw-serif);
+}
+
+.cw a:hover,
+.cw a:focus-visible,
+.cw button:hover,
+.cw button:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.cw-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.3rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+
+.cw-toggles {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.cw-toggles button,
+.cw-discover,
+.cw-card button,
+.cw-pin {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+.cw-toggles button {
+  background: none;
+  border: 0;
+  padding: 0.2rem 0.3rem;
+  opacity: 0.45;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+}
+
+.cw-toggles button.is-on {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.cw-intro {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 2rem clamp(1.6rem, 4vw, 4rem) 4rem;
+  text-align: center;
+}
+
+.cw-intro h1 {
+  display: grid;
+  grid-template-columns: auto minmax(13rem, 32vw) auto;
+  align-items: center;
+  gap: clamp(0.7rem, 1.4vw, 1.15rem);
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  font-family: var(--cw-display);
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  line-height: 0.9;
+  white-space: nowrap;
+  justify-content: center;
+}
+
+.cw-strip {
+  display: block;
+  width: 100%;
+  height: clamp(4.8rem, 8.2vw, 7.2rem);
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.cw-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(90deg, #c4a078 0 1.6rem, #8a6a48 1.6rem 3.2rem),
+    repeating-linear-gradient(180deg, #6a8a54 0 0.8rem, transparent 0.8rem 1.6rem);
+  background-blend-mode: multiply;
+}
+
+.cw-discover {
+  margin-top: 2rem;
+  padding: 0.55rem 1.2rem 0.55rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: #16120e;
+  color: #efe8dc;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.cw-intro p {
+  max-width: 24rem;
+  margin: 1.6rem 0 0;
+  line-height: 1.5;
+}
+
+.cw-map {
+  position: relative;
+  flex: 1;
+  min-height: 70vh;
+}
+
+.cw-board {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cw-world {
+  position: absolute;
+  left: 10%;
+  top: 6%;
+  width: 80%;
+  height: 88%;
+  overflow: hidden;
+}
+
+.cw-ground {
+  position: absolute;
+  inset: 0;
+  background: #c4b49a;
+  box-shadow: inset 0 0 0 1.2rem #8a9a68;
+}
+
+.cw.is-night .cw-ground {
+  background: #3a342c;
+  box-shadow: inset 0 0 0 1.2rem #243224;
+}
+
+.cw.is-then .cw-ground {
+  background: #d8c4a0;
+}
+
+.cw-block {
+  position: absolute;
+  background: #d8c8b0;
+  box-shadow: 0.35rem 0.35rem 0 #8a6a48;
+}
+
+.cw.is-night .cw-block {
+  background: #b89a78;
+  box-shadow: 0.35rem 0.35rem 0 #2a2018, 0 0 1rem 0.1rem #f0c878;
+}
+
+.cw.is-then .cw-block {
+  outline: 2px dashed #6a4630;
+}
+
+.cw-block.is-a { left: 18%; top: 22%; width: 16%; height: 22%; }
+.cw-block.is-b { left: 38%; top: 18%; width: 22%; height: 16%; }
+.cw-block.is-c { left: 58%; top: 28%; width: 14%; height: 26%; }
+.cw-block.is-d { left: 24%; top: 52%; width: 28%; height: 14%; }
+.cw-block.is-e { left: 62%; top: 58%; width: 18%; height: 18%; }
+
+.cw-road {
+  position: absolute;
+  background: #6a5a48;
+}
+
+.cw.is-night .cw-road {
+  background: #2a241c;
+}
+
+.cw-road.is-h {
+  left: 12%;
+  top: 48%;
+  width: 76%;
+  height: 3%;
+}
+
+.cw-road.is-v {
+  left: 48%;
+  top: 14%;
+  width: 3%;
+  height: 70%;
+}
+
+.cw-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+  border: 0;
+  background: #16120e;
+  color: #efe8dc;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cw-pin.is-on {
+  background: #c45a32;
+}
+
+.cw-hint {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 1rem;
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.cw-card {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  width: min(18rem, 86vw);
+  padding: 1rem 1.1rem 0.9rem;
+  background: #efe8dc;
+  box-shadow: 0 8px 24px rgb(22 18 14 / 16%);
+}
+
+.cw-kicker {
+  margin: 0 0 0.3rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.66rem;
+}
+
+.cw-card h2 {
+  margin: 0 0 0.4rem;
+  font-family: var(--cw-display);
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+}
+
+.cw-card p {
+  margin: 0 0 0.8rem;
+  line-height: 1.45;
+}
+
+.cw-card button {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.cw-feet {
+  padding: 0.8rem 1.3rem 1.1rem;
+  font-size: 0.78rem;
+}
+
+.cw-hill {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cw-hill-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.cw-hill:not(.is-then):not(.is-night) .cw-hill-photo.is-now.is-day,
+.cw-hill:not(.is-then).is-night .cw-hill-photo.is-now.is-night,
+.cw-hill.is-then:not(.is-night) .cw-hill-photo.is-then-day,
+.cw-hill.is-then.is-night .cw-hill-photo.is-then-night {
+  opacity: 1;
+}
+
+.cw-strip .cw-hill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cw-strip .cw-hill-photo {
+  object-position: 48% 42%;
+}
+
+.cw-world .cw-hill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cw-world {
+  position: absolute;
+}
+
+.cw-world .cw-hill.is-map,
+.cw-scene,
+.cw-world canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cw-pin {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-hill-photo {
+    transition: none;
+  }
+}
+
+.cw-map {
+  animation: cw-map-in 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cw-map-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-map {
+    animation: none;
+  }
+}

@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Record Wall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17181c;
+      --soft: rgba(23, 24, 28, 0.46);
+      --cream: #f6f3ec;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --unfold: cubic-bezier(.3, .7, .2, 1);
+      --page: #e9e9ec;
+      --scale: 1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Manrope, "Helvetica Neue", Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: default;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--page);
+    }
+
+    #canvas {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1600px;
+      height: 893px;
+      transform: translate(-50%, -50%) scale(var(--scale));
+      transform-origin: center center;
+    }
+
+    #room {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 893px;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #ui {
+      position: absolute;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #ui > * { pointer-events: auto; }
+
+    .header {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 5;
+    }
+
+    .who {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .name {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    .logout {
+      display: block;
+      margin-top: 1px;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--soft);
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .weather, .clock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .weather-copy, .clock {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .clock { align-items: center; text-align: center; }
+
+    .temp, .time {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.1;
+    }
+
+    .cond, .date {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--soft);
+      line-height: 1.2;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .weather-icon, .bell-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      stroke: var(--ink);
+      fill: none;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .rule {
+      width: 1px;
+      height: 22px;
+      background: var(--ink);
+      opacity: 0.18;
+      margin: 0 -17px;
+    }
+
+    .bell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+    }
+
+    .toggle {
+      position: absolute;
+      top: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      z-index: 6;
+      border: 1px solid var(--ink);
+      pointer-events: auto;
+    }
+
+    .toggle button {
+      font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      line-height: 1;
+      min-width: 58px;
+      color: var(--ink);
+    }
+
+    .toggle button.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--soft);
+      pointer-events: none !important;
+      transition: opacity 0.4s var(--ease);
+      z-index: 3;
+    }
+
+    body.is-out .hint { opacity: 0; }
+
+    .covers-clip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+      z-index: 3;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .covers-clip.is-grabbing { cursor: grabbing; }
+
+    body.is-out .covers-clip {
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+
+    body:not(.is-out) .covers-clip {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.5s var(--ease) 0.1s, transform 0.5s var(--ease) 0.1s;
+    }
+
+    .covers-row {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      height: 250px;
+      gap: 9px;
+      will-change: transform;
+      transition: transform 0.7s var(--ease);
+    }
+
+    .cover {
+      position: relative;
+      flex: 0 0 120px;
+      width: 120px;
+      height: 120px;
+      padding: 0;
+      border-radius: 4px;
+      overflow: visible;
+      transform: scale(1);
+      transition: transform 0.6s var(--ease), margin 0.7s var(--ease);
+      z-index: 1;
+    }
+
+    .cover.is-focus {
+      margin: 0 22px;
+      transform: scale(1.3);
+      z-index: 2;
+    }
+
+    .cover-face {
+      width: 120px;
+      height: 120px;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 14px 26px -14px rgba(92, 48, 140, 0.72);
+      background: #ddd;
+    }
+
+    .cover-face img,
+    .cover-face .drawn {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .caption {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.35;
+      pointer-events: none !important;
+      z-index: 4;
+      transition: opacity 0.4s var(--ease);
+    }
+
+    .cap-artist { font-weight: 600; }
+    .cap-title { font-weight: 400; }
+    .cap-year { font-weight: 400; color: var(--soft); }
+
+    body.is-out .caption { opacity: 0; }
+
+    #stage {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .sleeve {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 28px 60px rgba(23, 24, 28, 0.38), 0 8px 18px rgba(23, 24, 28, 0.16);
+      transform-origin: center center;
+      display: none;
+      pointer-events: auto;
+      z-index: 5;
+      background: #111;
+    }
+
+    .sleeve img, .sleeve .drawn {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .vinyl-wrap {
+      position: absolute;
+      width: 236px;
+      height: 236px;
+      display: none;
+      pointer-events: auto;
+      z-index: 4;
+    }
+
+    .vinyl {
+      width: 236px;
+      height: 236px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, #0c0c0e 0 6px, var(--label, #c44) 7px 36px, #1a1a1c 37px 40px, transparent 41px),
+        repeating-radial-gradient(circle at 50% 50%, #0a0a0c 0 1px, #1a1a1e 1.6px, #111114 2.8px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+
+    .vinyl-rot {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transform-origin: 50% 50%;
+    }
+
+    .vinyl.is-spinning .vinyl-rot {
+      animation: disc-spin 1.8s linear infinite;
+    }
+
+    .sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 200deg, transparent 0 38%, rgba(255,255,255,0.16) 50%, transparent 62%);
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .tonearm {
+      position: absolute;
+      width: 128px;
+      height: 24px;
+      display: none;
+      z-index: 6;
+      pointer-events: none;
+      transform-origin: 116px 12px;
+      /* Spec rest −8° / play +27° (positive = down onto the record).
+         CSS rotate is clockwise, so the applied angle is inverted. */
+      --arm-angle: -8deg;
+      transform: rotate(calc(-1 * var(--arm-angle)));
+      transition: transform 0.9s var(--ease), opacity 0.4s var(--ease);
+      opacity: 0;
+    }
+    body.is-playing .tonearm {
+      --arm-angle: 27deg;
+    }
+
+    .tonearm .rod {
+      position: absolute;
+      left: 4px;
+      top: 11px;
+      width: 112px;
+      height: 2.2px;
+      background: var(--ink);
+      border-radius: 1px;
+    }
+
+    .tonearm .pivot {
+      position: absolute;
+      left: 108px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: inset 0 0 0 3.5px var(--ink), inset 0 0 0 5.5px #d8d8dc;
+    }
+
+    .tonearm .headshell {
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 16px;
+      height: 10px;
+      background: var(--ink);
+      border-radius: 1px 2px 2px 1px;
+      transform: rotate(-22deg);
+      transform-origin: 14px 5px;
+    }
+
+    .tonearm .headshell::after {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 4px;
+      width: 5px;
+      height: 2px;
+      background: var(--ink);
+    }
+
+    .title-block {
+      position: absolute;
+      left: 28px;
+      z-index: 5;
+      max-width: 420px;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none !important;
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    }
+
+    .title-block.is-on {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tb-artist {
+      font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .tb-title {
+      font-family: Manrope, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 800;
+      font-size: 44px;
+      text-transform: uppercase;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    .tb-meta {
+      font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 400;
+      color: var(--soft);
+      letter-spacing: 0.04em;
+      margin-top: 10px;
+    }
+
+    .player {
+      position: absolute;
+      right: 28px;
+      width: 236px;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 10px 28px rgba(23, 24, 28, 0.12), 0 1px 2px rgba(23, 24, 28, 0.06);
+      border-radius: 9px;
+      padding: 10px 12px 10px 10px;
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+      pointer-events: auto;
+    }
+
+    .player.is-on {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #ddd;
+    }
+
+    .player-thumb img, .player-thumb .drawn {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .player-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-line, .player-track {
+      font-size: 10px;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-line { font-weight: 600; }
+    .player-track { color: var(--soft); font-weight: 400; }
+
+    .eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      margin: 8px 0 8px 50px;
+    }
+
+    .eq i {
+      display: block;
+      width: 3px;
+      height: 6px;
+      background: var(--ink);
+      border-radius: 1px;
+      transform-origin: bottom center;
+      font-style: normal;
+    }
+
+    body.is-playing .eq i:nth-child(1) { animation: eq-bounce 0.42s ease-in-out infinite alternate; }
+    body.is-playing .eq i:nth-child(2) { animation: eq-bounce 0.36s ease-in-out 0.08s infinite alternate; height: 12px; }
+    body.is-playing .eq i:nth-child(3) { animation: eq-bounce 0.5s ease-in-out 0.14s infinite alternate; height: 9px; }
+    body.is-playing .eq i:nth-child(4) { animation: eq-bounce 0.32s ease-in-out 0.04s infinite alternate; height: 11px; }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 2px;
+    }
+
+    .player-controls button {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .player-controls svg {
+      display: block;
+    }
+
+    #shelf {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1600px;
+      height: 893px;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .contact-shadow {
+      position: absolute;
+      left: 420px;
+      top: 666px;
+      width: 806px;
+      height: 10px;
+      background: rgba(23, 24, 28, 0.18);
+      filter: blur(6px);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .spine {
+      position: absolute;
+      width: 17.4px;
+      padding: 0;
+      border-radius: 1.6px 1.6px 0 0;
+      pointer-events: auto;
+      transform-origin: 50% 100%;
+      transform: rotate(var(--lean));
+      z-index: 2;
+      overflow: visible;
+      transition: transform 0.35s var(--ease), filter 0.35s var(--ease);
+    }
+
+    .spine-body {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.6px 1.6px 0 0;
+      background: var(--spine);
+      box-shadow:
+        inset 1.2px 0 0 rgba(255, 255, 255, 0.34),
+        inset -2px 0 3px rgba(0, 0, 0, 0.28);
+    }
+
+    .spine-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 3px;
+      bottom: 13px;
+      overflow: hidden;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: left;
+      line-height: 1.05;
+      color: var(--spine-ink);
+    }
+
+    .spine-title {
+      font-family: Manrope, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 800;
+      font-size: 6.6px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .spine-artist {
+      font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      font-size: 5.2px;
+      font-weight: 400;
+      opacity: 0.75;
+      white-space: nowrap;
+    }
+
+    .glyph {
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      width: 6.5px;
+      height: 6.5px;
+      margin-left: -3.25px;
+      border: 0.85px solid var(--spine-ink);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .glyph::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1.8px;
+      height: 1.8px;
+      margin: -0.9px 0 0 -0.9px;
+      background: var(--spine-ink);
+      border-radius: 50%;
+    }
+
+    .spine:hover,
+    .spine:focus-visible { z-index: 10; }
+
+    .spine:hover,
+    .spine:focus-visible {
+      transform: rotate(var(--lean)) translateY(-12px);
+    }
+
+    .spine.is-pulled {
+      transform: rotate(var(--lean)) translateY(-34px);
+      filter: brightness(0.78);
+      z-index: 9;
+    }
+
+    .spine.is-pulled:hover,
+    .spine.is-pulled:focus-visible {
+      transform: rotate(var(--lean)) translateY(-34px);
+    }
+
+    .spine.is-pulled .tooltip { opacity: 0; }
+
+    .spine:focus-visible {
+      outline: 1px solid var(--ink);
+      outline-offset: 1px;
+    }
+
+    .tooltip {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 6px 8px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s var(--ease);
+      text-align: left;
+      z-index: 12;
+    }
+
+    .spine:hover .tooltip,
+    .spine:focus-visible .tooltip { opacity: 1; }
+
+    .tip-title {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .tip-artist {
+      font-size: 10px;
+      font-weight: 400;
+      opacity: 0.6;
+      line-height: 1.2;
+    }
+
+    /* Drawn sleeves */
+    .drawn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--c);
+      color: var(--fg);
+      overflow: hidden;
+    }
+
+    .ds-artist, .ds-year, .ds-title {
+      position: absolute;
+      z-index: 2;
+    }
+
+    .ds-artist {
+      top: 7%;
+      left: 7%;
+      right: 28%;
+      font-weight: 800;
+      font-size: 8.5%;
+      line-height: 1.1;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .ds-year {
+      top: 7.4%;
+      right: 7%;
+      font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      font-size: 6.5%;
+      font-weight: 500;
+    }
+
+    .ds-title {
+      left: 7%;
+      bottom: 7%;
+      right: 10%;
+      font-weight: 800;
+      font-size: 9.5%;
+      line-height: 1.05;
+    }
+
+    .motif {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .motif-rings {
+      left: 50%;
+      top: 52%;
+      width: 58%;
+      height: 58%;
+      transform: translate(-50%, -50%);
+    }
+
+    .motif-rings span {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border: 2px solid var(--m);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .motif-rings span:nth-child(1) { width: 30%; height: 30%; }
+    .motif-rings span:nth-child(2) { width: 55%; height: 55%; }
+    .motif-rings span:nth-child(3) { width: 80%; height: 80%; }
+    .motif-rings span:nth-child(4) { width: 100%; height: 100%; }
+
+    .motif-stripes {
+      inset: 18% 8% 22% 8%;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--m) 0 8px,
+        transparent 8px 18px
+      );
+      opacity: 0.95;
+    }
+
+    .motif-sun {
+      inset: 16% 10% 20%;
+    }
+
+    .motif-sun .sun {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      width: 34%;
+      height: 34%;
+      margin-left: -17%;
+      border-radius: 50%;
+      background: var(--m);
+    }
+
+    .motif-sun .horizon {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8%;
+      height: 28%;
+      background: var(--m);
+    }
+
+    .motif-dots {
+      left: 18%;
+      right: 18%;
+      top: 24%;
+      bottom: 24%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      place-items: center;
+    }
+
+    .motif-dots span {
+      background: var(--m);
+      border-radius: 50%;
+    }
+
+    .motif-bars {
+      left: 16%;
+      right: 16%;
+      top: 28%;
+      bottom: 28%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 3%;
+    }
+
+    .motif-bars span {
+      flex: 1;
+      background: var(--m);
+      border-radius: 3px 3px 3px 3px;
+      height: var(--bh, 50%);
+    }
+
+    body.compact .weather,
+    body.compact .rule,
+    body.compact .bell { display: none; }
+
+    body.compact .tb-title { font-size: 27px; }
+    body.compact .title-block {
+      max-width: 58%;
+      width: 58%;
+      overflow: hidden;
+    }
+
+    body.compact .player-thumb,
+    body.compact .player-copy,
+    body.compact .eq { display: none; }
+
+    body.compact .player { width: auto; padding: 6px 8px; }
+    body.compact .player-controls { margin: 0; gap: 8px; }
+    body.compact .player-controls button { width: 24px; height: 24px; }
+
+    @keyframes disc-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes eq-bounce {
+      from { transform: scaleY(0.35); }
+      to { transform: scaleY(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+      .vinyl.is-spinning .vinyl-rot { animation: none !important; }
+      body.is-playing .eq i { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scene">
+    <div id="canvas">
+      <img id="room" alt="" width="1600" height="893"
+        src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090202_4d0fafbd-23da-4c57-9c79-70ab572912b6.png&w=2400&q=88">
+
+      <div id="ui">
+        <header class="header">
+          <div class="who">
+            <img class="avatar" alt=""
+              src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_091142_4df1dac5-3f19-4814-8d95-b9e4deee83cf.png&w=160&q=88">
+            <div>
+              <div class="name">Michael</div>
+              <button class="logout" type="button">⇥  Logout</button>
+            </div>
+          </div>
+          <div class="meta">
+            <div class="weather">
+              <svg class="weather-icon" viewBox="0 0 22 22" aria-hidden="true">
+                <circle cx="8.2" cy="8.2" r="2.7"/>
+                <path d="M8.2 4.1v-1.2M8.2 14.7v1.2M4.1 8.2H2.9M14.7 8.2h1.2M5.3 5.3l-.9-.9M11.1 11.1l.9.9M11.1 5.3l.9-.9M5.3 11.1l-.9.9"/>
+                <path d="M14.6 10.8a4.1 4.1 0 0 1 1.6 7.2H6.7a3.3 3.3 0 0 1-.3-6.5 4.5 4.5 0 0 1 8.2-.7"/>
+              </svg>
+              <div class="weather-copy">
+                <div class="temp">18°C</div>
+                <div class="cond">Little bit cloudy</div>
+              </div>
+            </div>
+            <div class="clock">
+              <div class="time" id="clockTime"></div>
+              <div class="date" id="clockDate"></div>
+            </div>
+            <div class="rule" aria-hidden="true"></div>
+            <button class="bell" type="button" aria-label="Notifications">
+              <svg class="bell-icon" viewBox="0 0 22 22" aria-hidden="true">
+                <path d="M16.2 14.6V10a5.2 5.2 0 0 0-10.4 0v4.6L4.2 16.2h13.6z"/>
+                <path d="M9.3 16.2a1.7 1.7 0 0 0 3.4 0"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="toggle" role="group" aria-label="View">
+          <button type="button" id="btnWall" class="active">Wall</button>
+          <button type="button" id="btnShelf">Shelf</button>
+        </div>
+
+        <div class="covers-clip" id="coversClip">
+          <div class="covers-row" id="coversRow"></div>
+        </div>
+        <div class="caption" id="caption">
+          <div class="cap-artist" id="capArtist"></div>
+          <div class="cap-title" id="capTitle"></div>
+          <div class="cap-year" id="capYear"></div>
+        </div>
+        <div class="hint" id="hint">Pull a record from the shelf</div>
+
+        <div class="title-block" id="titleBlock">
+          <div class="tb-artist" id="tbArtist"></div>
+          <div class="tb-title" id="tbTitle"></div>
+          <div class="tb-meta" id="tbMeta"></div>
+        </div>
+
+        <div class="player" id="player">
+          <div class="player-row">
+            <div class="player-thumb" id="playerThumb"></div>
+            <div class="player-copy">
+              <div class="player-line" id="playerLine"></div>
+              <div class="player-track" id="playerTrack"></div>
+            </div>
+          </div>
+          <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="player-controls">
+            <button type="button" id="btnPrev" aria-label="Previous record">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="2" y="3" width="1.6" height="10" rx="0.4"/>
+                <path d="M13.5 3.2v9.6L4.6 8z"/>
+              </svg>
+            </button>
+            <button type="button" id="btnPlay" aria-label="Play">
+              <svg id="iconPlay" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M4 2.6v10.8L13.6 8z"/>
+              </svg>
+              <svg id="iconPause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden>
+                <rect x="3.4" y="2.8" width="3.2" height="10.4" rx="0.5"/>
+                <rect x="9.4" y="2.8" width="3.2" height="10.4" rx="0.5"/>
+              </svg>
+            </button>
+            <button type="button" id="btnNext" aria-label="Next record">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M2.5 3.2v9.6L11.4 8z"/>
+                <rect x="12.4" y="3" width="1.6" height="10" rx="0.4"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stage">
+        <div class="vinyl-wrap" id="vinylWrap">
+          <button class="vinyl" id="vinyl" type="button" aria-label="Play record">
+            <div class="vinyl-rot" id="vinylRot">
+              <div class="sheen"></div>
+            </div>
+          </button>
+        </div>
+        <button class="sleeve" id="sleeve" type="button" aria-label="Put the record back"></button>
+        <div class="tonearm" id="tonearm" aria-hidden="true">
+          <div class="headshell"></div>
+          <div class="rod"></div>
+          <div class="pivot"></div>
+        </div>
+      </div>
+
+      <div id="shelf">
+        <div class="contact-shadow" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const INK = "#17181c";
+    const CREAM = "#f6f3ec";
+    const WALL = { x: 240, y: 62, r: 1265, b: 640 };
+    const LEDGE = { x: 420, r: 1226, foot: 669 };
+    const SPINE_W = 17.4;
+    const SPINE_GAP = 0.9;
+    const SLOT = 18.3;
+    const CANVAS_W = 1600;
+    const CANVAS_H = 893;
+    const EASE = "cubic-bezier(.2, .8, .2, 1)";
+    const UNFOLD = "cubic-bezier(.3, .7, .2, 1)";
+    const GRADES = ["VG+", "NM", "VG", "M"];
+    const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const MOTIFS = ["rings", "stripes", "sun", "dots", "bars"];
+
+    const ILLUSTRATED = [
+      { title: "Cautionary Bloom", artist: "Odessa Vale", year: 2017, color: "#f2d312", grade: "VG+", price: 30, track: "Moth Season",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090400_76b6c330-8f70-4c36-835d-34f2bb31b76c.png&w=800&q=85" },
+      { title: "Salt Arcade", artist: "The Paper Moths", year: 2011, color: "#d8ccb0", grade: "NM", price: 26, track: "Low Tide Hymn",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_091108_3bedfa0b-da92-44d1-88ea-c2f3a8693981.png&w=800&q=85" },
+      { title: "Mesa Hours", artist: "Lumen Kato", year: 2019, color: "#2c8c84", grade: "NM", price: 28, track: "Dry Lightning",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090438_64a26b3b-b0ef-47e6-90e6-d972bca28c84.png&w=800&q=85" },
+      { title: "Slow Orbit", artist: "Wren Halloway", year: 2021, color: "#e7c2c3", grade: "M", price: 34, track: "Apogee",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090504_0e399c06-9148-4e0c-bbd5-5535103f5ca0.png&w=800&q=85" },
+      { title: "Third Summer", artist: "Kid Meridian", year: 2016, color: "#ee4f4d", grade: "VG+", price: 24, track: "Blue Jacket",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090544_acb269ad-4031-4c64-8d4b-ab755b86cec1.png&w=800&q=85" },
+      { title: "Profile in Grey", artist: "Imani Rhodes", year: 2014, color: "#18181a", grade: "NM", price: 32, track: "Upturned",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_091343_6b4e429d-c76b-47ba-b24a-32e075a56f13.png&w=800&q=85" },
+      { title: "Kaleido", artist: "Sable Arcade", year: 2009, color: "#d65f2a", grade: "VG", price: 19, track: "Diamond Eyes",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090724_281119a3-bfb3-43e1-b1d9-115c6464875b.png&w=800&q=85" },
+      { title: "Night Swim", artist: "Nova Tern", year: 2022, color: "#222a6c", grade: "M", price: 36, track: "Portal",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090751_d9ffd9d8-0b0c-4024-b6a5-b6eb642138a0.png&w=800&q=85" },
+      { title: "Soft Machines", artist: "Halcyon Dept", year: 2018, color: "#d61f5b", grade: "NM", price: 27, track: "Bloomfilter",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090846_980d0c2a-fb8e-4042-b673-c450a322bbbd.png&w=800&q=85" },
+      { title: "Field Recordings", artist: "Marlo Finch", year: 2013, color: "#b6995c", grade: "VG+", price: 22, track: "Bare Tree",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_091235_e3b77c94-f495-40b5-b2bb-949a99ba064a.png&w=800&q=85" },
+      { title: "Red Room", artist: "Ottoline", year: 2020, color: "#c5141d", grade: "NM", price: 29, track: "Eyes Closed",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_091006_ee5809cd-2a07-4a43-b98a-09c8250bb061.png&w=800&q=85" },
+      { title: "Static Bloom", artist: "Glass Canyon", year: 2015, color: "#0d0d0f", grade: "VG+", price: 25, track: "Carrier Wave",
+        cover: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_091037_9f5d0ca4-8c4a-4348-85da-85a2153b2c61.png&w=800&q=85" }
+    ];
+
+    const PLAIN_SRC = [
+      ["Harbour Lights", "Tessa Quill", "#3d6b8e"],
+      ["Paper Planets", "Moss & Ivory", "#8a9a5b"],
+      ["Good Static", "Rue Calder", "#e08a2e"],
+      ["Lowlands", "The Fennel Club", "#5c4a3d"],
+      ["Undertow", "Mira Sol", "#1f4e5f"],
+      ["Golden Hour Tapes", "Bo Lindqvist", "#d9a441"],
+      ["After the Parade", "June Okafor", "#b23a48"],
+      ["Small Engines", "Pilot Year", "#6c757d"],
+      ["Velvet Static", "Anouk Vey", "#6a3d9a"],
+      ["Northern Rooms", "Hollis Park", "#3a5a40"],
+      ["Saltwater Hymns", "Dune Choir", "#7fb7be"],
+      ["Plain Language", "Ada Brandt", "#e9e2d0"],
+      ["Long Division", "Kestrel Hours", "#c1440e"],
+      ["Second Light", "Yuki Marrow", "#f0a6ca"],
+      ["Night Buses", "Tom Ferrant", "#14213d"],
+      ["Green Room", "Sunday Static", "#2a9d8f"],
+      ["Loose Change", "Petra Vale", "#9c6644"],
+      ["Halfway Houses", "The Quiet Sea", "#577590"],
+      ["Tangerine Sky", "Lola Beck", "#f3722c"],
+      ["Open Windows", "Arlo Senn", "#a7c957"],
+      ["Minor Planets", "Odd Numbers", "#4a4e69"],
+      ["Paper Tigers", "Ines Roux", "#e63946"],
+      ["Slow Dissolve", "Hana Whit", "#cdb4db"],
+      ["Bright Corners", "Field Day", "#ffb703"],
+      ["Cold Harbour", "Elias Rook", "#264653"],
+      ["Sugar Glass", "Mono Lake", "#ff8fab"],
+      ["The Long Way", "Cass Arden", "#606c38"],
+      ["Quiet Riot Act", "Vera Lune", "#22223b"],
+      ["Tin Roof", "Delta Fold", "#bc6c25"],
+      ["Swimmers", "Oslo Fern", "#48cae4"],
+      ["Homecoming", "Nell Travers", "#7f5539"],
+      ["Parallels", "Atlas Minor", "#e5e5e5"]
+    ];
+
+    function u32(n) {
+      n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b);
+      n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35);
+      return (n ^ (n >>> 16)) >>> 0;
+    }
+
+    function hexToRgb(hex) {
+      return [
+        parseInt(hex.slice(1, 3), 16),
+        parseInt(hex.slice(3, 5), 16),
+        parseInt(hex.slice(5, 7), 16)
+      ];
+    }
+
+    function luminance(hex) {
+      const [R, G, B] = hexToRgb(hex).map(function (c) {
+        c /= 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    }
+
+    function isLight(hex) {
+      return luminance(hex) > 0.42;
+    }
+
+    function mixHex(hex, toward, amt) {
+      const a = hexToRgb(hex);
+      const b = toward === "white" ? [255, 255, 255] : [0, 0, 0];
+      const r = Math.round(a[0] + (b[0] - a[0]) * amt);
+      const g = Math.round(a[1] + (b[1] - a[1]) * amt);
+      const bl = Math.round(a[2] + (b[2] - a[2]) * amt);
+      return "#" + [r, g, bl].map(function (v) { return v.toString(16).padStart(2, "0"); }).join("");
+    }
+
+    function labelShade(hex) {
+      return isLight(hex) ? mixHex(hex, "black", 0.18) : mixHex(hex, "white", 0.22);
+    }
+
+    function motifShade(hex) {
+      return isLight(hex) ? mixHex(hex, "black", 0.22) : mixHex(hex, "white", 0.22);
+    }
+
+    function reducedMotion() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function dur(ms) {
+      return reducedMotion() ? 0 : ms;
+    }
+
+    function wait(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, dur(ms)); });
+    }
+
+    const plains = PLAIN_SRC.map(function (row, i) {
+      return {
+        title: row[0],
+        artist: row[1],
+        color: row[2],
+        year: 1998 + i,
+        grade: GRADES[i % 4],
+        price: 14 + ((i * 11 + 3) % 23),
+        track: "Side A",
+        cover: null,
+        motif: MOTIFS[i % 5],
+        plain: true
+      };
+    });
+
+    const shelf = [];
+    (function buildShelf() {
+      let p = 0;
+      ILLUSTRATED.forEach(function (alb, i) {
+        const rec = Object.assign({ illustrated: true, illIndex: i }, alb);
+        shelf.push(rec);
+        const follow = ((i + 1) % 3 === 0) ? 2 : 3;
+        for (let k = 0; k < follow; k++) {
+          shelf.push(Object.assign({}, plains[p++]));
+        }
+      });
+      shelf.forEach(function (rec, i) {
+        rec.shelfIndex = i;
+        rec.height = 101 + (u32(i + 1) % 11);
+        rec.lean = ((u32(i + 51) % 1701) / 1000 - 0.85);
+        rec.ink = isLight(rec.color) ? INK : CREAM;
+      });
+    })();
+
+    const $ = function (id) { return document.getElementById(id); };
+    const canvas = $("canvas");
+    const ui = $("ui");
+    const coversRow = $("coversRow");
+    const coversClip = $("coversClip");
+    const caption = $("caption");
+    const shelfEl = $("shelf");
+    const sleeveEl = $("sleeve");
+    const vinylWrap = $("vinylWrap");
+    const vinylEl = $("vinyl");
+    const tonearmEl = $("tonearm");
+    const titleBlock = $("titleBlock");
+    const playerEl = $("player");
+    const btnWall = $("btnWall");
+    const btnShelf = $("btnShelf");
+    const btnPlay = $("btnPlay");
+
+    let layout = { scale: 1, visLeft: 0, visRight: CANVAS_W, visTop: 0, visBottom: CANVAS_H, iface: { l: 240, t: 62, r: 1265, b: 640 } };
+    let focus = 5;
+    let outIndex = null;
+    let playing = false;
+    let busy = false;
+    let animGen = 0;
+    let visibleSpines = [];
+    let audio = null;
+
+    function drawnHTML(rec) {
+      const fg = rec.ink;
+      const m = motifShade(rec.color);
+      let motif = "";
+      if (rec.motif === "rings") {
+        motif = '<div class="motif motif-rings"><span></span><span></span><span></span><span></span></div>';
+      } else if (rec.motif === "stripes") {
+        motif = '<div class="motif motif-stripes"></div>';
+      } else if (rec.motif === "sun") {
+        motif = '<div class="motif motif-sun"><div class="sun"></div><div class="horizon"></div></div>';
+      } else if (rec.motif === "dots") {
+        const dots = [5, 9, 6, 11, 7, 4, 10, 6, 8, 12, 5, 9, 7, 4, 11, 6, 8, 5, 10, 7, 4, 9, 6, 12, 8, 5, 10, 7, 4, 9];
+        motif = '<div class="motif motif-dots">' + dots.map(function (s) {
+          return '<span style="width:' + s + '%;height:' + s + '%;aspect-ratio:1;min-width:14%;min-height:14%"></span>';
+        }).join("") + "</div>";
+      } else {
+        const bars = [40, 70, 55, 88, 46, 76, 62, 34, 80, 50, 92, 58];
+        motif = '<div class="motif motif-bars">' + bars.map(function (h) {
+          return '<span style="--bh:' + h + '%"></span>';
+        }).join("") + "</div>";
+      }
+      return (
+        '<div class="drawn" style="--c:' + rec.color + ";--m:" + m + ";--fg:" + fg + '">' +
+        '<div class="ds-artist">' + rec.artist.toUpperCase() + "</div>" +
+        '<div class="ds-year">' + rec.year + "</div>" +
+        '<div class="ds-title">' + rec.title + "</div>" +
+        motif + "</div>"
+      );
+    }
+
+    function coverHTML(rec) {
+      if (rec.cover) return '<img src="' + rec.cover + '" alt="">';
+      return drawnHTML(rec);
+    }
+
+    function buildCovers() {
+      coversRow.innerHTML = ILLUSTRATED.map(function (alb, i) {
+        return (
+          '<button type="button" class="cover" data-ill="' + i + '" aria-label="' + alb.title + " by " + alb.artist + '">' +
+          '<div class="cover-face">' + coverHTML(alb) + "</div></button>"
+        );
+      }).join("");
+      coversRow.querySelectorAll(".cover").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          if (coversClip._didDrag) { e.preventDefault(); return; }
+          const i = +btn.dataset.ill;
+          if (i === focus) pullByIll(i);
+          else setFocus(i);
+        });
+      });
+    }
+
+    function buildSpines() {
+      shelf.forEach(function (rec) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "spine";
+        btn.dataset.idx = String(rec.shelfIndex);
+        btn.setAttribute("aria-label", rec.title + " by " + rec.artist);
+        btn.style.setProperty("--spine", rec.color);
+        btn.style.setProperty("--spine-ink", rec.ink);
+        btn.style.setProperty("--lean", rec.lean + "deg");
+        btn.style.height = rec.height + "px";
+        btn.style.left = (LEDGE.x + rec.shelfIndex * SLOT) + "px";
+        btn.style.top = (LEDGE.foot - rec.height) + "px";
+        btn.innerHTML =
+          '<div class="spine-body"></div>' +
+          '<div class="spine-label"><span class="spine-title">' + rec.title + '</span> <span class="spine-artist">' + rec.artist + "</span></div>" +
+          '<span class="glyph" aria-hidden="true"></span>' +
+          '<span class="tooltip"><div class="tip-title">' + rec.title + '</div><div class="tip-artist">' + rec.artist + "</div></span>";
+        btn.addEventListener("click", function () { pullRecord(rec.shelfIndex); });
+        shelfEl.appendChild(btn);
+        rec.el = btn;
+      });
+    }
+
+    function layoutScene() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const scale = Math.max(vw / CANVAS_W, vh / CANVAS_H);
+      const visW = vw / scale;
+      const visH = vh / scale;
+      const visLeft = (CANVAS_W - visW) / 2;
+      const visTop = (CANVAS_H - visH) / 2;
+      const visRight = visLeft + visW;
+      const visBottom = visTop + visH;
+      const iface = {
+        l: Math.max(WALL.x, visLeft + 8),
+        t: Math.max(WALL.y, visTop + 8),
+        r: Math.min(WALL.r, visRight - 8),
+        b: Math.min(WALL.b, visBottom - 8)
+      };
+      layout = { scale: scale, visLeft: visLeft, visRight: visRight, visTop: visTop, visBottom: visBottom, iface: iface };
+      canvas.style.setProperty("--scale", String(scale));
+      document.documentElement.style.setProperty("--scale", String(scale));
+      ui.style.left = iface.l + "px";
+      ui.style.top = iface.t + "px";
+      ui.style.width = (iface.r - iface.l) + "px";
+      ui.style.height = (iface.b - iface.t) + "px";
+
+      const visWallW = Math.min(WALL.r, visRight) - Math.max(WALL.x, visLeft);
+      document.body.classList.toggle("compact", visWallW < 700);
+
+      coversClip.style.top = (WALL.y + 158 - iface.t) + "px";
+      coversClip.style.height = "250px";
+
+      const maxSpine = 111;
+      const hintTop = (LEDGE.foot - maxSpine - 20) - iface.t;
+      $("hint").style.top = hintTop + "px";
+
+      const aboveSpines = iface.b - (LEDGE.foot - maxSpine) + 12;
+      titleBlock.style.bottom = aboveSpines + "px";
+      playerEl.style.bottom = aboveSpines + "px";
+
+      /* Under the focused 1.3× cover (120px, vertically centred in the 250px strip). */
+      const capTop = (WALL.y + 158 - iface.t) + 125 + (120 * 1.3) / 2 + 8;
+      caption.style.top = capTop + "px";
+
+      updateVisibleSpines();
+      placeRow();
+      if (outIndex !== null) placeOut(outIndex, true);
+    }
+
+    function updateVisibleSpines() {
+      const visL = Math.max(LEDGE.x, layout.visLeft);
+      const visR = Math.min(LEDGE.r, layout.visRight);
+      const width = Math.max(0, visR - visL);
+      const count = Math.floor(width / SLOT + 1e-9);
+      const first = Math.max(0, Math.round((visL - LEDGE.x) / SLOT));
+      const start = Math.min(first, 44 - count);
+      const end = Math.min(44, Math.max(0, start) + count);
+      visibleSpines = [];
+      shelf.forEach(function (rec, i) {
+        const on = i >= start && i < end;
+        rec.el.hidden = !on;
+        rec.el.tabIndex = on ? 0 : -1;
+        rec.el.setAttribute("aria-hidden", on ? "false" : "true");
+        if (on) visibleSpines.push(i);
+      });
+    }
+
+    function wallCenter() {
+      return (layout.iface.l + layout.iface.r) / 2;
+    }
+
+    function focusCenterInRow(index) {
+      let x = 0;
+      for (let i = 0; i < 12; i++) {
+        const extra = i === index ? 22 : 0;
+        x += extra;
+        if (i === index) return x + 60;
+        x += 120 + extra + 9;
+      }
+      return 0;
+    }
+
+    function placeRow() {
+      const cx = wallCenter();
+      const focusAt = focusCenterInRow(focus);
+      const tx = (cx - layout.iface.l) - focusAt;
+      coversRow.style.transform = "translateX(" + tx + "px)";
+      coversRow.querySelectorAll(".cover").forEach(function (el, i) {
+        el.classList.toggle("is-focus", i === focus);
+      });
+      const alb = ILLUSTRATED[focus];
+      $("capArtist").textContent = alb.artist;
+      $("capTitle").textContent = alb.title;
+      $("capYear").textContent = String(alb.year);
+    }
+
+    function setFocus(index) {
+      if (outIndex !== null) return;
+      focus = Math.max(0, Math.min(11, index));
+      placeRow();
+    }
+
+    function bindCoverDrag() {
+      let down = false, startX = 0, lastX = 0, acc = 0, dragged = false;
+      const onDown = function (e) {
+        if (outIndex !== null) return;
+        down = true;
+        dragged = false;
+        coversClip._didDrag = false;
+        startX = lastX = ("touches" in e) ? e.touches[0].clientX : e.clientX;
+        acc = 0;
+        coversClip.classList.add("is-grabbing");
+      };
+      const onMove = function (e) {
+        if (!down) return;
+        const x = ("touches" in e) ? e.touches[0].clientX : e.clientX;
+        const dx = x - lastX;
+        lastX = x;
+        if (Math.abs(x - startX) > 4) {
+          dragged = true;
+          coversClip._didDrag = true;
+        }
+        acc += dx / layout.scale;
+        while (acc <= -129) { setFocus(focus + 1); acc += 129; }
+        while (acc >= 129) { setFocus(focus - 1); acc -= 129; }
+        if (e.cancelable) e.preventDefault();
+      };
+      const onUp = function () {
+        down = false;
+        coversClip.classList.remove("is-grabbing");
+        setTimeout(function () { coversClip._didDrag = false; }, 0);
+      };
+      coversClip.addEventListener("mousedown", onDown);
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      coversClip.addEventListener("touchstart", onDown, { passive: true });
+      window.addEventListener("touchmove", onMove, { passive: false });
+      window.addEventListener("touchend", onUp);
+
+      let wheelLock = false;
+      coversClip.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        if (outIndex !== null || wheelLock) return;
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(d) < 6) return;
+        wheelLock = true;
+        setFocus(focus + (d > 0 ? 1 : -1));
+        setTimeout(function () { wheelLock = false; }, 420);
+      }, { passive: false });
+    }
+
+    function sleeveTarget(rec) {
+      const cx = wallCenter();
+      const size = 260;
+      const left = cx - 30 - size / 2;
+      const top = WALL.y + 143;
+      return { left: left, top: top, w: size, h: size };
+    }
+
+    function spineBox(rec) {
+      return {
+        left: LEDGE.x + rec.shelfIndex * SLOT,
+        top: LEDGE.foot - rec.height,
+        w: SPINE_W,
+        h: rec.height
+      };
+    }
+
+    function fillFace(el, rec) {
+      el.innerHTML = coverHTML(rec);
+    }
+
+    function armPos(vLeft, vTop) {
+      /* Pivot sits on the white wall to the right of the disc.
+         Spec rest −8° / play +27° are applied inverted in CSS so
+         the headshell drops from the rim onto the outer grooves. */
+      const cx = vLeft + 118;
+      const cy = vTop + 118;
+      const px = cx + 209.4;
+      const py = cy - 44.7;
+      return { left: px - 116, top: py - 12 };
+    }
+
+    function placeOut(index, instant) {
+      const rec = shelf[index];
+      const t = sleeveTarget(rec);
+      sleeveEl.style.left = t.left + "px";
+      sleeveEl.style.top = t.top + "px";
+      sleeveEl.style.width = t.w + "px";
+      sleeveEl.style.height = t.h + "px";
+      sleeveEl.style.filter = "brightness(1)";
+      sleeveEl.style.display = "block";
+      const vLeft = t.left + t.w / 2 - 118 + 128;
+      const vTop = t.top + t.h / 2 - 118;
+      vinylWrap.style.left = vLeft + "px";
+      vinylWrap.style.top = vTop + "px";
+      vinylWrap.style.display = "block";
+      vinylEl.style.setProperty("--label", labelShade(rec.color));
+      const arm = armPos(vLeft, vTop);
+      const armLeft = arm.left;
+      const armTop = arm.top;
+      tonearmEl.style.left = armLeft + "px";
+      tonearmEl.style.top = armTop + "px";
+      tonearmEl.style.display = "block";
+      tonearmEl.style.opacity = "1";
+      tonearmEl.style.removeProperty("transform");
+      if (!instant) return;
+    }
+
+    function updateChrome(rec) {
+      $("tbArtist").textContent = rec.artist;
+      $("tbTitle").textContent = rec.title;
+      $("tbMeta").textContent = rec.grade + " · LP · €" + rec.price + " · " + rec.year;
+      $("playerLine").textContent = rec.title + " · " + rec.artist;
+      $("playerTrack").textContent = rec.track;
+      fillFace($("playerThumb"), rec);
+    }
+
+    function setToggle(out) {
+      btnWall.classList.toggle("active", !out);
+      btnShelf.classList.toggle("active", out);
+    }
+
+    function markPulled(index) {
+      shelf.forEach(function (rec) {
+        rec.el.classList.toggle("is-pulled", rec.shelfIndex === index);
+      });
+    }
+
+    function pullByIll(illIndex) {
+      const rec = shelf.find(function (r) { return r.illIndex === illIndex; });
+      if (rec) pullRecord(rec.shelfIndex);
+    }
+
+    async function pullRecord(index, fromSwap) {
+      if (index < 0 || index >= 44) return;
+      if (outIndex === index && !playing) return;
+      if (outIndex === index) return;
+      const gen = ++animGen;
+      const rec = shelf[index];
+      if (outIndex !== null) {
+        await putBack({ swap: true, gen: gen });
+        if (gen !== animGen) return;
+      }
+      outIndex = index;
+      if (rec.illustrated) focus = rec.illIndex;
+      document.body.classList.add("is-out");
+      setToggle(true);
+      markPulled(index);
+      updateChrome(rec);
+      fillFace(sleeveEl, rec);
+      vinylEl.style.setProperty("--label", labelShade(rec.color));
+
+      const start = spineBox(rec);
+      const end = sleeveTarget(rec);
+      const mid = {
+        w: end.w * 0.25,
+        h: end.h * 0.88,
+        left: start.left + (end.left - start.left) * 0.55 + (end.w - end.w * 0.25) * 0.15,
+        top: start.top + (end.top - start.top) * 0.78
+      };
+      mid.left = end.left + (end.w - mid.w) / 2 - (end.left + end.w / 2 - (start.left + start.w / 2)) * 0.35;
+      mid.top = end.top + (end.h - mid.h) * 0.35;
+
+      sleeveEl.style.display = "block";
+      sleeveEl.style.left = start.left + "px";
+      sleeveEl.style.top = start.top + "px";
+      sleeveEl.style.width = start.w + "px";
+      sleeveEl.style.height = start.h + "px";
+      sleeveEl.style.filter = "brightness(0.7)";
+
+      vinylWrap.style.display = "none";
+      tonearmEl.style.display = "none";
+      tonearmEl.style.opacity = "0";
+      tonearmEl.style.removeProperty("transform");
+      titleBlock.classList.remove("is-on");
+      playerEl.classList.remove("is-on");
+      playerEl.style.display = "none";
+
+      const unfoldMs = dur(820);
+      if (unfoldMs === 0) {
+        sleeveEl.style.left = end.left + "px";
+        sleeveEl.style.top = end.top + "px";
+        sleeveEl.style.width = end.w + "px";
+        sleeveEl.style.height = end.h + "px";
+        sleeveEl.style.filter = "brightness(1)";
+      } else {
+        const anim = sleeveEl.animate([
+          { left: start.left + "px", top: start.top + "px", width: start.w + "px", height: start.h + "px", filter: "brightness(0.7)" },
+          { left: mid.left + "px", top: mid.top + "px", width: mid.w + "px", height: mid.h + "px", filter: "brightness(0.85)", offset: 0.48 },
+          { left: end.left + "px", top: end.top + "px", width: end.w + "px", height: end.h + "px", filter: "brightness(1)" }
+        ], { duration: unfoldMs, easing: UNFOLD, fill: "forwards" });
+        await anim.finished.catch(function () {});
+        if (gen !== animGen) return;
+        sleeveEl.style.left = end.left + "px";
+        sleeveEl.style.top = end.top + "px";
+        sleeveEl.style.width = end.w + "px";
+        sleeveEl.style.height = end.h + "px";
+        sleeveEl.style.filter = "brightness(1)";
+        anim.cancel();
+      }
+
+      const vHiddenLeft = end.left + end.w / 2 - 118;
+      const vShownLeft = vHiddenLeft + 128;
+      const vTop = end.top + end.h / 2 - 118;
+      vinylWrap.style.display = "block";
+      vinylWrap.style.top = vTop + "px";
+      vinylWrap.style.left = vHiddenLeft + "px";
+      const slideMs = dur(800);
+      if (slideMs === 0) {
+        vinylWrap.style.left = vShownLeft + "px";
+      } else {
+        const sl = vinylWrap.animate([
+          { left: vHiddenLeft + "px" },
+          { left: vShownLeft + "px" }
+        ], { duration: slideMs, easing: EASE, fill: "forwards" });
+        await sl.finished.catch(function () {});
+        if (gen !== animGen) return;
+        vinylWrap.style.left = vShownLeft + "px";
+        sl.cancel();
+      }
+
+      const arm = armPos(vShownLeft, vTop);
+      tonearmEl.style.left = arm.left + "px";
+      tonearmEl.style.top = arm.top + "px";
+      tonearmEl.style.display = "block";
+      tonearmEl.style.removeProperty("transform");
+      const fadeMs = dur(400);
+      if (fadeMs === 0) {
+        tonearmEl.style.opacity = "1";
+      } else {
+        const fa = tonearmEl.animate([
+          { opacity: 0 }, { opacity: 1 }
+        ], { duration: fadeMs, easing: EASE, fill: "forwards" });
+        await fa.finished.catch(function () {});
+        tonearmEl.style.opacity = "1";
+        if (fa) fa.cancel();
+      }
+
+      playerEl.style.display = "block";
+      void playerEl.offsetWidth;
+      titleBlock.classList.add("is-on");
+      playerEl.classList.add("is-on");
+    }
+
+    async function putBack(opts) {
+      opts = opts || {};
+      if (outIndex === null) return;
+      const gen = opts.gen || ++animGen;
+      const rec = shelf[outIndex];
+      stopPlayback();
+      const end = sleeveTarget(rec);
+      const start = {
+        left: LEDGE.x + rec.shelfIndex * SLOT,
+        top: LEDGE.foot - rec.height,
+        w: SPINE_W,
+        h: rec.height
+      };
+
+      titleBlock.classList.remove("is-on");
+      playerEl.classList.remove("is-on");
+
+      const vShownLeft = end.left + end.w / 2 - 118 + 128;
+      const vHiddenLeft = end.left + end.w / 2 - 118;
+      const slideMs = dur(800);
+      if (vinylWrap.style.display !== "none") {
+        if (slideMs === 0 || opts.swap) {
+          vinylWrap.style.left = vHiddenLeft + "px";
+          if (opts.swap) vinylWrap.style.display = "none";
+        } else {
+          const sl = vinylWrap.animate([
+            { left: vShownLeft + "px" },
+            { left: vHiddenLeft + "px" }
+          ], { duration: slideMs, easing: EASE, fill: "forwards" });
+          sl.finished.then(function () {
+            if (gen !== animGen) return;
+            vinylWrap.style.left = vHiddenLeft + "px";
+            sl.cancel();
+            if (outIndex === null) vinylWrap.style.display = "none";
+          }).catch(function () {});
+        }
+      }
+
+      if (opts.swap) {
+        tonearmEl.getAnimations().forEach(function (a) { a.cancel(); });
+        tonearmEl.style.opacity = "0";
+        tonearmEl.style.display = "none";
+      } else {
+        const fadeArm = tonearmEl.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: dur(250), easing: EASE, fill: "forwards" }
+        );
+        fadeArm.finished.then(function () {
+          if (gen !== animGen) return;
+          tonearmEl.style.opacity = "0";
+          tonearmEl.style.display = "none";
+          fadeArm.cancel();
+        }).catch(function () {});
+      }
+
+      await wait(opts.swap ? 60 : 220);
+      if (gen !== animGen && !opts.swap) return;
+
+      const foldMs = dur(opts.swap ? 280 : 520);
+      if (foldMs === 0) {
+        sleeveEl.style.left = start.left + "px";
+        sleeveEl.style.top = start.top + "px";
+        sleeveEl.style.width = start.w + "px";
+        sleeveEl.style.height = start.h + "px";
+        sleeveEl.style.filter = "brightness(0.7)";
+      } else {
+        const mid = { w: end.w * 0.25, h: end.h * 0.88 };
+        mid.left = end.left + (end.w - mid.w) / 2 - (end.left + end.w / 2 - (start.left + start.w / 2)) * 0.35;
+        mid.top = end.top + (end.h - mid.h) * 0.35;
+        const anim = sleeveEl.animate([
+          { left: end.left + "px", top: end.top + "px", width: end.w + "px", height: end.h + "px", filter: "brightness(1)" },
+          { left: mid.left + "px", top: mid.top + "px", width: mid.w + "px", height: mid.h + "px", filter: "brightness(0.85)", offset: 0.4 },
+          { left: start.left + "px", top: start.top + "px", width: start.w + "px", height: start.h + "px", filter: "brightness(0.7)" }
+        ], { duration: foldMs, easing: UNFOLD, fill: "forwards" });
+        await anim.finished.catch(function () {});
+        anim.cancel();
+      }
+
+      if (gen !== animGen && !opts.swap) return;
+      sleeveEl.style.display = "none";
+      vinylWrap.style.display = "none";
+      tonearmEl.style.display = "none";
+      playerEl.style.display = "none";
+      markPulled(-1);
+      outIndex = null;
+      if (!opts.swap) {
+        document.body.classList.remove("is-out");
+        setToggle(false);
+        placeRow();
+      }
+    }
+
+    function stepShelf(dir) {
+      if (outIndex === null || visibleSpines.length === 0) return;
+      const pos = visibleSpines.indexOf(outIndex);
+      let next;
+      if (pos === -1) {
+        next = dir > 0 ? visibleSpines[0] : visibleSpines[visibleSpines.length - 1];
+      } else {
+        const j = pos + dir;
+        if (j < 0 || j >= visibleSpines.length) return;
+        next = visibleSpines[j];
+      }
+      pullRecord(next);
+    }
+
+    /* ---------- Web Audio ---------- */
+    function ensureAudio() {
+      if (audio && audio.ctx) return audio;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      audio = { ctx: ctx, master: null, nodes: [] };
+      return audio;
+    }
+
+    function clearAudio() {
+      if (!audio) return;
+      audio.nodes.forEach(function (n) {
+        try { if (n.stop) n.stop(); } catch (e) {}
+        try { n.disconnect(); } catch (e) {}
+      });
+      audio.nodes = [];
+      if (audio.master) {
+        try { audio.master.disconnect(); } catch (e) {}
+        audio.master = null;
+      }
+    }
+
+    function stopPlayback() {
+      playing = false;
+      document.body.classList.remove("is-playing");
+      vinylEl.classList.remove("is-spinning");
+      $("iconPlay").hidden = false;
+      $("iconPause").hidden = true;
+      btnPlay.setAttribute("aria-label", "Play");
+      if (audio && audio.master && audio.ctx) {
+        const t = audio.ctx.currentTime;
+        const fade = dur(250) / 1000 || 0.01;
+        try {
+          audio.master.gain.cancelScheduledValues(t);
+          audio.master.gain.setValueAtTime(audio.master.gain.value, t);
+          audio.master.gain.linearRampToValueAtTime(0, t + fade);
+        } catch (e) {}
+        setTimeout(clearAudio, fade * 1000 + 40);
+      } else {
+        clearAudio();
+      }
+    }
+
+    function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+
+    function startPlayback() {
+      if (outIndex === null) return;
+      const rec = shelf[outIndex];
+      playing = true;
+      document.body.classList.add("is-playing");
+      if (!reducedMotion()) vinylEl.classList.add("is-spinning");
+      $("iconPlay").hidden = true;
+      $("iconPause").hidden = false;
+      btnPlay.setAttribute("aria-label", "Pause");
+
+      const a = ensureAudio();
+      if (a.ctx.state === "suspended") a.ctx.resume();
+      clearAudio();
+      const ctx = a.ctx;
+      const master = ctx.createGain();
+      master.connect(ctx.destination);
+      master.gain.setValueAtTime(0, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0.32, ctx.currentTime + (dur(1200) / 1000 || 0.01));
+      a.master = master;
+      a.nodes = [master];
+
+      const i = rec.shelfIndex;
+      const root = 48 + (i % 16);
+      const scale = [0, 2, 3, 5, 7, 10];
+      const order = [0, 1, 2, 3, 4, 5].sort(function (x, y) {
+        return (u32(i * 17 + x) % 1000) - (u32(i * 17 + y) % 1000);
+      });
+      const tempo = 76 + (i % 10) * 6;
+      const beat = 60 / tempo;
+
+      /* vinyl crackle: sparse clicks in filtered noise */
+      const seconds = 4;
+      const frames = Math.floor(ctx.sampleRate * seconds);
+      const buf = ctx.createBuffer(1, frames, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let p = 0;
+      while (p < frames) {
+        if (Math.random() < 0.015) {
+          const len = 8 + Math.floor(Math.random() * 50);
+          const amp = (Math.random() * 0.55 + 0.15) * (Math.random() < 0.5 ? 1 : -1);
+          for (let k = 0; k < len && p + k < frames; k++) {
+            data[p + k] += amp * (1 - k / len) * (0.5 + Math.random() * 0.5);
+          }
+          p += len + Math.floor(Math.random() * 200);
+        } else {
+          data[p] += (Math.random() * 2 - 1) * 0.015;
+          p++;
+        }
+      }
+      const crackle = ctx.createBufferSource();
+      crackle.buffer = buf;
+      crackle.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1800;
+      bp.Q.value = 0.85;
+      const cg = ctx.createGain();
+      cg.gain.value = 0.14;
+      crackle.connect(bp);
+      bp.connect(cg);
+      cg.connect(master);
+      crackle.start();
+      a.nodes.push(crackle, bp, cg);
+
+      /* quiet three-note triangle pad */
+      const padNotes = [root, root + scale[2], root + scale[4]];
+      padNotes.forEach(function (n, idx) {
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = midi(n);
+        const g = ctx.createGain();
+        g.gain.value = 0.035 - idx * 0.006;
+        const f = ctx.createBiquadFilter();
+        f.type = "lowpass";
+        f.frequency.value = 900;
+        osc.connect(f);
+        f.connect(g);
+        g.connect(master);
+        osc.start();
+        a.nodes.push(osc, g, f);
+      });
+
+      /* plucked sine arpeggio on the six-note scale */
+      const pluckGain = ctx.createGain();
+      pluckGain.gain.value = 0.18;
+      pluckGain.connect(master);
+      a.nodes.push(pluckGain);
+      let step = 0;
+      function schedule(fromTime) {
+        if (!playing) return;
+        const t0 = fromTime || ctx.currentTime;
+        for (let s = 0; s < 16; s++) {
+          const degree = scale[order[step % 6]];
+          const oct = (step % 12) < 6 ? 0 : 12;
+          const freq = midi(root + degree + oct);
+          const t = t0 + s * beat * 0.5;
+          const osc = ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.7, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, t + beat * 0.85);
+          osc.connect(g);
+          g.connect(pluckGain);
+          osc.start(t);
+          osc.stop(t + beat);
+          a.nodes.push(osc, g);
+          step++;
+        }
+        const id = setTimeout(function () { schedule(t0 + 16 * beat * 0.5); }, 16 * beat * 0.5 * 1000 - 40);
+        a.nodes.push({ disconnect: function () { clearTimeout(id); }, stop: function () { clearTimeout(id); } });
+      }
+      schedule(ctx.currentTime + 0.05);
+    }
+
+    function togglePlay() {
+      if (outIndex === null) return;
+      if (playing) stopPlayback();
+      else startPlayback();
+    }
+
+    function updateClock() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      $("clockTime").textContent = hh + ":" + mm;
+      $("clockDate").textContent = WEEKDAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+    }
+
+    /* events */
+    btnWall.addEventListener("click", function () { putBack(); });
+    btnShelf.addEventListener("click", function () {
+      if (outIndex !== null) return;
+      pullByIll(focus);
+    });
+    sleeveEl.addEventListener("click", function () { putBack(); });
+    vinylEl.addEventListener("click", function (e) { e.stopPropagation(); togglePlay(); });
+    btnPlay.addEventListener("click", togglePlay);
+    $("btnPrev").addEventListener("click", function () { stepShelf(-1); });
+    $("btnNext").addEventListener("click", function () { stepShelf(1); });
+
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        putBack();
+      } else if (e.key === " ") {
+        e.preventDefault();
+        if (outIndex !== null) togglePlay();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (outIndex !== null) stepShelf(-1);
+        else setFocus(focus - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (outIndex !== null) stepShelf(1);
+        else setFocus(focus + 1);
+      }
+    });
+
+    window.addEventListener("resize", layoutScene);
+
+    buildCovers();
+    buildSpines();
+    bindCoverDrag();
+    updateClock();
+    setInterval(updateClock, 15000);
+    layoutScene();
+    placeRow();
+  })();
+  </script>
+</body>
+</html>

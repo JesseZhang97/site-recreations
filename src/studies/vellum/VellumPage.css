@@ -1,0 +1,325 @@
+.is-vellum,
+.is-vellum body {
+  background: #efe6d4;
+  color: #1c2418;
+}
+
+.vl {
+  font-family: "Source Sans 3 Variable", "Source Sans 3", sans-serif;
+  background: #efe6d4;
+  color: #1c2418;
+}
+
+.vl-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0.9rem 1.4rem;
+  pointer-events: none;
+}
+
+.vl-bar a,
+.vl-bar nav {
+  pointer-events: auto;
+}
+
+.vl-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: "Source Serif 4 Variable", "Source Serif 4", serif;
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+
+.vl-badge {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  width: 1.1rem;
+  height: 1.1rem;
+  gap: 2px;
+}
+
+.vl-badge i {
+  display: block;
+  background: #2c4a32;
+}
+
+.vl-badge i:first-child {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.vl-badge i:last-child {
+  border-radius: 50%;
+}
+
+.vl-badge.is-large {
+  width: 5.2rem;
+  height: 5.2rem;
+  gap: 6px;
+}
+
+.vl-bar nav {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.vl-bar nav a,
+.vl-index {
+  color: #3a4634;
+}
+
+.vl-index {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.vl-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.vl-paper {
+  position: absolute;
+  inset: 0;
+  background-color: #efe6d4;
+  background-image:
+    linear-gradient(#d7ccb6 1px, transparent 1px),
+    linear-gradient(90deg, #d7ccb6 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.vl-intro,
+.vl-frames,
+.vl-hero,
+.vl-card,
+.vl-close {
+  position: absolute;
+  inset: 0;
+}
+
+.vl-intro {
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+
+.vl-frames {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: var(--vl-pad-top, 5.5rem) var(--vl-pad-right, 2.5rem) var(--vl-pad-bottom, 2.2rem) var(--vl-pad-left, 2.5rem);
+}
+
+.vl-frame {
+  grid-area: 1 / 1;
+  position: relative;
+  width: min(1080px, 100%, calc((100svh - 7.2rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  max-height: calc(100svh - 7.2rem);
+  overflow: hidden;
+  box-shadow: 0 18px 40px #1c241829;
+}
+
+.vl-take,
+.vl-frame img,
+.vl-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.vl-frame img {
+  object-fit: cover;
+}
+
+.vl-hero {
+  z-index: 4;
+  inset: auto;
+  top: 4.4rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0 2rem;
+  pointer-events: none;
+  text-align: center;
+}
+
+.vl-hero h1 {
+  margin: 0.2rem 0 0;
+  font-family: "Source Serif 4 Variable", "Source Serif 4", serif;
+  font-size: clamp(2.2rem, 5.2vw, 4.2rem);
+  font-weight: 520;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.vl-scribble {
+  margin: 0;
+  font-family: "Source Serif 4 Variable", "Source Serif 4", serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: #3a4634;
+}
+
+.vl-scribble.is-right {
+  align-self: center;
+  margin-top: 0;
+}
+
+.vl-card {
+  z-index: 5;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(20rem, 28vw);
+  padding: 0 1.5rem;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vl-card.is-left {
+  right: auto;
+  left: 0;
+  width: min(20rem, 28vw, calc(var(--vl-pad-left, 2.5rem) - 1.5rem));
+}
+
+.vl-card.is-right {
+  left: auto;
+  right: 0;
+  width: min(20rem, 28vw, calc(var(--vl-pad-right, 2.5rem) - 1.5rem));
+  text-align: right;
+}
+
+.vl-card-kicker,
+.vl-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4a5844;
+}
+
+.vl-card-kicker span {
+  margin-right: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vl-card h2,
+.vl-close h2 {
+  margin: 0.45rem 0 0;
+  font-family: "Source Serif 4 Variable", "Source Serif 4", serif;
+  font-weight: 520;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.vl-card h2 {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+}
+
+.vl-close h2 {
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.vl-card p,
+.vl-close p {
+  margin: 0.7rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: #2a3326;
+}
+
+.vl-close {
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: min(36rem, 90vw);
+  padding: 0 2.8rem;
+  pointer-events: none;
+}
+
+.vl-xy {
+  position: absolute;
+  top: auto;
+  bottom: 1.2rem;
+  left: 1.4rem;
+  z-index: 6;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: #5a6654;
+  pointer-events: none;
+}
+
+.vl-scroll {
+  height: 960vh;
+}
+
+@media (max-width: 800px) {
+  .vl-frames {
+    padding: 6.5rem 0.8rem calc(2rem + var(--vl-pad-card, 0rem)) 0.8rem;
+  }
+
+  .vl-card,
+  .vl-close {
+    width: calc(100% - 1.6rem);
+    left: 0.8rem;
+    right: 0.8rem;
+    top: auto;
+    bottom: 0;
+    text-align: left;
+    justify-content: flex-end;
+    padding: 0 0 1.6rem;
+  }
+
+  .vl-hero h1 {
+    font-size: 2.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vl-frame,
+  .vl-frame img,
+  .vl-frame canvas,
+  .vl-intro,
+  .vl-hero,
+  .vl-card,
+  .vl-close {
+    transition: none;
+    will-change: auto;
+  }
+
+  .vl-frame img {
+    transform: none !important;
+  }
+
+  .vl-scroll {
+    height: 0;
+  }
+}
